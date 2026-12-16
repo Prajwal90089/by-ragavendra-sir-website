@@ -66,6 +66,27 @@
   const parallax = [...document.querySelectorAll('[data-parallax]')];
   const nowSection = document.getElementById('now');
   const nowMeter = document.querySelector('.now__meter span');
+  const phoneNow = matchMedia('(max-width: 640px)');
+
+  // Phones: the Current Focus cards are a swipeable row; the meter and counter follow the swipe
+  const nowCards = document.querySelector('.now__cards');
+  if (nowCards && nowMeter) {
+    const cards = [...nowCards.children];
+    const count = document.createElement('div');
+    count.className = 'now__count';
+    nowMeter.parentElement.after(count);
+    const pad = n => String(n).padStart(2, '0');
+    const update = () => {
+      if (!phoneNow.matches) return;
+      const max = nowCards.scrollWidth - nowCards.clientWidth;
+      const p = max > 0 ? nowCards.scrollLeft / max : 0;
+      nowMeter.style.transform = `scaleX(${(1 + p * (cards.length - 1)) / cards.length})`;
+      count.innerHTML = `<b>${pad(Math.round(p * (cards.length - 1)) + 1)}</b> / ${pad(cards.length)}`;
+    };
+    nowCards.addEventListener('scroll', update, { passive: true });
+    phoneNow.addEventListener('change', () => { update(); onScroll(); });
+    update();
+  }
 
   function onScroll() {
     const y = window.scrollY;
@@ -82,7 +103,7 @@
       el.style.transform = `translate3d(0, ${(-r.top) * parseFloat(el.dataset.parallax)}px, 0)`;
     });
 
-    if (nowSection && nowMeter) {
+    if (nowSection && nowMeter && !phoneNow.matches) {
       const r = nowSection.getBoundingClientRect();
       const p = Math.min(1, Math.max(0, (innerHeight * .5 - r.top) / (r.height - innerHeight * .5)));
       nowMeter.style.transform = `scaleX(${p})`;
