@@ -792,3 +792,27 @@ a.role-card { display: block; text-decoration: none; color: inherit; }
   .intro__caption:not(.intro__caption--page) { flex-direction: column; gap: .45rem; letter-spacing: .2em; }
   .intro__caption:not(.intro__caption--page) i { display: none; }
 }
+
+/* Timeline: the line moves along and fills each goal as it reaches it */
+.journey { --line-dur: 3s; --line-delay: .4s; }
+.journey::after { transition: transform var(--line-dur) linear var(--line-delay); }
+.journey li::before {
+  background: var(--paper);
+  transition: background .3s ease, transform .4s var(--ease), box-shadow .6s ease;
+  transition-delay: calc(var(--line-delay) + var(--line-dur) * var(--p, 0));
+}
+.journey.is-drawn li::before { background: var(--saffron); box-shadow: 0 0 0 4px rgba(229,115,27,.18); }
+.journey li::after {
+  content: ""; position: absolute; top: calc(-1.2rem - 5px); left: 0; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid var(--saffron); opacity: 0; pointer-events: none;
+}
+.journey.is-drawn li::after { animation: goal-ping .9s var(--ease) calc(var(--line-delay) + var(--line-dur) * var(--p, 0)) 1 both; }
+@keyframes goal-ping { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(2.8); } }
+.journey strong { transition: color .4s ease; transition-delay: calc(var(--line-delay) + var(--line-dur) * var(--p, 0)); }
+.journey.is-drawn strong { color: var(--saffron-deep); }
+@media (min-width: 1001px) { .journey.is-drawn strong { color: var(--ink); } .journey.is-drawn li strong { animation: goal-text .8s var(--ease) calc(var(--line-delay) + var(--line-dur) * var(--p, 0)) both; } }
+@keyframes goal-text { 0% { color: var(--ink); } 40% { color: var(--saffron-deep); } 100% { color: var(--ink); } }
+@media (max-width: 1000px) {
+  .journey li::after { top: .35rem; left: calc(-1.6rem - 5px); }
+  .journey::after { transition-timing-function: linear; }
+}

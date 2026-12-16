@@ -107,7 +107,19 @@
 
   /* ---------- Journey line + photo marquee ---------- */
   const journey = document.querySelector('.journey');
-  if (journey) new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { journey.classList.add('is-drawn'); o.disconnect(); } }), { threshold: 0.3 }).observe(journey);
+  if (journey) {
+    // Each dot fills when the moving line reaches it: --p is the dot's position along the line (0-1)
+    const placeDots = () => {
+      const horizontal = getComputedStyle(journey).gridTemplateColumns.split(' ').length > 1;
+      journey.querySelectorAll('li').forEach(li => li.style.setProperty('--p',
+        horizontal ? li.offsetLeft / journey.offsetWidth : li.offsetTop / journey.offsetHeight));
+    };
+    placeDots();
+    window.addEventListener('resize', placeDots);
+    new IntersectionObserver((es, o) => es.forEach(e => {
+      if (e.isIntersecting) { placeDots(); journey.classList.add('is-drawn'); o.disconnect(); }
+    }), { threshold: 0.5 }).observe(journey);
+  }
   const track = document.querySelector('.marquee__track');
   if (track) track.innerHTML += track.innerHTML.replace(/<figure>/g, '<figure aria-hidden="true">'); // seamless loop
 
