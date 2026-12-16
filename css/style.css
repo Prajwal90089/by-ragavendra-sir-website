@@ -1188,3 +1188,9 @@ html.report-open, html.report-open body { overflow: hidden; }
   padding: .45rem .8rem; border-radius: 999px; background: rgba(13,11,9,.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   color: #fff; font-size: .76rem; }
 .news__badge strong { font: 600 1rem var(--serif); color: #ffb27a; }
+
+/* From the Office: photo frames stay aligned on hover; only the photo inside zooms */
+.news .news__img, .news:hover .news__img { transform: none; }
+.news__img { isolation: isolate; -webkit-mask-image: -webkit-radial-gradient(white, black); }
+.news__img img { backface-visibility: hidden; }
+.news__img--bridge img { object-position: 50% 38%; }
