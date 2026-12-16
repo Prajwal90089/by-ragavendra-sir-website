@@ -304,7 +304,7 @@
 (() => {
   const modal = document.getElementById('report');
   if (!modal) return;
-  const PAGES = { en: 19, kn: 21 };
+  const PAGES = { en: 4, kn: 4 };
   const root = document.documentElement;
   const scroller = modal.querySelector('.report__scroll');
   const pagesEl = modal.querySelector('.report__pages');
