@@ -174,7 +174,7 @@
         ['PMGSY: 567 km of rural roads and 6 bridges', '₹375 cr', 'Taken up'],
         ['PM Adarsh Gram Yojana: amenities in 80 villages', '₹15.40 cr', 'Taken up']
       ],
-      imgs: [['meetings/06-review-meeting-wide', 'District review meeting, Shivamogga'], ['public/04-greeting-supporters', 'Greeting supporters'], ['public/11-public-address', 'Addressing a gathering']]
+      imgs: [['meetings/06-review-meeting-wide', 'District review meeting, Shivamogga'], ['public/04-greeting-supporters', 'Greeting supporters'], ['projects/06-factory-floor-address', 'Addressing a gathering']]
     },
     shivamogga: {
       title: 'Shivamogga',
@@ -232,7 +232,7 @@
         ['NH-766C Shikaripura town bypass', '₹66.44 cr', 'Taken up'],
         ['Udutadi on the Akshardham model', '₹49 cr', 'Taken up']
       ],
-      imgs: [['events/10-felicitation', 'Felicitation on stage'], ['public/04-greeting-supporters', 'Greeting supporters'], ['public/11-public-address', 'Addressing a gathering']]
+      imgs: [['events/10-felicitation', 'Felicitation on stage'], ['public/04-greeting-supporters', 'Greeting supporters'], ['projects/06-factory-floor-address', 'Addressing a gathering']]
     },
     sorab: {
       title: 'Sorab',
