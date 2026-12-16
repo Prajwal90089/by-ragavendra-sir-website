@@ -1036,10 +1036,22 @@ html.report-open, html.report-open body { overflow: hidden; }
 /* Constituency: complete report button (Overview tab) */
 .cons__actions { margin-top: clamp(1rem, 2.6vh, 1.6rem); }
 .cons__actions[hidden] { display: none; }
-.cons__actions .btn span { display: inline-block; margin-left: .5em; transition: transform .3s; }
-.cons__actions .btn:hover span { transform: translateX(4px); }
+.cons__actions .btn .cons__btn-arrow { display: inline-block; margin-left: .5em; transition: transform .3s; }
+.cons__actions .btn:hover .cons__btn-arrow { transform: translateX(4px); }
 @media (max-width: 640px) { .cons__actions .btn { width: 100%; } }
 
 /* Constituency intro: left-aligned under the heading */
 .section.constituency .roles__head { display: block; }
 .section.constituency .roles__head > p { margin: clamp(.5rem, 1.4vh, 1rem) 0 0; max-width: 46rem; justify-self: start; text-align: left; }
+
+/* Constituency: combined investment card on segment tabs */
+.cons__works[hidden], .cons__invest[hidden] { display: none; }
+.cons__invest {
+  display: grid; gap: .35rem; margin-top: clamp(1rem, 2.6vh, 1.6rem);
+  padding: clamp(1rem, 2.6vh, 1.6rem) clamp(1.1rem, 2vw, 1.6rem);
+  background: #fff; border-radius: 14px; border-top: 3px solid var(--saffron);
+  box-shadow: 0 16px 36px -26px rgba(0,0,0,.4);
+}
+.cons__invest-label { font: 600 .72rem var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--saffron-deep); }
+.cons__invest-value { font: 600 clamp(2rem, 5.4vh, 3rem)/1.05 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; }
+.cons__invest-note { font-size: .88rem; color: var(--ink-soft); }

@@ -177,6 +177,7 @@
       imgs: [['meetings/06-review-meeting-wide', 'District review meeting, Shivamogga'], ['public/04-greeting-supporters', 'Greeting supporters'], ['projects/06-factory-floor-address', 'Addressing a gathering']]
     },
     shivamogga: {
+      inv: ['₹2,398.80 cr', '26 works in the March 2024 list · Shivamogga city and rural combined'],
       title: 'Shivamogga',
       desc: 'The district headquarters gained an airport, a passport office, a Kendriya Vidyalaya and a ring of railway overbridges.',
       works: [
@@ -189,6 +190,7 @@
       imgs: [['projects/04-shivamogga-airport-exterior', 'Rashtrakavi Kuvempu Airport'], ['projects/01-shivamogga-airport-terminal-visit', 'At the airport terminal'], ['projects/11-shivamogga-medical-college-mist', 'Medical college campus, Shivamogga']]
     },
     rural: {
+      inv: ['₹2,398.80 cr', '26 works in the March 2024 list · Shivamogga city and rural combined'],
       title: 'Shivamogga Rural',
       desc: 'Lift irrigation from the Tunga for the villages of Shivamogga taluk, a new gaur safari and a model village.',
       works: [
@@ -200,6 +202,7 @@
       imgs: [['projects/02-shivamogga-airport-model-viewing', 'Viewing the airport model'], ['meetings/07-review-meeting-04', 'Review meeting, DC office, Shivamogga'], ['public/16-with-students', 'Interacting with students']]
     },
     bhadravati: {
+      inv: ['₹1,509.62 cr', '4 works in the March 2024 list, with the RAF battalion'],
       title: 'Bhadravati',
       desc: 'A steel town that lost two major industries now hosts a Rapid Action Force battalion, and its railway station and crossings are being rebuilt.',
       works: [
@@ -208,9 +211,10 @@
         ['Steps to revive VISL with investment', '', 'Taken up'],
         ['10 kW FM transmitter, Akashvani Bhadravati', '₹9.62 cr', 'Taken up']
       ],
-      imgs: [['projects/06-factory-floor-address', 'Addressing workers on a factory floor'], ['meetings/09-review-meeting-05', 'Review meeting, DC office, Shivamogga'], ['meetings/03-review-meeting-02', 'Review meeting, DC office, Shivamogga']]
+      imgs: [['projects/12-visl-bhadravati-gate', 'VISL main gate, Bhadravati'], ['projects/06-factory-floor-address', 'Addressing workers on a factory floor'], ['meetings/09-review-meeting-05', 'Review meeting, DC office, Shivamogga']]
     },
     tirthahalli: {
+      inv: ['₹1,199.12 cr', '13 works in the March 2024 list'],
       title: 'Tirthahalli',
       desc: 'Tirthahalli and Hosanagar taluks: bridges over the Tunga, the road to Agumbe and the Malgudi museum at Arasalu.',
       works: [
@@ -223,6 +227,7 @@
       imgs: [['family/13-temple-visit-01', 'Temple visit'], ['meetings/05-review-meeting-03', 'Review meeting, DC office, Shivamogga'], ['stage/17-stage-speech-03', 'Addressing a public meeting']]
     },
     shikaripura: {
+      inv: ['₹2,323.29 cr', '6 works in the March 2024 list'],
       title: 'Shikaripura',
       desc: 'His home taluk, where he began as a town councillor in 2007 and served as MLA from 2014. The biggest story here is water.',
       works: [
@@ -235,6 +240,7 @@
       imgs: [['events/10-felicitation', 'Felicitation on stage'], ['public/04-greeting-supporters', 'Greeting supporters'], ['projects/06-factory-floor-address', 'Addressing a gathering']]
     },
     sorab: {
+      inv: ['₹406.50 cr', '3 works in the March 2024 list'],
       title: 'Sorab',
       desc: 'Long-awaited lift irrigation projects bring Varada water to the tanks of Soraba taluk.',
       works: [
@@ -245,6 +251,7 @@
       imgs: [['events/15-flag-off', 'Flag-off ceremony'], ['meetings/02-review-meeting-01', 'Review meeting, DC office, Shivamogga'], ['stage/08-stage-speech-01', 'Addressing a function']]
     },
     sagar: {
+      inv: ['₹1,959.27 cr', '9 works in the March 2024 list'],
       title: 'Sagar',
       desc: 'Home of Jog Falls and the Sharavathi backwaters: the bridge to the islands, a four-lane road and the Talaguppa rail line.',
       works: [
@@ -257,6 +264,7 @@
       imgs: [['stage/12-stage-speech-02', 'Addressing a seminar'], ['meetings/06-review-meeting-wide', 'District review meeting, Shivamogga'], ['public/16-with-students', 'Interacting with students']]
     },
     byndoor: {
+      inv: ['₹1,343.21 cr', '14 works in the March 2024 list'],
       title: 'Byndoor',
       desc: 'The coastal segment in Udupi district gains ports, bridge-barrages, lift irrigation and a faster road to Kollur.',
       works: [
@@ -280,7 +288,18 @@
     panel.querySelector('.cons__works').innerHTML = d.works.map(([w, amt, st]) =>
       `<li><span class="cons__work">${esc(w)}</span><span class="cons__meta">${amt ? `<b>${esc(amt)}</b>` : ''}<em class="stage stage--${st.toLowerCase().replace(/\s+/g, '-')}">${esc(st)}</em></span></li>`).join('');
     panel.querySelector('.cons__gallery').innerHTML = d.imgs.map(([p, alt]) => picture(p, alt)).join('');
-    const act = panel.querySelector('.cons__actions'); if (act) act.hidden = key !== 'overview';
+    const isOverview = key === 'overview';
+    panel.querySelector('.cons__works').hidden = !isOverview;
+    const inv = panel.querySelector('.cons__invest');
+    if (inv) {
+      inv.hidden = isOverview;
+      if (d.inv) { inv.querySelector('.cons__invest-value').textContent = d.inv[0]; inv.querySelector('.cons__invest-note').textContent = d.inv[1]; }
+    }
+    const btn = panel.querySelector('[data-report-open]');
+    if (btn) {
+      btn.dataset.reportOpen = isOverview ? 'constituency' : 'seg-' + key;
+      btn.querySelector('.cons__btn-label').textContent = isOverview ? 'View Complete Constituency Report' : 'View ' + d.title + ' Report';
+    }
   }
   if (panel) renderArea('overview');
   tabs.forEach(btn => btn.addEventListener('click', () => {
@@ -308,6 +327,14 @@
   const REPORTS = {
     development: { dir: 'assets/report', title: 'Development Report', eyebrow: 'Shivamogga City & Shivamogga Rural', pages: { en: 5, kn: 5 } },
     constituency: { dir: 'assets/constituency', title: 'Constituency Development Report', eyebrow: 'Shivamogga Lok Sabha · All 8 segments', pages: { en: 19, kn: 21 } },
+    'seg-shivamogga': { dir: 'assets/segments/shivamogga', title: 'Shivamogga Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 6, kn: 6 } },
+    'seg-rural': { dir: 'assets/segments/rural', title: 'Shivamogga Rural Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 6, kn: 6 } },
+    'seg-bhadravati': { dir: 'assets/segments/bhadravati', title: 'Bhadravati Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 3, kn: 3 } },
+    'seg-shikaripura': { dir: 'assets/segments/shikaripura', title: 'Shikaripura Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 4, kn: 4 } },
+    'seg-sorab': { dir: 'assets/segments/sorab', title: 'Sorab Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 2, kn: 2 } },
+    'seg-sagar': { dir: 'assets/segments/sagar', title: 'Sagar Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 4, kn: 4 } },
+    'seg-tirthahalli': { dir: 'assets/segments/tirthahalli', title: 'Tirthahalli Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 4, kn: 3 } },
+    'seg-byndoor': { dir: 'assets/segments/byndoor', title: 'Byndoor Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 3, kn: 4 } },
     milestones: { dir: 'assets/milestones', title: 'Milestone Report', eyebrow: 'Shivamogga · 2009–2026', pages: { en: 25, kn: 26 } }
   };
   let report = REPORTS.development, reportKey = null;
