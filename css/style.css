@@ -1181,3 +1181,10 @@ html.report-open, html.report-open body { overflow: hidden; }
   .hero__actions { gap: .6rem; flex-wrap: nowrap; }
   .hero__actions .btn { padding: .8em 1.25em; font-size: .88rem; }
 }
+
+/* Sigandur Bridge news photo with distance badge */
+.news__img--bridge img { object-position: 50% 48%; }
+.news__badge { position: absolute; left: .8rem; bottom: .8rem; z-index: 1; display: flex; align-items: baseline; gap: .5rem;
+  padding: .45rem .8rem; border-radius: 999px; background: rgba(13,11,9,.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: #fff; font-size: .76rem; }
+.news__badge strong { font: 600 1rem var(--serif); color: #ffb27a; }

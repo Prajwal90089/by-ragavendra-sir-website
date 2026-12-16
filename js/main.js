@@ -263,7 +263,7 @@
         ['NH-206 four-lane road in Sagar town, 8.40 km', '₹77.12 cr', 'Taken up'],
         ['Sansad Adarsh Gram: Tyagarthi gram panchayat', '', 'Taken up']
       ],
-      imgs: [['stage/12-stage-speech-02', 'Addressing a seminar'], ['meetings/06-review-meeting-wide', 'District review meeting, Shivamogga'], ['public/16-with-students', 'Interacting with students']]
+      imgs: [['projects/13-sigandur-bridge', 'Sigandur Bridge across the Sharavathi backwaters'], ['stage/12-stage-speech-02', 'Addressing a seminar'], ['meetings/06-review-meeting-wide', 'District review meeting, Shivamogga']]
     },
     byndoor: {
       inv: ['₹1,343.21 cr', '14 works in the March 2024 list'],
