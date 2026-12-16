@@ -306,7 +306,7 @@
   if (!modal) return;
   const REPORTS = {
     development: { dir: 'assets/report', title: 'Development Report', eyebrow: 'Shivamogga City & Shivamogga Rural', pages: { en: 5, kn: 5 } },
-    milestones: { dir: 'assets/milestones', title: 'Milestone Report', eyebrow: 'Shivamogga · 2009–2026', pages: { en: 7, kn: 0 } }
+    milestones: { dir: 'assets/milestones', title: 'Milestone Report', eyebrow: 'Shivamogga · 2009–2026', pages: { en: 25, kn: 0 } }
   };
   let report = REPORTS.development, reportKey = null;
   const titleEl = modal.querySelector('.report__title');
