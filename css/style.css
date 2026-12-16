@@ -503,3 +503,19 @@ p { margin: 0 0 1em; }
   .hero__title { font-size: 2.2rem; }
   .hero__summary { font-size: 1rem; }
 }
+
+/* Hero photo: review meeting, framed on the MP */
+.hero__img img { object-position: 22% 30%; }
+@media (max-width: 1000px) { .hero__img img { object-position: 30% 25%; } }
+/* keep the white nav text readable over the light shirt */
+.hero__shade { background:
+  linear-gradient(180deg, rgba(13,11,9,.7), transparent 22%),
+  linear-gradient(90deg, #0d0b09 34%, rgba(13,11,9,.75) 46%, rgba(13,11,9,.1) 70%),
+  linear-gradient(0deg, rgba(13,11,9,.6), transparent 35%); }
+@media (max-width: 1000px) {
+  .hero__shade { background: linear-gradient(180deg, rgba(13,11,9,.6), transparent 25%), linear-gradient(0deg, #0d0b09 25%, rgba(13,11,9,.75) 55%, rgba(13,11,9,.2) 85%); }
+}
+@media (max-width: 640px) {
+  .hero__bg { transform: none !important; }
+  .hero__shade { height: calc(50svh + 2px); background: linear-gradient(0deg, #0d0b09 3%, transparent 55%), linear-gradient(180deg, rgba(13,11,9,.6), transparent 30%); }
+}
