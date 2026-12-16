@@ -1026,3 +1026,9 @@ html.report-open, html.report-open body { overflow: hidden; }
 .report__empty p:not(.report__empty-kn) { color: rgba(255,255,255,.65); }
 .report__empty .btn--outline { border-color: rgba(255,255,255,.7); color: #fff; }
 .report__empty .btn--outline:hover { background: #fff; color: var(--ink); }
+
+/* Images: no reveal animation, shown in place from the start */
+.img-reveal, .is-in .img-reveal, .page-img.img-reveal { clip-path: none !important; transition: none !important; }
+.img-reveal picture, .is-in .img-reveal picture { transform: none !important; transition: none !important; }
+.role-card[data-reveal], .now-card[data-reveal], .news[data-reveal], .page-img[data-reveal],
+.smart__cover[data-reveal], .role-next[data-reveal] { opacity: 1; transform: none; transition: transform .35s var(--ease), box-shadow .35s; }
