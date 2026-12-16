@@ -1153,3 +1153,11 @@ html.report-open, html.report-open body { overflow: hidden; }
   .journey li:last-child > span::before, .journey li:last-child > span::after { right: auto; width: 40px; }
   .journey li::before, .journey li::after { top: 1.75rem; left: 0; z-index: 1; }
 }
+
+/* Phone hero: keep the zooming photo inside its frame (no strip bleeding over the text) */
+@media (max-width: 640px) {
+  .hero__bg { overflow: hidden; background: #0d0b09; }
+  .hero__img { transform-origin: 50% 0; }
+  .hero__shade { top: 0; height: calc(50svh + 2px); z-index: 1; }
+}
+.intro__panel { will-change: transform; backface-visibility: hidden; }
