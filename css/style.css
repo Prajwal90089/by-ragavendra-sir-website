@@ -1019,16 +1019,6 @@ html.report-open, html.report-open body { overflow: hidden; }
 /* Report viewer: dark reading surface so pages stand out */
 .report__backdrop { background: rgba(8,8,8,.86); }
 .report__panel { background: #262626; box-shadow: 0 40px 120px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.06); }
-.report__bar { background: #161616; border-bottom: 1px solid rgba(255,255,255,.08); }
-.report__eyebrow { color: #f2953f; }
-.report__title { color: #fff; }
-.report__lang { background: rgba(255,255,255,.1); }
-.report__count { color: rgba(255,255,255,.55); }
-.report__count b { color: #fff; }
-.report__close { border-color: rgba(255,255,255,.2); }
-.report__close svg { stroke: #fff; }
-.report__close:hover { background: #fff; }
-.report__close:hover svg { stroke: var(--ink); }
 .report__scroll { background: radial-gradient(ellipse at 50% 0%, #303030 0%, #232323 60%, #1e1e1e 100%); scrollbar-color: rgba(255,255,255,.25) transparent; }
 .report__page { border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 24px 60px -18px rgba(0,0,0,.85); }
 .report__progress { background: rgba(255,255,255,.08); }
