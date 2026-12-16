@@ -304,7 +304,15 @@
 (() => {
   const modal = document.getElementById('report');
   if (!modal) return;
-  const PAGES = { en: 5, kn: 5 };
+  const REPORTS = {
+    development: { dir: 'assets/report', title: 'Development Report', eyebrow: 'Shivamogga City & Shivamogga Rural', pages: { en: 5, kn: 5 } },
+    milestones: { dir: 'assets/milestones', title: 'Milestone Report', eyebrow: 'Shivamogga · 2009–2026', pages: { en: 7, kn: 0 } }
+  };
+  let report = REPORTS.development, reportKey = null;
+  const titleEl = modal.querySelector('.report__title');
+  const eyebrowEl = modal.querySelector('.report__eyebrow');
+  const emptyEl = modal.querySelector('.report__empty');
+  const countEl = modal.querySelector('.report__count');
   const root = document.documentElement;
   const scroller = modal.querySelector('.report__scroll');
   const pagesEl = modal.querySelector('.report__pages');
@@ -327,7 +335,9 @@
 
   function render() {
     loadObs.disconnect();
-    const n = PAGES[lang];
+    const n = report.pages[lang] || 0;
+    emptyEl.hidden = n > 0;
+    countEl.style.visibility = n > 0 ? '' : 'hidden';
     const frag = document.createDocumentFragment();
     for (let i = 1; i <= n; i++) {
       const num = String(i).padStart(2, '0');
@@ -335,7 +345,7 @@
       fig.className = 'report__page';
       const img = document.createElement('img');
       img.alt = (lang === 'kn' ? 'Kannada' : 'English') + ' report, page ' + i + ' of ' + n;
-      img.dataset.src = 'assets/report/' + lang + '/page-' + num + '.webp';
+      img.dataset.src = report.dir + '/' + lang + '/page-' + num + '.webp';
       img.decoding = 'async';
       img.draggable = false;
       img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
@@ -370,6 +380,7 @@
     setTimeout(() => { render(); requestAnimationFrame(() => pagesEl.classList.remove('is-swapping')); }, 280);
   }
   langBtns.forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  modal.querySelectorAll('[data-lang-switch]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.langSwitch)));
   langWrap.addEventListener('keydown', e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
@@ -378,10 +389,18 @@
     langBtns.find(b => b.dataset.lang === next).focus();
   });
 
-  function open() {
+  function open(e) {
     clearTimeout(closeTimer);
     lastFocus = document.activeElement;
-    if (!pagesEl.children.length) render();
+    const key = (e && e.currentTarget.dataset.reportOpen) || 'development';
+    if (key !== reportKey) {
+      reportKey = key;
+      report = REPORTS[key] || REPORTS.development;
+      titleEl.textContent = report.title;
+      eyebrowEl.textContent = report.eyebrow;
+      if (!report.pages[lang]) { lang = 'en'; langWrap.dataset.active = 'en'; langBtns.forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === 'en'))); }
+      render();
+    }
     modal.hidden = false;
     root.classList.add('report-open');
     requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add('is-open')));
@@ -400,7 +419,7 @@
     if (modal.hidden) return;
     if (e.key === 'Escape') close();
     if (e.key === 'Tab') {
-      const f = [...panel.querySelectorAll('button, [tabindex="0"]')];
+      const f = [...panel.querySelectorAll('button, [tabindex="0"]')].filter(el => el.offsetParent !== null);
       const first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }

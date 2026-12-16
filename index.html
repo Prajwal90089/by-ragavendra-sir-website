@@ -134,7 +134,7 @@
             <div><strong data-count="44">0</strong><span>inaugurated, Feb 2023</span></div>
           </div>
           <div class="smart__actions">
-            <button type="button" class="btn btn--primary" data-report-open aria-haspopup="dialog" aria-controls="report">View Development Report <span aria-hidden="true">→</span></button>
+            <button type="button" class="btn btn--primary" data-report-open="development" aria-haspopup="dialog" aria-controls="report">View Development Report <span aria-hidden="true">→</span></button>
           </div>
         </div>
         <figure class="smart__cover" data-reveal="zoom">
@@ -165,11 +165,16 @@
           <p>Across four terms, Question Hour, Zero Hour and debates have been used to raise the needs of the constituency, from railways and highways to arecanut growers and Kyasanur Forest Disease.</p>
         </header>
         <div class="voice__grid">
+        <div class="voice__left">
         <div class="stats" data-stagger>
           <div class="stat" data-reveal="zoom"><strong data-count="448">0</strong><span>Parliamentary questions raised<br /><small>15th, 16th, 17th &amp; 18th Lok Sabha</small></span></div>
           <div class="stat" data-reveal="zoom"><strong data-count="26">0</strong><span>Debates recorded</span></div>
           <div class="stat" data-reveal="zoom"><strong data-count="26">0</strong><span>Rule 377 &amp; Zero Hour<br /><small>combined</small></span></div>
           <div class="stat" data-reveal="zoom"><strong data-count="70">0</strong><span>Central ministries engaged</span></div>
+        </div>
+        <div class="voice__actions" data-reveal>
+          <button type="button" class="btn btn--primary" data-report-open="milestones" aria-haspopup="dialog" aria-controls="report">View Milestone Report <span aria-hidden="true">→</span></button>
+        </div>
         </div>
         <div class="questions" data-reveal>
           <p class="questions__label">Recent questions</p>
@@ -345,6 +350,11 @@
       </div>
       <div class="report__scroll" tabindex="0">
         <div class="report__pages"></div>
+        <div class="report__empty" hidden>
+          <p class="report__empty-kn" lang="kn">ಕನ್ನಡ ಆವೃತ್ತಿ ಶೀಘ್ರದಲ್ಲೇ</p>
+          <p>The Kannada version of this report is coming soon.</p>
+          <button type="button" class="btn btn--outline" data-lang-switch="en">Read in English</button>
+        </div>
       </div>
       <div class="report__progress" aria-hidden="true"><span></span></div>
     </div>
