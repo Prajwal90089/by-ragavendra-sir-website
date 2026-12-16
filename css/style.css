@@ -888,10 +888,9 @@ html.report-open, html.report-open body { overflow: hidden; }
   .report__panel, .report__backdrop, .report__pages, .report__knob { transition: none; }
 }
 
-/* ===== Smart City: cover image (desktop) / list (mobile) ===== */
-.smart__cover { display: none; }
-@media (min-width: 1001px) {
-  .smart__list { display: none; }
+/* ===== Smart City: cover image (all screens) ===== */
+.smart__list { display: none; }
+@media all {
   .smart__cover {
     display: block; position: relative; margin: 0; height: min(74vh, 680px);
     border-radius: 18px; overflow: hidden; box-shadow: 0 40px 80px -40px rgba(0,0,0,.45);
@@ -937,7 +936,7 @@ html.report-open, html.report-open body { overflow: hidden; }
   .smart__figures > div + div { border-left: 1px solid var(--line); }
   .smart__figures strong { font-size: clamp(1.35rem, 6vw, 1.9rem); }
   .smart__figures > div > span { display: block; font-size: .72rem; line-height: 1.3; margin-top: .25rem; }
-  .smart__list { display: grid; gap: .9rem; counter-reset: none; }
+  .smart__list { gap: .9rem; }
   .smart__list li, .smart__list li:last-child {
     position: relative; display: block; padding: 1.25rem 1.25rem 1.2rem; border: 0;
     background: var(--paper); border-radius: 14px; box-shadow: 0 12px 30px -24px rgba(0,0,0,.4);
@@ -956,7 +955,27 @@ html.report-open, html.report-open body { overflow: hidden; }
   .smart__intro p:not(.eyebrow) { font-size: 1rem; margin-bottom: 1.5rem; }
 }
 @media (min-width: 641px) and (max-width: 1000px) {
-  .smart__list { grid-template-columns: 1fr 1fr; }
+  .smart__list { grid-template-columns: 1fr 1fr; display: none; }
   .smart__list li:last-child { grid-column: 1 / -1; }
 }
-@media (min-width: 1001px) { .smart__badge { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; } }
+.smart__badge { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; }
+
+/* Smart City cover — tablet & phone */
+@media (max-width: 1000px) {
+  .smart__cover { height: auto; aspect-ratio: 4 / 5; max-height: 82vh; border-radius: 16px; }
+  .smart__cover-img img { object-position: 50% 40%; }
+  .smart__cover::after { background: linear-gradient(to top, rgba(10,10,10,.92) 0%, rgba(10,10,10,.6) 38%, rgba(10,10,10,0) 66%); }
+  .smart__badge { top: 1rem; right: 1rem; width: 4.6rem; height: 4.6rem; font-size: .7rem; }
+  .smart__badge strong { font-size: 1.05rem; }
+}
+@media (min-width: 641px) and (max-width: 1000px) {
+  .smart__cover { aspect-ratio: 4 / 3; }
+}
+@media (max-width: 640px) {
+  .smart__cover-card { padding: 1.2rem 1.1rem 1.2rem; }
+  .smart__cover-tag { font-size: .66rem; margin-bottom: .4rem; }
+  .smart__cover-card h3 { font-size: 1.4rem; }
+  .smart__cover-card p { font-size: .88rem; line-height: 1.5; margin-bottom: .9rem; }
+  .smart__chips { gap: .4rem; }
+  .smart__chips li { font-size: .72rem; padding: .35rem .7rem; }
+}
