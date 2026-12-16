@@ -70,6 +70,12 @@
   }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('[data-reveal]').forEach(el => revealObs.observe(el));
 
+  /* ---------- Journey line + photo marquee ---------- */
+  const journey = document.querySelector('.journey');
+  if (journey) new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { journey.classList.add('is-drawn'); o.disconnect(); } }), { threshold: 0.3 }).observe(journey);
+  const track = document.querySelector('.marquee__track');
+  if (track) track.innerHTML += track.innerHTML.replace(/<figure>/g, '<figure aria-hidden="true">'); // seamless loop
+
   /* ---------- Count-up stats ---------- */
   const countObs = new IntersectionObserver(entries => {
     entries.forEach(e => {
@@ -109,22 +115,133 @@
   }));
 
   /* ---------- Constituency: swap the gallery intro with a transition ---------- */
-  // Replace these placeholder texts with real content for each area.
+  // Source: MP's office works list (March 2024) and Vijayavani supplement (Aug 2022).
+  const IMG = 'assets/img/photos/';
   const AREAS = {
-    overview: { title: 'Across the constituency', desc: 'Gallery intro: a short summary of the developments and concerns addressed across all assembly segments of Shivamogga.' }
+    overview: {
+      title: 'Eight segments, one constituency',
+      desc: 'Seven assembly segments in Shivamogga district and Byndoor in Udupi district. Over ₹13,000 crore of major works have been listed for the district.',
+      works: [
+        ['Trains at Shivamogga station: from 8–10 in 2010 to 32 by 2022', '', 'Completed'],
+        ['Seven irrigation projects filling 500+ tanks', '₹1,403.71 cr', 'Taken up'],
+        ['PMGSY: 567 km of rural roads and 6 bridges', '₹375 cr', 'Taken up'],
+        ['PM Adarsh Gram Yojana: amenities in 80 villages', '₹15.40 cr', 'Taken up']
+      ],
+      imgs: [['meetings/06-review-meeting-wide', 'District review meeting, Shivamogga'], ['public/04-greeting-supporters', 'Greeting supporters'], ['public/11-public-address', 'Addressing a gathering']]
+    },
+    shivamogga: {
+      title: 'Shivamogga',
+      desc: 'The district headquarters gained an airport, a passport office, a Kendriya Vidyalaya and a ring of railway overbridges.',
+      works: [
+        ['Airport at Sogane with a 3.2 km runway', '₹449 cr', 'Completed'],
+        ['Smart City: 73 projects', '₹990 cr', 'Taken up'],
+        ['Coaching depot and terminal at Kotegangur', '₹100 cr', 'Taken up'],
+        ['100-bed ESI hospital and 32 staff quarters', '₹100 cr', 'Taken up'],
+        ['Kendriya Vidyalaya building, 750 children', '₹18 cr', 'Completed']
+      ],
+      imgs: [['projects/04-shivamogga-airport-exterior', 'Rashtrakavi Kuvempu Airport'], ['projects/01-shivamogga-airport-terminal-visit', 'At the airport terminal'], ['projects/11-shivamogga-medical-college-mist', 'Medical college campus, Shivamogga']]
+    },
+    rural: {
+      title: 'Shivamogga Rural',
+      desc: 'Lift irrigation from the Tunga for the villages of Shivamogga taluk, a new gaur safari and a model village.',
+      works: [
+        ['Lift from the Tunga near Hosahalli to fill 75 tanks in Kumsi and Haranahalli hoblis', '₹250 cr', 'Taken up'],
+        ['Lift from the Tunga near Holehanasavadi to 29 tanks', '₹29 cr', 'Taken up'],
+        ['Tyavarekoppa: the State\'s first gaur safari', '₹14.64 cr', 'Taken up'],
+        ['Sansad Adarsh Gram: Holalur gram panchayat', '', 'Taken up']
+      ],
+      imgs: [['projects/02-shivamogga-airport-model-viewing', 'Viewing the airport model'], ['meetings/07-review-meeting-04', 'Review meeting, DC office, Shivamogga'], ['public/16-with-students', 'Interacting with students']]
+    },
+    bhadravati: {
+      title: 'Bhadravati',
+      desc: 'A steel town that lost two major industries now hosts a Rapid Action Force battalion, and its railway station and crossings are being rebuilt.',
+      works: [
+        ['Rapid Action Force, 97th battalion, at Bullapura', '₹1,500 cr', 'Taken up'],
+        ['Railway overbridge at Kadadakatte', 'part of ₹116 cr', 'Taken up'],
+        ['Steps to revive VISL with investment', '', 'Taken up'],
+        ['10 kW FM transmitter, Akashvani Bhadravati', '₹9.62 cr', 'Taken up']
+      ],
+      imgs: [['projects/06-factory-floor-address', 'Addressing workers on a factory floor'], ['meetings/09-review-meeting-05', 'Review meeting, DC office, Shivamogga'], ['meetings/03-review-meeting-02', 'Review meeting, DC office, Shivamogga']]
+    },
+    tirthahalli: {
+      title: 'Tirthahalli',
+      desc: 'Tirthahalli and Hosanagar taluks: bridges over the Tunga, the road to Agumbe and the Malgudi museum at Arasalu.',
+      works: [
+        ['NH-169 Mudaba–Tirthahalli four-lane', '₹538.71 cr', 'Taken up'],
+        ['NH-766C bypass Mavinakoppa–Adugodi with 2 major bridges', '₹313.56 cr', 'Taken up'],
+        ['NH-169A Megaravalli–Agumbe two-lane road', '₹96.30 cr', 'Taken up'],
+        ['Tunga bridge and bypass at Tirthahalli', '₹55.62 cr', 'Taken up'],
+        ['Old Arasalu station rebuilt as a Malgudi Days museum', '₹38 lakh', 'Completed']
+      ],
+      imgs: [['family/13-temple-visit-01', 'Temple visit'], ['meetings/05-review-meeting-03', 'Review meeting, DC office, Shivamogga'], ['stage/17-stage-speech-03', 'Addressing a public meeting']]
+    },
+    shikaripura: {
+      title: 'Shikaripura',
+      desc: 'His home taluk, where he began as a town councillor in 2007 and served as MLA from 2014. The biggest story here is water.',
+      works: [
+        ['Shivamogga–Shikaripura–Ranebennur new rail line', '₹994.47 cr', 'Taken up'],
+        ['Filling 290 tanks in Udugani, Talagunda and Hosur hoblis', '₹890 cr', 'Taken up'],
+        ['Kasaba lift irrigation: about 3,430 ha in 17 villages', '₹125 cr', 'Taken up'],
+        ['NH-766C Shikaripura town bypass', '₹66.44 cr', 'Taken up'],
+        ['Udutadi on the Akshardham model', '₹49 cr', 'Taken up']
+      ],
+      imgs: [['events/10-felicitation', 'Felicitation on stage'], ['public/04-greeting-supporters', 'Greeting supporters'], ['public/11-public-address', 'Addressing a gathering']]
+    },
+    sorab: {
+      title: 'Sorab',
+      desc: 'Long-awaited lift irrigation projects bring Varada water to the tanks of Soraba taluk.',
+      works: [
+        ['Moodi: Varada water to 66 tanks of 38 villages', '₹285 cr', 'Taken up'],
+        ['Muguru: Varada water to 31 tanks of 16 villages', '₹105 cr', 'Taken up'],
+        ['Kachavi: 32 tanks of 16 villages through minor irrigation', '₹16.50 cr', 'Taken up']
+      ],
+      imgs: [['events/15-flag-off', 'Flag-off ceremony'], ['meetings/02-review-meeting-01', 'Review meeting, DC office, Shivamogga'], ['stage/08-stage-speech-01', 'Addressing a function']]
+    },
+    sagar: {
+      title: 'Sagar',
+      desc: 'Home of Jog Falls and the Sharavathi backwaters: the bridge to the islands, a four-lane road and the Talaguppa rail line.',
+      works: [
+        ['Sigandur cable-stayed bridge across the Sharavathi backwaters, opened 14 July 2025', '₹423.15 cr', 'Completed'],
+        ['Shivamogga–Anandapura four-lane road', '₹653 cr', 'Taken up'],
+        ['Comprehensive development of Jog Falls', '₹81 cr', 'Taken up'],
+        ['NH-206 four-lane road in Sagar town, 8.40 km', '₹77.12 cr', 'Taken up'],
+        ['Sansad Adarsh Gram: Tyagarthi gram panchayat', '', 'Taken up']
+      ],
+      imgs: [['stage/12-stage-speech-02', 'Addressing a seminar'], ['meetings/06-review-meeting-wide', 'District review meeting, Shivamogga'], ['public/16-with-students', 'Interacting with students']]
+    },
+    byndoor: {
+      title: 'Byndoor',
+      desc: 'The coastal segment in Udupi district gains ports, bridge-barrages, lift irrigation and a faster road to Kollur.',
+      works: [
+        ['Ports on the Byndoor coast, including an international multipurpose port', '₹501 cr', 'Taken up'],
+        ['NH-766C Byndoor–Nagodi two-lane road', '₹394.95 cr', 'Taken up'],
+        ['Siddapura lift irrigation', '₹165 cr', 'Taken up'],
+        ['Bridge-cum-barrage on the Souparnika', '₹83 cr', 'Taken up'],
+        ['Kodachadri–Kollur cable car (3.80 km)', '₹320–350 cr', 'Proposed']
+      ],
+      imgs: [['meetings/07-review-meeting-04', 'Review meeting, DC office, Shivamogga'], ['events/10-felicitation', 'Felicitation on stage'], ['stage/17-stage-speech-03', 'Addressing a public meeting']]
+    }
   };
+  const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const picture = (p, alt) => `<figure><picture><source type="image/webp" srcset="${IMG + p}-sm.webp 480w, ${IMG + p}-md.webp 960w" sizes="(max-width:1000px) 90vw, 40vw" /><img src="${IMG + p}-md.jpg" alt="${esc(alt)}" loading="lazy" decoding="async" /></picture><figcaption>${esc(alt)}</figcaption></figure>`;
   const panel = document.getElementById('consPanel');
   const tabs = [...document.querySelectorAll('.cons__tabs button')];
+  function renderArea(key) {
+    const d = AREAS[key];
+    panel.querySelector('.cons__title').textContent = d.title;
+    panel.querySelector('.cons__desc').textContent = d.desc;
+    panel.querySelector('.cons__works').innerHTML = d.works.map(([w, amt, st]) =>
+      `<li><span class="cons__work">${esc(w)}</span><span class="cons__meta">${amt ? `<b>${esc(amt)}</b>` : ''}<em class="stage stage--${st.toLowerCase().replace(/\s+/g, '-')}">${esc(st)}</em></span></li>`).join('');
+    panel.querySelector('.cons__gallery').innerHTML = d.imgs.map(([p, alt]) => picture(p, alt)).join('');
+  }
+  renderArea('overview');
   tabs.forEach(btn => btn.addEventListener('click', () => {
     if (btn.getAttribute('aria-selected') === 'true') return;
     tabs.forEach(b => b.setAttribute('aria-selected', b === btn));
-    const key = btn.dataset.area;
-    const data = AREAS[key] || { title: key, desc: `Gallery intro for ${key}: key developments, concerns raised and work done in this area.` };
+    btn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     panel.classList.add('is-leaving');
     setTimeout(() => {
-      panel.querySelector('.cons__title').textContent = data.title;
-      panel.querySelector('.cons__desc').textContent = data.desc;
-      panel.querySelectorAll('.cons__gallery .ph span').forEach((s, i) => s.textContent = `${key === 'overview' ? '' : key + ' '}Photo ${i + 1}`);
+      renderArea(btn.dataset.area);
       panel.classList.remove('is-leaving');
       panel.classList.add('is-entering');
       void panel.offsetWidth; // restart transition
@@ -134,7 +251,4 @@
 
   /* ---------- Misc ---------- */
   document.getElementById('year').textContent = new Date().getFullYear();
-  document.querySelectorAll('[data-pdf]').forEach(a => a.addEventListener('click', e => {
-    if (a.getAttribute('href') === '#') { e.preventDefault(); alert('The Smart City PDF overview will be linked here.'); }
-  }));
 })();
