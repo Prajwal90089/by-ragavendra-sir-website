@@ -290,6 +290,7 @@
     panel.querySelector('.cons__gallery').innerHTML = d.imgs.map(([p, alt]) => picture(p, alt)).join('');
     const isOverview = key === 'overview';
     panel.querySelector('.cons__works').hidden = !isOverview;
+    panel.querySelector('.cons__works').scrollLeft = 0;
     const inv = panel.querySelector('.cons__invest');
     if (inv) {
       inv.hidden = isOverview;

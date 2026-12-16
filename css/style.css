@@ -1055,3 +1055,73 @@ html.report-open, html.report-open body { overflow: hidden; }
 .cons__invest-label { font: 600 .72rem var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--saffron-deep); }
 .cons__invest-value { font: 600 clamp(2rem, 5.4vh, 3rem)/1.05 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; }
 .cons__invest-note { font-size: .88rem; color: var(--ink-soft); }
+
+/* ===== Phone: Constituency fits one screen ===== */
+@media (max-width: 640px) {
+  .section.constituency { min-height: 100svh; padding: calc(var(--header-h) + .9rem) 0 1rem; display: flex; align-items: stretch; }
+  .section.constituency > .container { display: flex; flex-direction: column; }
+  .constituency .roles__head { margin-bottom: .8rem; }
+  .constituency .roles__head .eyebrow { margin-bottom: .3rem; }
+  .constituency .roles__head h2 { font-size: clamp(1.35rem, 6.4vw, 1.7rem); line-height: 1.15; }
+  .section.constituency .roles__head > p, .constituency .source-note { display: none; }
+  .constituency .cons, .constituency .cons__stage { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+  /* tabs: one swipeable row with a fade at the edge */
+  .cons__tabs { margin: 0 -5vw .8rem; padding: 0 5vw .2rem; gap: .45rem; scroll-padding-inline: 5vw;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 5vw, #000 calc(100% - 9vw), transparent); mask-image: linear-gradient(90deg, transparent 0, #000 5vw, #000 calc(100% - 9vw), transparent); }
+  .cons__tabs button { padding: .48em 1em; font-size: .82rem; }
+
+  /* panel: title, short text, data, photo strip, button */
+  .cons__panel { flex: 1; display: flex; flex-direction: column; align-items: stretch; gap: 0; text-align: left; }
+  .cons__text { display: contents; }
+  .cons__title, .cons__desc, .cons__invest, .cons__actions { transition: opacity .45s var(--ease), transform .6s var(--ease); }
+  .cons__panel.is-leaving :is(.cons__title, .cons__desc, .cons__invest, .cons__actions) { opacity: 0; transform: translateX(-24px); }
+  .cons__panel.is-entering :is(.cons__title, .cons__desc, .cons__invest, .cons__actions) { opacity: 0; transform: translateX(24px); transition: none; }
+  .cons__title { order: 1; font-size: 1.12rem; margin: 0 0 .25rem; }
+  .cons__desc { order: 2; font-size: .84rem; line-height: 1.45; margin: 0;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cons__works { order: 3; }
+  .cons__invest { order: 3; }
+  .cons__gallery { order: 4; }
+  .cons__actions { order: 5; margin-top: 0; padding-top: .8rem; }
+
+  /* overview works: swipeable cards */
+  .cons__works { display: flex; gap: .6rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin: .7rem -5vw 0; padding: 0 5vw .2rem; scroll-padding-inline: 5vw; }
+  .cons__works::-webkit-scrollbar { display: none; }
+  .cons__works li, .cons__works li:last-child { flex: 0 0 74%; scroll-snap-align: start; flex-direction: column; justify-content: space-between; gap: .45rem;
+    padding: .75rem .85rem; border: 0; background: #fff; border-radius: 12px; box-shadow: 0 10px 24px -20px rgba(0,0,0,.45); font-size: .8rem; line-height: 1.4; }
+  .cons__meta { flex-direction: row; align-items: center; justify-content: space-between; gap: .5rem; }
+
+  /* segment tabs: compact investment card */
+  .cons__invest { margin-top: .7rem; padding: .75rem .95rem; gap: .15rem; border-radius: 12px; }
+  .cons__invest-label { font-size: .64rem; }
+  .cons__invest-value { font-size: 1.65rem; }
+  .cons__invest-note { font-size: .74rem; line-height: 1.35; }
+
+  /* photos: one short strip of three */
+  .cons__gallery { display: grid; grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: 1fr; gap: .45rem;
+    flex: 1 1 auto; height: auto; min-height: 84px; max-height: 30svh; margin-top: .8rem; }
+  .cons__gallery figure, .cons__gallery figure:first-child, .cons__gallery .ph:first-child { grid-row: auto; border-radius: 10px; }
+  .cons__gallery figcaption { display: none; }
+
+  .cons__actions .btn { width: 100%; justify-content: center; padding: .85em 1.2em; font-size: .9rem; }
+  @media (max-height: 600px) {
+    .constituency .roles__head { margin-bottom: .55rem; }
+    .constituency .roles__head .eyebrow { display: none; }
+    .cons__tabs { margin-bottom: .55rem; }
+    .cons__invest-value { font-size: 1.4rem; }
+    .cons__works li, .cons__works li:last-child { padding: .6rem .75rem; font-size: .76rem; }
+  }
+}
+
+/* ===== Phone: smaller role cards in a swipeable row ===== */
+@media (max-width: 640px) {
+  .roles__grid { display: flex; gap: .8rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin: 0 -5vw; padding: .2rem 5vw 1rem; }
+  .roles__grid::-webkit-scrollbar { display: none; }
+  .roles__grid .role-card { flex: 0 0 72%; height: clamp(250px, 44svh, 320px); scroll-snap-align: start; border-radius: 14px; }
+  .role-card__body { padding: .9rem 1rem; }
+  .role-card__body h3 { font-size: 1.15rem; }
+  .role-card__body p { font-size: .78rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+}
