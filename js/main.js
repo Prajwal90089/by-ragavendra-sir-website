@@ -42,7 +42,9 @@
   const INTRO_REVEAL = 4050; // panels start opening: the site is revealed
   const INTRO_END = 5100;    // intro fully gone
 
-  setTimeout(() => {
+  // Inner pages (no intro): reveal straight away
+  if (!intro) { root.classList.add('is-ready', 'is-inner'); }
+  else setTimeout(() => {
     root.classList.add('is-ready');
     root.classList.remove('is-intro');
     // Jump to a #section in the URL only after the intro
@@ -69,7 +71,7 @@
     const max = document.documentElement.scrollHeight - innerHeight;
     progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
 
-    header.classList.toggle('is-solid', y > hero.offsetHeight - 120);
+    header.classList.toggle('is-solid', !hero || y > hero.offsetHeight - 120);
     header.classList.toggle('is-hidden', y > lastY && y > 300 && !root.classList.contains('nav-open'));
     lastY = y;
 
@@ -131,7 +133,7 @@
       if (e.isIntersecting) links.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + e.target.id));
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
-  links.forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s) navObs.observe(s); });
+  links.forEach(a => { const h = a.getAttribute('href'); if (!h.startsWith('#')) return; const s = document.querySelector(h); if (s) navObs.observe(s); });
 
   /* ---------- Mobile menu ---------- */
   const toggle = document.getElementById('navToggle');
@@ -266,7 +268,7 @@
       `<li><span class="cons__work">${esc(w)}</span><span class="cons__meta">${amt ? `<b>${esc(amt)}</b>` : ''}<em class="stage stage--${st.toLowerCase().replace(/\s+/g, '-')}">${esc(st)}</em></span></li>`).join('');
     panel.querySelector('.cons__gallery').innerHTML = d.imgs.map(([p, alt]) => picture(p, alt)).join('');
   }
-  renderArea('overview');
+  if (panel) renderArea('overview');
   tabs.forEach(btn => btn.addEventListener('click', () => {
     if (btn.getAttribute('aria-selected') === 'true') return;
     tabs.forEach(b => b.setAttribute('aria-selected', b === btn));
@@ -282,5 +284,5 @@
   }));
 
   /* ---------- Misc ---------- */
-  document.getElementById('year').textContent = new Date().getFullYear();
+  const yearEl = document.getElementById('year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
 })();
