@@ -110,9 +110,11 @@
   if (journey) {
     // Each dot fills when the moving line reaches it: --p is the dot's position along the line (0-1)
     const placeDots = () => {
+      const rail = getComputedStyle(journey).display === 'flex';
       const horizontal = getComputedStyle(journey).gridTemplateColumns.split(' ').length > 1;
-      journey.querySelectorAll('li').forEach(li => li.style.setProperty('--p',
-        horizontal ? li.offsetLeft / journey.offsetWidth : li.offsetTop / journey.offsetHeight));
+      const items = journey.querySelectorAll('li');
+      items.forEach((li, i) => li.style.setProperty('--p', rail ? i / items.length
+        : horizontal ? li.offsetLeft / journey.offsetWidth : li.offsetTop / journey.offsetHeight));
     };
     placeDots();
     window.addEventListener('resize', placeDots);

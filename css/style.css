@@ -1100,10 +1100,11 @@ html.report-open, html.report-open body { overflow: hidden; }
   .cons__invest-note { font-size: .74rem; line-height: 1.35; }
 
   /* photos: one short strip of three */
-  .cons__gallery { display: grid; grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: 1fr; gap: .45rem;
-    flex: 1 1 auto; height: auto; min-height: 84px; max-height: 30svh; margin-top: .8rem; }
-  .cons__gallery figure, .cons__gallery figure:first-child, .cons__gallery .ph:first-child { grid-row: auto; border-radius: 10px; }
-  .cons__gallery figcaption { display: none; }
+  .cons__gallery { display: grid; grid-template-columns: 1.2fr 1fr; grid-template-rows: minmax(0,1fr) minmax(0,1fr); gap: .5rem;
+    flex: 1 1 0; height: auto; min-height: 0; max-height: 42svh; margin-top: .8rem; }
+  .cons__gallery figcaption { font-size: .7rem; padding: .9rem .55rem .45rem; line-height: 1.25; }
+  .cons__gallery figure { border-radius: 12px; }
+  .cons__gallery figure:first-child { grid-row: span 2; }
 
   .cons__actions .btn { width: 100%; justify-content: center; padding: .85em 1.2em; font-size: .9rem; }
   @media (max-height: 600px) {
@@ -1115,13 +1116,40 @@ html.report-open, html.report-open body { overflow: hidden; }
   }
 }
 
-/* ===== Phone: smaller role cards in a swipeable row ===== */
+/* ===== Phone: About as a bento grid + swipeable journey rail ===== */
 @media (max-width: 640px) {
-  .roles__grid { display: flex; gap: .8rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-    margin: 0 -5vw; padding: .2rem 5vw 1rem; }
-  .roles__grid::-webkit-scrollbar { display: none; }
-  .roles__grid .role-card { flex: 0 0 72%; height: clamp(250px, 44svh, 320px); scroll-snap-align: start; border-radius: 14px; }
-  .role-card__body { padding: .9rem 1rem; }
-  .role-card__body h3 { font-size: 1.15rem; }
-  .role-card__body p { font-size: .78rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .section.roles { padding-bottom: 3rem; }
+  .roles .roles__head { margin-bottom: 1.2rem; }
+  .roles .roles__head > p { font-size: .92rem; line-height: 1.55; margin-top: .5rem; }
+
+  .roles__grid { grid-template-columns: 1fr 1fr; gap: .65rem; }
+  .roles__grid .role-card { height: auto; aspect-ratio: 4 / 5; border-radius: 16px; box-shadow: 0 18px 34px -26px rgba(0,0,0,.55); }
+  .roles__grid .role-card:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 11; }
+  .role-card__body { padding: .85rem .9rem .95rem; }
+  .role-card__body h3 { font-size: 1.02rem; line-height: 1.2; margin-bottom: .2rem; }
+  .role-card__body h3::before { width: 22px; margin-bottom: .5rem; }
+  .role-card:first-child .role-card__body h3 { font-size: 1.3rem; }
+  .role-card__body p { font-size: .8rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .role-card:not(:first-child) .role-card__body p { display: none; }
+  .role-card__more { margin-top: .35rem; font-size: .76rem; }
+  /* small arrow badge in the corner */
+  .roles__grid .role-card::after { content: "\2197"; position: absolute; top: .65rem; right: .65rem; z-index: 2; width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center; font-size: .85rem; color: #fff; background: rgba(255,255,255,.16); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.28); }
+
+  /* journey: a rail you swipe sideways, each year a small card */
+  .journey { display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin: 1.8rem -5vw 0; padding: 0 5vw .4rem; scroll-padding-inline: 5vw; --line-dur: 2.8s; }
+  .journey::-webkit-scrollbar { display: none; }
+  .journey::before, .journey::after { display: none; }
+  .journey li { flex: 0 0 42%; scroll-snap-align: start; padding: 2.9rem .5rem 0 0; font-size: .8rem; line-height: 1.4; }
+  .journey li > span { display: block; background: #fff; border-radius: 12px; padding: .7rem .75rem; min-height: 4.4rem;
+    box-shadow: 0 12px 26px -22px rgba(0,0,0,.5); color: var(--ink-soft); }
+  .journey strong { position: absolute; top: 0; left: 0; font-size: 1.05rem; margin: 0; line-height: 1.1; }
+  /* rail segment under each card; the saffron fill sweeps along it */
+  .journey li > span::before, .journey li > span::after { content: ""; position: absolute; top: calc(1.75rem + 5px); left: 0; right: 0; height: 2px; background: var(--line); }
+  .journey li > span::after { background: var(--saffron); transform: scaleX(0); transform-origin: left;
+    transition: transform calc(var(--line-dur) / 7) linear calc(var(--line-delay) + var(--line-dur) * var(--p, 0)); }
+  .journey.is-drawn li > span::after { transform: scaleX(1); }
+  .journey li:last-child > span::before, .journey li:last-child > span::after { right: auto; width: 40px; }
+  .journey li::before, .journey li::after { top: 1.75rem; left: 0; z-index: 1; }
 }
