@@ -1032,3 +1032,14 @@ html.report-open, html.report-open body { overflow: hidden; }
 .img-reveal picture, .is-in .img-reveal picture { transform: none !important; transition: none !important; }
 .role-card[data-reveal], .now-card[data-reveal], .news[data-reveal], .page-img[data-reveal],
 .smart__cover[data-reveal], .role-next[data-reveal] { opacity: 1; transform: none; transition: transform .35s var(--ease), box-shadow .35s; }
+
+/* Constituency: complete report button (Overview tab) */
+.cons__actions { margin-top: clamp(1rem, 2.6vh, 1.6rem); }
+.cons__actions[hidden] { display: none; }
+.cons__actions .btn span { display: inline-block; margin-left: .5em; transition: transform .3s; }
+.cons__actions .btn:hover span { transform: translateX(4px); }
+@media (max-width: 640px) { .cons__actions .btn { width: 100%; } }
+
+/* Constituency intro: left-aligned under the heading */
+.section.constituency .roles__head { display: block; }
+.section.constituency .roles__head > p { margin: clamp(.5rem, 1.4vh, 1rem) 0 0; max-width: 46rem; justify-self: start; text-align: left; }

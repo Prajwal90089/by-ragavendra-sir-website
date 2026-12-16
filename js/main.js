@@ -280,6 +280,7 @@
     panel.querySelector('.cons__works').innerHTML = d.works.map(([w, amt, st]) =>
       `<li><span class="cons__work">${esc(w)}</span><span class="cons__meta">${amt ? `<b>${esc(amt)}</b>` : ''}<em class="stage stage--${st.toLowerCase().replace(/\s+/g, '-')}">${esc(st)}</em></span></li>`).join('');
     panel.querySelector('.cons__gallery').innerHTML = d.imgs.map(([p, alt]) => picture(p, alt)).join('');
+    const act = panel.querySelector('.cons__actions'); if (act) act.hidden = key !== 'overview';
   }
   if (panel) renderArea('overview');
   tabs.forEach(btn => btn.addEventListener('click', () => {
@@ -306,6 +307,7 @@
   if (!modal) return;
   const REPORTS = {
     development: { dir: 'assets/report', title: 'Development Report', eyebrow: 'Shivamogga City & Shivamogga Rural', pages: { en: 5, kn: 5 } },
+    constituency: { dir: 'assets/constituency', title: 'Constituency Development Report', eyebrow: 'Shivamogga Lok Sabha · All 8 segments', pages: { en: 19, kn: 21 } },
     milestones: { dir: 'assets/milestones', title: 'Milestone Report', eyebrow: 'Shivamogga · 2009–2026', pages: { en: 25, kn: 26 } }
   };
   let report = REPORTS.development, reportKey = null;
