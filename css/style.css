@@ -1161,3 +1161,23 @@ html.report-open, html.report-open body { overflow: hidden; }
   .hero__shade { top: 0; height: calc(50svh + 2px); z-index: 1; }
 }
 .intro__panel { will-change: transform; backface-visibility: hidden; }
+
+/* Phone hero: the whole first screen fits, with breathing room under the buttons.
+   The photo takes what is left after the text (between 30% and 52% of the screen). */
+@media (max-width: 640px) {
+  .hero { height: auto; min-height: 100svh; justify-content: flex-start; }
+  .hero__bg { flex: 1 1 auto; height: auto; min-height: 30svh; max-height: 52svh; }
+  .hero__shade { display: none; }
+  .hero__bg::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(0deg, #0d0b09 3%, transparent 55%), linear-gradient(180deg, rgba(13,11,9,.6), transparent 30%); }
+  .hero__content { flex: none; margin-top: -3.5rem; padding-bottom: calc(2.6rem + env(safe-area-inset-bottom, 0px)); }
+  .hero__summary { margin-bottom: 1.6rem; }
+}
+@media (max-width: 640px) and (max-height: 620px) {
+  .hero__title { font-size: 1.85rem; margin-bottom: .9rem; }
+  .hero__summary { font-size: .92rem; line-height: 1.55; margin-bottom: 1.3rem; }
+  .hero .eyebrow { margin-bottom: .5rem; }
+  .hero__tag { font-size: 1.05rem; margin-bottom: .4rem; }
+  .hero__actions { gap: .6rem; flex-wrap: nowrap; }
+  .hero__actions .btn { padding: .8em 1.25em; font-size: .88rem; }
+}
