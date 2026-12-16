@@ -638,3 +638,31 @@ p { margin: 0 0 1em; }
   .constituency .roles__head { display: block; }
   .constituency .roles__head > p { margin-top: .8vh; max-width: 60em; }
 }
+
+/* Hero photo: shrink it and start it below the menu so his head is never cut;
+   the top edge fades into the dark background */
+@media (min-width: 1001px) {
+  .hero__img { top: 17%; left: 38%; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%); mask-image: linear-gradient(180deg, transparent 0, #000 16%); }
+  .hero__img img { object-position: 24% 0%; }
+}
+@media (min-width: 1001px) {
+  .hero__img {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%), linear-gradient(90deg, transparent 0, #000 22%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(180deg, transparent 0, #000 16%), linear-gradient(90deg, transparent 0, #000 22%);
+    mask-composite: intersect;
+  }
+}
+/* Landscape tablets / small laptops: same side-by-side hero as desktop */
+@media (min-width: 761px) and (max-width: 1000px) and (orientation: landscape) {
+  .hero__img { left: 42%; top: 17%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%), linear-gradient(90deg, transparent 0, #000 22%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(180deg, transparent 0, #000 16%), linear-gradient(90deg, transparent 0, #000 22%);
+    mask-composite: intersect; }
+  .hero__img img { object-position: 24% 0%; }
+  .hero__shade { background: linear-gradient(180deg, rgba(13,11,9,.7), transparent 22%), linear-gradient(90deg, #0d0b09 40%, rgba(13,11,9,.5) 55%, transparent 75%); }
+  .hero__content { align-self: center; padding-bottom: 0; }
+  .hero__title { font-size: clamp(1.8rem, 7vh, 3rem); max-width: 10em; }
+  .hero__summary { max-width: 26em; font-size: .92rem; }
+}
