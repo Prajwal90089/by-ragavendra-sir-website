@@ -7,6 +7,38 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.scrollTo(0, 0);
 
+  /* Emblem slide + name reveal run on ONE timeline, so the name is always cut
+     exactly at the emblem's right edge and never shows around it. */
+  const emblem = intro && intro.querySelector('.intro__emblem');
+  const textWrap = intro && intro.querySelector('.intro__textwrap');
+  const text = intro && intro.querySelector('.intro__text');
+  if (emblem && textWrap && text) {
+    // Positions as fractions of the logo width (from the logo's own proportions)
+    const EW = 334 / 1699, TL = 407 / 1699, TW = 1292 / 1699;
+    const START_SHIFT = 0.5 - EW / 2;   // emblem starts centred
+    const TEXT_SHIFT = 0.5;             // name starts tucked behind the emblem
+    const ease = p => p < .5 ? 8 * p ** 4 : 1 - (-2 * p + 2) ** 4 / 2;
+    const apply = p => {
+      const q = 1 - ease(p);
+      emblem.style.transform = `translate3d(${(START_SHIFT * q / EW) * 100}%,0,0)`;
+      text.style.transform = `translate3d(${(-TEXT_SHIFT * q / TW) * 100}%,0,0)`;
+      const emblemRight = EW + START_SHIFT * q;
+      const cut = Math.max(0, (emblemRight - TL) / TW) * 100;
+      textWrap.style.clipPath = `inset(-20% 0 -20% ${cut}%)`;
+    };
+    apply(0);
+    const DELAY = 2000, DUR = 1250;
+    setTimeout(() => {
+      const t0 = performance.now();
+      const step = now => {
+        const p = Math.min(1, (now - t0) / DUR);
+        apply(p);
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, DELAY);
+  }
+
   const INTRO_REVEAL = 4050; // panels start opening: the site is revealed
   const INTRO_END = 5100;    // intro fully gone
 
