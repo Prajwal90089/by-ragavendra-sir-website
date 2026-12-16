@@ -134,8 +134,7 @@
             <div><strong data-count="44">0</strong><span>inaugurated, Feb 2023</span></div>
           </div>
           <div class="smart__actions">
-            <a href="assets/docs/constituency-development-report-en.pdf" class="btn btn--primary" target="_blank" rel="noopener">View PDF Overview</a>
-            <a href="assets/docs/constituency-development-report-kn.pdf" class="btn btn--outline" target="_blank" rel="noopener" lang="kn">ಕನ್ನಡ PDF</a>
+            <button type="button" class="btn btn--primary" data-report-open aria-haspopup="dialog" aria-controls="report">View Development Report <span aria-hidden="true">→</span></button>
           </div>
         </div>
         <ol class="smart__list" data-stagger>
@@ -318,6 +317,31 @@
       </div>
     </section>
   </main>
+
+  <div class="report" id="report" role="dialog" aria-modal="true" aria-labelledby="reportTitle" hidden>
+    <div class="report__backdrop" data-report-close></div>
+    <div class="report__panel">
+      <div class="report__bar">
+        <div class="report__head">
+          <span class="report__eyebrow">Shivamogga Lok Sabha Constituency</span>
+          <h2 class="report__title" id="reportTitle">Development Report</h2>
+        </div>
+        <div class="report__lang" role="radiogroup" aria-label="Report language">
+          <button type="button" role="radio" aria-checked="true" data-lang="en">English</button>
+          <button type="button" role="radio" aria-checked="false" data-lang="kn" lang="kn">ಕನ್ನಡ</button>
+          <span class="report__knob" aria-hidden="true"></span>
+        </div>
+        <span class="report__count" aria-live="polite">Page <b data-report-page>1</b> / <span data-report-total>19</span></span>
+        <button type="button" class="report__close" data-report-close aria-label="Close report">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="report__scroll" tabindex="0">
+        <div class="report__pages"></div>
+      </div>
+      <div class="report__progress" aria-hidden="true"><span></span></div>
+    </div>
+  </div>
 
   <footer class="footer">
     <div class="container footer__wrap">

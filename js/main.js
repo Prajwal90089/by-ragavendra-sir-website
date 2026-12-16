@@ -299,3 +299,112 @@
   /* ---------- Misc ---------- */
   const yearEl = document.getElementById('year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
 })();
+
+/* ===== Development report viewer ===== */
+(() => {
+  const modal = document.getElementById('report');
+  if (!modal) return;
+  const PAGES = { en: 19, kn: 21 };
+  const root = document.documentElement;
+  const scroller = modal.querySelector('.report__scroll');
+  const pagesEl = modal.querySelector('.report__pages');
+  const langWrap = modal.querySelector('.report__lang');
+  const langBtns = [...langWrap.querySelectorAll('[data-lang]')];
+  const pageNow = modal.querySelector('[data-report-page]');
+  const pageTotal = modal.querySelector('[data-report-total]');
+  const bar = modal.querySelector('.report__progress span');
+  const panel = modal.querySelector('.report__panel');
+  let lang = 'en', lastFocus = null, closeTimer = null;
+
+  const loadObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const img = e.target.querySelector('img');
+      if (img && !img.src) img.src = img.dataset.src;
+      loadObs.unobserve(e.target);
+    });
+  }, { root: scroller, rootMargin: '150% 0px' });
+
+  function render() {
+    loadObs.disconnect();
+    const n = PAGES[lang];
+    const frag = document.createDocumentFragment();
+    for (let i = 1; i <= n; i++) {
+      const num = String(i).padStart(2, '0');
+      const fig = document.createElement('figure');
+      fig.className = 'report__page';
+      const img = document.createElement('img');
+      img.alt = (lang === 'kn' ? 'Kannada' : 'English') + ' report, page ' + i + ' of ' + n;
+      img.dataset.src = 'assets/report/' + lang + '/page-' + num + '.webp';
+      img.decoding = 'async';
+      img.draggable = false;
+      img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
+      fig.appendChild(img);
+      frag.appendChild(fig);
+    }
+    pagesEl.replaceChildren(frag);
+    pagesEl.querySelectorAll('.report__page').forEach(f => loadObs.observe(f));
+    pageTotal.textContent = n;
+    scroller.scrollTop = 0;
+    update();
+  }
+
+  function update() {
+    const max = scroller.scrollHeight - scroller.clientHeight;
+    const p = max > 0 ? scroller.scrollTop / max : 0;
+    bar.style.transform = 'scaleX(' + p + ')';
+    const figs = pagesEl.children;
+    const mid = scroller.scrollTop + scroller.clientHeight * 0.4;
+    let cur = 1;
+    for (let i = 0; i < figs.length; i++) { if (figs[i].offsetTop <= mid) cur = i + 1; else break; }
+    pageNow.textContent = cur;
+  }
+  scroller.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+
+  function setLang(next) {
+    if (next === lang) return;
+    lang = next;
+    langWrap.dataset.active = lang;
+    langBtns.forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === lang)));
+    pagesEl.classList.add('is-swapping');
+    setTimeout(() => { render(); requestAnimationFrame(() => pagesEl.classList.remove('is-swapping')); }, 280);
+  }
+  langBtns.forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  langWrap.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const next = lang === 'en' ? 'kn' : 'en';
+    setLang(next);
+    langBtns.find(b => b.dataset.lang === next).focus();
+  });
+
+  function open() {
+    clearTimeout(closeTimer);
+    lastFocus = document.activeElement;
+    if (!pagesEl.children.length) render();
+    modal.hidden = false;
+    root.classList.add('report-open');
+    requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add('is-open')));
+    modal.querySelector('.report__close').focus({ preventScroll: true });
+    update();
+  }
+  function close() {
+    modal.classList.remove('is-open');
+    root.classList.remove('report-open');
+    closeTimer = setTimeout(() => { modal.hidden = true; }, 450);
+    if (lastFocus) lastFocus.focus({ preventScroll: true });
+  }
+  document.querySelectorAll('[data-report-open]').forEach(b => b.addEventListener('click', open));
+  modal.querySelectorAll('[data-report-close]').forEach(b => b.addEventListener('click', close));
+  document.addEventListener('keydown', e => {
+    if (modal.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') {
+      const f = [...panel.querySelectorAll('button, [tabindex="0"]')];
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  modal.addEventListener('contextmenu', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+})();
