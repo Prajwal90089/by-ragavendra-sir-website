@@ -1005,3 +1005,13 @@ html.report-open, html.report-open body { overflow: hidden; }
   .voice .section__head p { font-size: .8rem; line-height: 1.45; }
   .voice__actions { margin-top: 1.4vh; }
 }
+@media (min-width: 1001px) {
+  .section.voice { padding-bottom: clamp(2rem, 8vh, 5.5rem); }
+  .voice .section__head { margin-bottom: clamp(.9rem, 2.6vh, 2rem); }
+  .voice .questions li { padding-top: clamp(.4rem, 1.15vh, .7rem); padding-bottom: clamp(.4rem, 1.15vh, .7rem); }
+  .voice .stat { padding-top: clamp(.9rem, 2.6vh, 1.8rem); padding-bottom: clamp(.9rem, 2.6vh, 1.8rem); }
+}
+@media (min-width: 1001px) and (max-height: 760px) {
+  .voice .questions li { padding-top: .3rem; padding-bottom: .3rem; }
+}
+@media (min-width: 1001px) and (max-height: 620px) { .section.voice { padding-bottom: 5vh; } }
