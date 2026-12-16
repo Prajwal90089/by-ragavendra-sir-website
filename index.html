@@ -154,6 +154,7 @@
           <h2>Shivamogga's Voice in Parliament</h2>
           <p>Across four terms, Question Hour, Zero Hour and debates have been used to raise the needs of the constituency, from railways and highways to arecanut growers and Kyasanur Forest Disease.</p>
         </header>
+        <div class="voice__grid">
         <div class="stats" data-stagger>
           <div class="stat" data-reveal="zoom"><strong data-count="448">0</strong><span>Parliamentary questions raised<br /><small>15th, 16th, 17th &amp; 18th Lok Sabha</small></span></div>
           <div class="stat" data-reveal="zoom"><strong data-count="26">0</strong><span>Debates recorded</span></div>
@@ -170,15 +171,16 @@
             <li><time>16 Dec 2024</time><span>Delay in completion of the ESIC hospital, Shivamogga</span></li>
           </ul>
         </div>
+        </div>
       </div>
     </section>
 
     <!-- 5. CONSTITUENCY -->
     <section class="section constituency" id="constituency">
       <div class="container">
-        <header class="section__head" data-reveal>
-          <p class="eyebrow">Constituency</p>
-          <h2>Constituency Concerns &amp; Developments</h2>
+        <header class="section__head roles__head" data-reveal>
+          <div><p class="eyebrow">Constituency</p>
+          <h2>Constituency Concerns &amp; Developments</h2></div>
           <p>Shivamogga Lok Sabha constituency has eight assembly segments: seven in Shivamogga district and Byndoor in Udupi district. Choose one to see its works.</p>
         </header>
         <div class="cons" data-reveal>
@@ -296,8 +298,8 @@
           </ul>
         </div>
         <form class="contact__form" data-reveal="right" onsubmit="event.preventDefault(); this.classList.add('is-sent');">
-          <label><span>Name</span><input required name="name" autocomplete="name" /></label>
-          <label><span>Phone</span><input required name="phone" type="tel" autocomplete="tel" /></label>
+          <div class="contact__row"><label><span>Name</span><input required name="name" autocomplete="name" /></label>
+          <label><span>Phone</span><input required name="phone" type="tel" autocomplete="tel" /></label></div>
           <label><span>Assembly segment</span>
             <select name="area">
               <option value="">Choose your area</option>
@@ -305,7 +307,7 @@
               <option>Shikaripura</option><option>Sorab</option><option>Sagar</option><option>Byndoor</option>
             </select>
           </label>
-          <label><span>Message</span><textarea required name="message" rows="4"></textarea></label>
+          <label><span>Message</span><textarea required name="message" rows="3"></textarea></label>
           <button class="btn btn--primary" type="submit">Send Message</button>
           <p class="contact__sent">Thank you. The office will get back to you.</p>
         </form>

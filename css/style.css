@@ -554,3 +554,95 @@ p { margin: 0 0 1em; }
   .journey { padding-top: 0; }
   .journey li::before { top: .35rem; }
 }
+
+/* =========================================================
+   DESKTOP: every section fits one screen (Now = 150vh)
+   Sizes follow the window height so short laptops still fit.
+   ========================================================= */
+@media (min-width: 1001px) {
+  .hero { min-height: 0; }
+  .hero__title { font-size: clamp(2rem, min(4.6vw, 7.6vh), 4.4rem); margin-bottom: 2.4vh; }
+  .hero__summary { font-size: clamp(.92rem, 2vh, 1.1rem); margin-bottom: 3.6vh; }
+  .hero__tag { margin-bottom: 1vh; }
+  .hero .eyebrow { margin-bottom: 1.6vh; }
+
+  .section { min-height: 100vh; padding: calc(var(--header-h) + 2vh) 0 3vh; }
+  .section h2 { font-size: clamp(1.8rem, min(4vw, 6.5vh), 3.2rem); }
+  .section .section__head { margin-bottom: clamp(1rem, 3.2vh, 2.4rem); }
+  .section .section__head .eyebrow { margin-bottom: clamp(.4rem, 1.2vh, 1rem); }
+  .section .section__head p:not(.eyebrow) { font-size: clamp(.88rem, 2vh, 1.05rem); margin-bottom: 0; }
+  .section .roles__head { margin-bottom: clamp(1rem, 3vh, 2.2rem); }
+
+  /* Smart City */
+  .smart__intro h2 { margin-bottom: 1.6vh; }
+  .smart__intro p:not(.eyebrow) { font-size: clamp(.88rem, 2vh, 1.05rem); margin-bottom: 2.6vh; }
+  .smart__figures { margin-bottom: 3vh; }
+  .smart__figures strong { font-size: clamp(1.5rem, 4.2vh, 2.2rem); }
+  .smart__list li { padding: clamp(.55rem, 1.8vh, 1.3rem) 0; gap: 1.2rem; }
+  .smart__list h3 { font-size: clamp(1rem, 2.4vh, 1.3rem); }
+  .smart__list p { font-size: clamp(.8rem, 1.8vh, .95rem); line-height: 1.45; }
+
+  /* Parliament: stats and questions side by side */
+  .voice__grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+  .voice .stats { grid-template-columns: 1fr 1fr; }
+  .voice .stat { padding: clamp(1rem, 3vh, 2rem) 1.4rem; }
+  .voice .stat strong { font-size: clamp(2rem, 6vh, 3.4rem); margin-bottom: .6vh; }
+  .voice .stat span { font-size: clamp(.8rem, 1.8vh, .95rem); }
+  .voice .questions { margin-top: 0; }
+  .voice .questions li { padding: clamp(.45rem, 1.4vh, .8rem) 0; font-size: clamp(.82rem, 1.9vh, .98rem); }
+
+  /* Constituency */
+  .cons__tabs { margin-bottom: clamp(.9rem, 2.6vh, 2rem); }
+  .cons__tabs button { padding: clamp(.35em, 1vh, .6em) 1.1em; font-size: clamp(.8rem, 1.8vh, .92rem); }
+  .cons__panel { align-items: start; }
+  .cons__title { font-size: clamp(1.1rem, 2.8vh, 1.35rem); }
+  .cons__desc { font-size: clamp(.85rem, 1.9vh, 1rem); margin-bottom: 0; }
+  .cons__works { margin-top: 1.2vh; }
+  .cons__works li { padding: clamp(.35rem, 1.1vh, .7rem) 0; font-size: clamp(.78rem, 1.75vh, .93rem); }
+  .cons__gallery { height: clamp(230px, 50vh, 520px); }
+  .source-note { margin-top: 1.4vh; font-size: .75rem; }
+
+  /* Now: exactly 150vh */
+  .now { min-height: 150vh; height: 150vh; padding-bottom: 5vh; }
+  .now__sticky { top: calc(var(--header-h) + 10vh); }
+  .now__cards { gap: 5vh; padding: 0; }
+  .now-card__img { aspect-ratio: auto; height: clamp(130px, 25vh, 300px); margin-bottom: 1.6vh; }
+  .now-card h3 { font-size: clamp(1.1rem, 2.6vh, 1.35rem); margin-bottom: .6vh; }
+  .now-card p { font-size: clamp(.82rem, 1.85vh, 1rem); line-height: 1.5; margin-bottom: 0; }
+  .now-card__tag { margin-bottom: .4vh !important; }
+
+  /* Media */
+  .media { gap: clamp(1rem, 3.5vh, 3rem); }
+  .media .section__head { margin-bottom: clamp(.8rem, 2.6vh, 2rem); }
+  .news__img { aspect-ratio: auto; height: clamp(110px, 22vh, 260px); margin-bottom: 1.2vh; }
+  .news time { font-size: .72rem; }
+  .news h3 { font-size: clamp(1rem, 2.4vh, 1.3rem); margin: .3vh 0 .6vh; }
+  .news p { font-size: clamp(.8rem, 1.8vh, .95rem); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .marquee figure { width: auto; height: clamp(100px, 19vh, 230px); aspect-ratio: 3 / 2; }
+
+  /* Contact */
+  .contact__wrap { align-items: center; }
+  .contact__info p:not(.eyebrow) { font-size: clamp(.88rem, 2vh, 1.05rem); }
+  .contact__list { margin-top: 2.4vh; }
+  .contact__list li { padding: clamp(.5rem, 1.6vh, 1rem) 0; }
+  .contact__form { gap: clamp(.6rem, 1.6vh, 1rem); padding: clamp(1.2rem, 3.4vh, 2.4rem); }
+  .contact__row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .contact__form input, .contact__form select, .contact__form textarea { padding: clamp(.5rem, 1.3vh, .8rem) .9rem; }
+}
+.contact__row { display: grid; gap: 1rem; }
+/* Short laptop screens: tighten the busiest sections a little more */
+@media (min-width: 1001px) and (max-height: 760px) {
+  .constituency .roles__head > p, .constituency .source-note { display: none; }
+  .cons__panel { grid-template-columns: 1.15fr .85fr; gap: 1.6rem; }
+  .cons__works li { padding: .28rem 0; font-size: .76rem; }
+  .cons__meta { flex-direction: row; align-items: center; gap: .5rem; }
+  .cons__desc { font-size: .82rem; line-height: 1.45; }
+  .cons__gallery { height: 46vh; }
+  .now-card p { -webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+  .now-card__img { height: 22vh; }
+}
+@media (min-width: 1001px) {
+  .smart__figures { flex-wrap: nowrap; gap: clamp(1rem, 2.4vw, 2.4rem); }
+  .constituency .roles__head { display: block; }
+  .constituency .roles__head > p { margin-top: .8vh; max-width: 60em; }
+}
