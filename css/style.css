@@ -772,3 +772,23 @@ a.role-card { display: block; text-decoration: none; color: inherit; }
 }
 .page-img__inner { position: absolute; inset: 0; }
 .page-img figcaption { z-index: 1; }
+
+/* Intro caption, bottom centre: "Member of Parliament · 18th Lok Sabha · Shivamogga"
+   on the home page, the page name on inner pages */
+.intro__caption {
+  position: absolute; left: 50%; bottom: clamp(2.5rem, 9vh, 5rem); z-index: 3; margin: 0;
+  display: flex; align-items: center; gap: clamp(.6rem, 1.6vw, 1.2rem); white-space: nowrap;
+  font: 600 clamp(.66rem, 1.1vw, .82rem) var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--ink-soft);
+  opacity: 0; transform: translate(-50%, 14px);
+  animation: caption-in .9s var(--ease) 2.9s forwards, caption-out .6s var(--ease-io) 3.85s forwards;
+}
+.intro__caption i { width: 5px; height: 5px; border-radius: 50%; background: var(--saffron); }
+.intro__caption--page { flex-direction: column; gap: .5rem; }
+.intro__caption--page span { color: var(--saffron); }
+.intro__caption--page strong { font: 600 clamp(1.3rem, 2.6vw, 2rem) var(--serif); letter-spacing: 0; text-transform: none; color: var(--ink); }
+@keyframes caption-in { to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes caption-out { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -10px); } }
+@media (max-width: 640px) {
+  .intro__caption:not(.intro__caption--page) { flex-direction: column; gap: .45rem; letter-spacing: .2em; }
+  .intro__caption:not(.intro__caption--page) i { display: none; }
+}

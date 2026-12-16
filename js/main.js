@@ -46,6 +46,7 @@
   if (!intro) { root.classList.add('is-ready', 'is-inner'); }
   else setTimeout(() => {
     root.classList.add('is-ready');
+    if (document.body.classList.contains('inner')) root.classList.add('is-inner');
     root.classList.remove('is-intro');
     // Jump to a #section in the URL only after the intro
     if (location.hash) {
