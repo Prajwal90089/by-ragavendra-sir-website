@@ -324,7 +324,7 @@
     const btn = panel.querySelector('.cons__report-link');
     if (btn) {
       btn.href = isOverview ? 'report-constituency.html' : 'report-' + key + '.html';
-      btn.querySelector('.cons__btn-label').innerHTML = 'Explore ' + (isOverview ? 'the constituency' : d.title) + '<span class="cons__btn-extra"> in detail</span>';
+      btn.querySelector('.cons__btn-label').innerHTML = 'Know more<span class="cons__btn-extra"> about ' + (isOverview ? 'the constituency' : d.title) + '</span>';
     }
   }
   if (panel) renderArea('overview');
