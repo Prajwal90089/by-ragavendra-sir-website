@@ -1420,3 +1420,4 @@ html.report-open, html.report-open body { overflow: hidden; }
   .band-photos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: .6rem; margin-left: -5vw; margin-right: -5vw; padding: 0 5vw; scroll-padding: 0 5vw; scrollbar-width: none; }
   .band-photos figure { flex: 0 0 72%; scroll-snap-align: start; }
 }
+@media (max-width: 640px) { .cons__btn-extra { display: none; } }
