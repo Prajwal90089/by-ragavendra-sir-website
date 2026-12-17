@@ -1344,3 +1344,39 @@ html.report-open, html.report-open body { overflow: hidden; }
   .rep-mores { grid-template-columns: repeat(2, 1fr); gap: .9rem; }
   .rep-jump { width: 100%; justify-content: center; }
 }
+
+/* Report pages: spotlight with photo mosaic */
+.rep-spot { background: #fff; }
+.rep-spot__head { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(1.5rem, 5vw, 5rem); align-items: start; margin-bottom: clamp(2rem, 5vh, 3rem); }
+.rep-spot__head h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); }
+.rep-spot__text p { color: var(--ink-soft); margin: 0 0 1rem; }
+.rep-spot__facts { list-style: none; display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.4rem 0 0; padding: 0; }
+.rep-spot__facts li { padding: .7rem 1rem; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); }
+.rep-spot__facts strong { display: block; font: 600 1.35rem var(--serif); color: var(--saffron-deep); line-height: 1.1; }
+.rep-spot__facts span { font-size: .78rem; color: var(--ink-soft); }
+.rep-spot__grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: clamp(150px, 19vw, 260px); gap: .8rem; }
+.rep-spot__fig { position: relative; margin: 0; border-radius: 14px; overflow: hidden; background: var(--paper-2); }
+.rep-spot__fig:first-child { grid-column: span 2; grid-row: span 2; }
+.rep-spot__img, .rep-spot__img picture { display: block; width: 100%; height: 100%; }
+.rep-spot__img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+.rep-spot__fig:hover img { transform: scale(1.05); }
+.rep-spot__fig figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.6rem .9rem .7rem; font-size: .78rem; color: #fff;
+  background: linear-gradient(transparent, rgba(0,0,0,.7)); }
+/* Sangathan Covid band photos */
+.band-photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin-top: 1.4rem; }
+.band-photos figure { margin: 0; }
+.band-photos__img { aspect-ratio: 3 / 2; border-radius: 12px; overflow: hidden; }
+.band-photos__img picture { display: block; height: 100%; }
+.band-photos__img img { width: 100%; height: 100%; object-fit: cover; }
+.band-photos figcaption { margin-top: .5rem; font-size: .8rem; color: rgba(255,255,255,.7); }
+@media (max-width: 1000px) {
+  .rep-spot__head { grid-template-columns: 1fr; }
+  .rep-spot__grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: clamp(130px, 30vw, 220px); }
+  .rep-spot__fig:last-child:nth-child(even) { grid-column: span 2; }
+  .band-photos { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .rep-spot__grid { gap: .5rem; }
+  .rep-spot__fig figcaption { font-size: .7rem; padding: 1.2rem .6rem .5rem; }
+}
+.rep-spot__img img[src*="09-portrait-01"] { object-position: 50% 8%; }
