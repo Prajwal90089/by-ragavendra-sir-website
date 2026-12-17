@@ -1421,3 +1421,13 @@ html.report-open, html.report-open body { overflow: hidden; }
   .band-photos figure { flex: 0 0 72%; scroll-snap-align: start; }
 }
 @media (max-width: 640px) { .cons__btn-extra { display: none; } }
+/* Table caption above a page table */
+.table-cap { margin: 1.6rem 0 .6rem; font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--saffron-deep); }
+.table-cap + .page-table tbody tr:last-child td { background: var(--paper); }
+@media (max-width: 640px) {
+  .table-cap { font-size: .7rem; letter-spacing: .1em; }
+  .page-table th { padding: .75rem .7rem; font-size: .66rem; letter-spacing: .08em; white-space: normal; }
+  .page-table td { padding: .75rem .7rem; }
+  .page-table td:first-child { white-space: normal; }
+  .page-table td:last-child { white-space: nowrap; }
+}
