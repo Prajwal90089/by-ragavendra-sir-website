@@ -134,7 +134,7 @@
             <div><strong data-count="44">0</strong><span>inaugurated, Feb 2023</span></div>
           </div>
           <div class="smart__actions">
-            <button type="button" class="btn btn--primary" data-report-open="development" aria-haspopup="dialog" aria-controls="report">View Development Report <span aria-hidden="true">→</span></button>
+            <a class="btn btn--primary" href="report-development.html">View Development Report <span aria-hidden="true">→</span></a>
           </div>
         </div>
         <figure class="smart__cover" data-reveal="zoom">
@@ -173,7 +173,7 @@
           <div class="stat" data-reveal="zoom"><strong data-count="70">0</strong><span>Central ministries engaged</span></div>
         </div>
         <div class="voice__actions" data-reveal="zoom">
-          <button type="button" class="btn btn--primary" data-report-open="milestones" aria-haspopup="dialog" aria-controls="report">View Milestone Report <span aria-hidden="true">→</span></button>
+          <a class="btn btn--primary" href="report-milestones.html">View Milestone Report <span aria-hidden="true">→</span></a>
         </div>
         </div>
         <div class="questions" data-reveal>
@@ -222,7 +222,7 @@
                   <span class="cons__invest-note"></span>
                 </div>
                 <div class="cons__actions">
-                  <button type="button" class="btn btn--primary" data-report-open="constituency" aria-haspopup="dialog" aria-controls="report"><span class="cons__btn-label">View Complete Constituency Report</span> <span class="cons__btn-arrow" aria-hidden="true">→</span></button>
+                  <a class="btn btn--primary cons__report-link" href="report-constituency.html"><span class="cons__btn-label">View Complete Constituency Report</span> <span class="cons__btn-arrow" aria-hidden="true">→</span></a>
                 </div>
               </div>
               <div class="cons__gallery"></div>
@@ -337,36 +337,6 @@
       </div>
     </section>
   </main>
-
-  <div class="report" id="report" role="dialog" aria-modal="true" aria-labelledby="reportTitle" hidden>
-    <div class="report__backdrop" data-report-close></div>
-    <div class="report__panel">
-      <div class="report__bar">
-        <div class="report__head">
-          <span class="report__eyebrow">Shivamogga City &amp; Shivamogga Rural</span>
-          <h2 class="report__title" id="reportTitle">Development Report</h2>
-        </div>
-        <div class="report__lang" role="radiogroup" aria-label="Report language">
-          <button type="button" role="radio" aria-checked="true" data-lang="en">English</button>
-          <button type="button" role="radio" aria-checked="false" data-lang="kn" lang="kn">ಕನ್ನಡ</button>
-          <span class="report__knob" aria-hidden="true"></span>
-        </div>
-        <span class="report__count" aria-live="polite">Page <b data-report-page>1</b> / <span data-report-total>5</span></span>
-        <button type="button" class="report__close" data-report-close aria-label="Close report">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-      </div>
-      <div class="report__scroll" tabindex="0">
-        <div class="report__pages"></div>
-        <div class="report__empty" hidden>
-          <p class="report__empty-kn" lang="kn">ಕನ್ನಡ ಆವೃತ್ತಿ ಶೀಘ್ರದಲ್ಲೇ</p>
-          <p>The Kannada version of this report is coming soon.</p>
-          <button type="button" class="btn btn--outline" data-lang-switch="en">Read in English</button>
-        </div>
-      </div>
-      <div class="report__progress" aria-hidden="true"><span></span></div>
-    </div>
-  </div>
 
   <footer class="footer">
     <div class="container footer__wrap">

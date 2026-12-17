@@ -185,14 +185,14 @@
   }));
 
   /* ---------- Constituency: swap the gallery intro with a transition ---------- */
-  // Source: MP's office works list (March 2024) and Vijayavani supplement (Aug 2022).
+  // Source: MP's office works list (March 2024), Vijayavani supplement (16 Aug 2022) and Bhadravati taluk works leaflet (2024).
   const IMG = 'assets/img/photos/';
   const AREAS = {
     overview: {
       title: 'Eight segments, one constituency',
       desc: 'Seven assembly segments in Shivamogga district and Byndoor in Udupi district. Over ₹13,000 crore of major works have been listed for the district.',
       works: [
-        ['Trains at Shivamogga station: from 8–10 in 2010 to 32 by 2022', '', 'Completed'],
+        ['Trains at Shivamogga: from 8–10 before 2009 to 28 today', '', 'Completed'],
         ['Seven irrigation projects filling 500+ tanks', '₹1,403.71 cr', 'Taken up'],
         ['PMGSY: 567 km of rural roads and 6 bridges', '₹375 cr', 'Taken up'],
         ['PM Adarsh Gram Yojana: amenities in 80 villages', '₹15.40 cr', 'Taken up']
@@ -230,8 +230,10 @@
       desc: 'A steel town that lost two major industries now hosts a Rapid Action Force battalion, and its railway station and crossings are being rebuilt.',
       works: [
         ['Rapid Action Force, 97th battalion, at Bullapura', '₹1,500 cr', 'Taken up'],
-        ['Railway overbridge at Kadadakatte', 'part of ₹116 cr', 'Taken up'],
-        ['Steps to revive VISL with investment', '', 'Taken up'],
+        ['Railway overbridge at level crossing 34, Kadadakatte', '₹35 cr', 'Taken up'],
+        ['AMRUT: drinking water, drains, parks and tanks in the town', '₹162.05 cr', 'Taken up'],
+        ['118 community halls (63 completed) and 83 roads', '₹66.58 cr', 'Taken up'],
+        ['Steps to revive VISL; about 1,500 contract workers kept in work', '', 'Taken up'],
         ['10 kW FM transmitter, Akashvani Bhadravati', '₹9.62 cr', 'Taken up']
       ],
       imgs: [['projects/12-visl-bhadravati-gate', 'VISL main gate, Bhadravati'], ['projects/06-factory-floor-address', 'Addressing workers on a factory floor'], ['meetings/09-review-meeting-05', 'Review meeting, DC office, Shivamogga']]
@@ -319,9 +321,9 @@
       inv.hidden = isOverview;
       if (d.inv) { inv.querySelector('.cons__invest-value').textContent = d.inv[0]; inv.querySelector('.cons__invest-note').textContent = d.inv[1]; }
     }
-    const btn = panel.querySelector('[data-report-open]');
+    const btn = panel.querySelector('.cons__report-link');
     if (btn) {
-      btn.dataset.reportOpen = isOverview ? 'constituency' : 'seg-' + key;
+      btn.href = isOverview ? 'report-constituency.html' : 'report-' + key + '.html';
       btn.querySelector('.cons__btn-label').textContent = isOverview ? 'View Complete Constituency Report' : 'View ' + d.title + ' Report';
     }
   }
@@ -454,8 +456,21 @@
       if (!report.pages[lang]) { lang = 'en'; langWrap.dataset.active = 'en'; langBtns.forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === 'en'))); }
       render();
     }
+    // Buttons can ask for a language and a starting page (data-report-lang, data-report-start)
+    const ds = (e && e.currentTarget && e.currentTarget.dataset) || {};
+    if (ds.reportLang && report.pages[ds.reportLang] && ds.reportLang !== lang) {
+      lang = ds.reportLang;
+      langWrap.dataset.active = lang;
+      langBtns.forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === lang)));
+      render();
+    }
+    const startPage = +ds.reportStart || 1;
     modal.hidden = false;
     root.classList.add('report-open');
+    if (startPage > 1) requestAnimationFrame(() => {
+      const f = pagesEl.children[startPage - 1];
+      if (f) scroller.scrollTop = f.offsetTop - 16;
+    });
     requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add('is-open')));
     modal.querySelector('.report__close').focus({ preventScroll: true });
     update();
