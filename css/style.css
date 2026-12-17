@@ -1380,3 +1380,20 @@ html.report-open, html.report-open body { overflow: hidden; }
   .rep-spot__fig figcaption { font-size: .7rem; padding: 1.2rem .6rem .5rem; }
 }
 .rep-spot__img img[src*="09-portrait-01"] { object-position: 50% 8%; }
+/* Family page: shared path, duo cards, odd mosaic */
+.page-block--path .page-block__wrap { align-items: start; grid-template-columns: .8fr 1.2fr; }
+.page-block--path .page-block__text { position: sticky; top: 110px; }
+.page-path .page-list { margin: 0; }
+.page-duo { padding: clamp(3rem, 8vh, 5rem) 0; }
+.page-duo__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 3vw, 2rem); }
+.page-duo__card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: clamp(1.5rem, 3vw, 2.5rem); border-top: 3px solid var(--saffron); }
+.page-duo__card h2 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); margin-bottom: 1rem; }
+.page-duo__card p:not(.eyebrow) { color: var(--ink-soft); }
+.rep-spot__fig:last-child:nth-child(5) { grid-column: span 2; }
+.rep-spot__img img[src*="17-bsy-address"] { object-position: 50% 0; }
+@media (max-width: 1000px) {
+  .page-block--path .page-block__wrap, .page-duo__grid { grid-template-columns: 1fr; }
+  .page-block--path .page-block__text { position: static; }
+  .rep-spot__fig:last-child:nth-child(5) { grid-column: auto; }
+}
+.rep-spot__img img[src*="18-bsy-with-amit-shah"] { object-position: 50% 15%; }
