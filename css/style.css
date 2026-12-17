@@ -1431,3 +1431,4 @@ html.report-open, html.report-open body { overflow: hidden; }
   .page-table td:first-child { white-space: normal; }
   .page-table td:last-child { white-space: nowrap; }
 }
+.page-img img[src*="09-portrait-01"] { object-position: 50% 12%; }
