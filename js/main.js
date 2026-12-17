@@ -236,7 +236,7 @@
         ['Steps to revive VISL; about 1,500 contract workers kept in work', '', 'Taken up'],
         ['10 kW FM transmitter, Akashvani Bhadravati', '₹9.62 cr', 'Taken up']
       ],
-      imgs: [['projects/12-visl-bhadravati-gate', 'VISL main gate, Bhadravati'], ['projects/06-factory-floor-address', 'Addressing workers on a factory floor'], ['meetings/09-review-meeting-05', 'Review meeting, DC office, Shivamogga']]
+      imgs: [['projects/12-visl-bhadravati-gate', 'VISL main gate, Bhadravati'], ['raf/01-foundation-plaque', 'RAF battalion foundation stone, 16 January 2021'], ['projects/06-factory-floor-address', 'Addressing workers on a factory floor']]
     },
     tirthahalli: {
       inv: ['₹1,199.12 cr', '13 works in the March 2024 list'],
@@ -494,4 +494,19 @@
     }
   });
   modal.addEventListener('contextmenu', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+
+  /* ---------- Spotlight photos: swipe counter on phones ---------- */
+  document.querySelectorAll('.rep-spot__grid').forEach((grid) => {
+    const figs = grid.children; if (figs.length < 2) return;
+    const c = document.createElement('div'); c.className = 'rep-spot__count'; c.setAttribute('aria-hidden', 'true');
+    c.innerHTML = '<span class="rep-spot__bar"><i></i></span><b>01</b> / ' + String(figs.length).padStart(2, '0');
+    grid.after(c);
+    const b = c.querySelector('b'), bar = c.querySelector('i');
+    const upd = () => {
+      const max = grid.scrollWidth - grid.clientWidth; const p = max > 0 ? grid.scrollLeft / max : 0;
+      bar.style.transform = 'scaleX(' + Math.max(1 / figs.length, p) + ')';
+      b.textContent = String(Math.min(figs.length, Math.round(p * (figs.length - 1)) + 1)).padStart(2, '0');
+    };
+    grid.addEventListener('scroll', upd, { passive: true }); upd();
+  });
 })();
