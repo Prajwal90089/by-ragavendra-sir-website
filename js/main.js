@@ -344,7 +344,7 @@
   }));
 
   /* ---------- Spotlight photos: swipe counter on phones ---------- */
-  document.querySelectorAll('.rep-spot__grid, .rep-works, .rep-timeline, .page-list, .gal__grid').forEach((grid) => {
+  document.querySelectorAll('.rep-spot__grid, .rep-works, .rep-timeline, .page-list').forEach((grid) => {
     const figs = grid.children; if (figs.length < 2) return;
     const c = document.createElement('div'); c.className = 'rep-spot__count'; c.setAttribute('aria-hidden', 'true');
     c.innerHTML = '<span class="rep-spot__bar"><i></i></span><b>01</b> / ' + String(figs.length).padStart(2, '0');

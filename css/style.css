@@ -2027,3 +2027,31 @@ html.lbx-open, html.lbx-open body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .sangh__peek, .sangh__next { transition: none; } }
 .sangh__media .sangh__dots { padding: .45rem .6rem; border-radius: 999px; background: rgba(0,0,0,.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 @media (max-width: 640px) { .sangh__media .sangh__dots { top: .9rem; padding: .4rem .5rem; } }
+
+/* Gallery on phones: a photo mosaic (all six visible, tap to open) instead of a swipe row */
+@media (max-width: 640px) {
+  .gal__head { gap: .7rem; margin-bottom: 1.4rem; }
+  .gal__grid { display: grid; overflow: visible; margin: 0; padding: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 36vw; gap: .55rem; scroll-snap-type: none; }
+  .gal__item, .g-feat, .g-e { flex: none; aspect-ratio: auto; }
+  .g-feat { grid-column: 1 / -1; grid-row: span 2; }
+  .g-a { grid-column: 1; grid-row: span 1; }
+  .g-b { grid-column: 2; grid-row: span 2; }
+  .g-c { grid-column: 1; grid-row: span 1; }
+  .g-d, .g-e { grid-column: auto; grid-row: span 1; }
+  .gal__btn { border-radius: 14px; }
+  .g-feat .gal__btn { border-radius: 18px; }
+  .gal__btn::after { background: linear-gradient(0deg, rgba(10,8,6,.82) 0%, rgba(10,8,6,.25) 42%, transparent 65%); }
+  .gal__cap { padding: .6rem .7rem; font-size: .72rem; line-height: 1.3; }
+  .gal__cap small { font-size: .56rem; letter-spacing: .12em; margin-bottom: .15rem; }
+  .gal__item:not(.g-feat) .gal__cap > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* the portrait-friendly photo takes the tall tile */
+  .g-a { grid-area: 3 / 1; } .g-e { grid-area: 3 / 2 / span 2; } .g-c { grid-area: 4 / 1; }
+  .g-b { grid-area: 5 / 1; } .g-d { grid-area: 5 / 2; }
+  .g-feat .gal__cap { padding: 1rem 1.1rem 1.05rem; font-family: var(--serif); font-size: 1.12rem; font-weight: 600; line-height: 1.25; }
+  .g-feat .gal__cap small { font-family: var(--sans, inherit); font-size: .62rem; }
+}
+@media (max-width: 640px) {
+  .gal__btn::after { background: linear-gradient(0deg, rgba(10,8,6,.88) 0%, rgba(10,8,6,.45) 38%, transparent 62%); }
+  .gal__cap small { color: #ffab5e; }
+  .g-b img { object-position: 78% 75% !important; }
+}
