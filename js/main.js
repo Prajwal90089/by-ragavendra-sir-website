@@ -521,7 +521,7 @@
     'seg-sagar': { dir: 'assets/segments/sagar', title: 'Sagar Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 4, kn: 4 } },
     'seg-tirthahalli': { dir: 'assets/segments/tirthahalli', title: 'Tirthahalli Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 4, kn: 3 } },
     'seg-byndoor': { dir: 'assets/segments/byndoor', title: 'Byndoor Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 3, kn: 4 } },
-    milestones: { dir: 'assets/milestones', title: 'Milestone Report', eyebrow: 'Shivamogga · 2009–2026', pages: { en: 25, kn: 26 } }
+    milestones: { dir: 'assets/milestones', v: 2, title: 'Milestone Report', eyebrow: 'Shivamogga · 2009–2026', pages: { en: 25, kn: 26 } }
   };
   let report = REPORTS.development, reportKey = null;
   const titleEl = modal.querySelector('.report__title');
@@ -560,7 +560,7 @@
       fig.className = 'report__page';
       const img = document.createElement('img');
       img.alt = (lang === 'kn' ? 'Kannada' : 'English') + ' report, page ' + i + ' of ' + n;
-      img.dataset.src = report.dir + '/' + lang + '/page-' + num + '.webp';
+      img.dataset.src = report.dir + '/' + lang + '/page-' + num + '.webp' + (report.v ? '?v=' + report.v : '');
       img.decoding = 'async';
       img.draggable = false;
       img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
