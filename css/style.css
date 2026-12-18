@@ -2204,3 +2204,9 @@ html.lbx-open, html.lbx-open body { overflow: hidden; }
 
 /* RSS section: plain background, no saffron glow in the corner */
 .sangh::before { display: none; }
+
+/* In Parliament: photo stays fixed while the section scrolls over it (laptop and up) */
+@media (min-width: 1001px) {
+  .voice { clip-path: inset(0); }
+  .voice__bg { position: fixed; top: 0; bottom: auto; left: auto; right: 0; height: 100vh; width: min(50vw, 760px); }
+}
