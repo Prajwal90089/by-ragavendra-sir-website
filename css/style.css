@@ -1819,9 +1819,9 @@ html.report-open, html.report-open body { overflow: hidden; }
    ========================================================= */
 .sangh { background: var(--paper); padding: clamp(3rem, 8vh, 5.5rem) 0; position: relative; overflow: hidden; }
 .sangh::before { content: ""; position: absolute; right: -12vw; top: -20vw; width: 46vw; height: 46vw; border-radius: 50%; background: radial-gradient(circle, rgba(229,115,27,.12), transparent 65%); pointer-events: none; }
-.sangh__wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
+.sangh__wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
 .sangh__media { position: relative; margin: 0; isolation: isolate; }
-.sangh__img { border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 4.4; box-shadow: 0 40px 70px -40px rgba(0,0,0,.45); }
+.sangh__img { border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 4.2; box-shadow: 0 40px 70px -40px rgba(0,0,0,.45); }
 .sangh__img img { width: 100%; height: 100%; object-fit: cover; object-position: 42% 50%; display: block; }
 /* Sangh photos: slide one after another */
 .sangh__slider { position: relative; touch-action: pan-y; }
