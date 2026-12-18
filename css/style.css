@@ -1666,3 +1666,25 @@ html.report-open, html.report-open body { overflow: hidden; }
 .focus-links i { position: absolute; right: 1.4rem; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--saffron); font-size: 1.3rem; }
 .fnow + .page-block { padding-top: clamp(4rem, 10vh, 7rem); }
 @media (max-width: 1000px) { .focus-links { grid-template-columns: minmax(0, 1fr); gap: .7rem; } .focus-links a { padding: 1.2rem 3rem 1.2rem 1.2rem; } }
+
+/* Current Focus banner v2: leadership reel, three pillars with figures, total, Explore */
+.fnow__bg video { object-position: 50% 38%; }
+.fnow__title { max-width: 12em; margin-bottom: clamp(.7rem, 2vh, 1.1rem); }
+.fnow__sub { color: rgba(255,255,255,.72); font-size: clamp(.95rem, 2.1vh, 1.06rem); margin: 0 0 clamp(1rem, 3vh, 1.8rem); }
+.fnow__pillars a { grid-template-columns: 2.6rem minmax(0, 1fr) auto; }
+.fnow__pillars em { font-style: normal; font-family: var(--serif); font-weight: 600; font-size: clamp(1rem, 2.3vh, 1.2rem); color: var(--saffron); white-space: nowrap; transition: transform .35s var(--ease); }
+.fnow__pillars a:hover em { transform: translateX(-4px); }
+.fnow__foot { display: flex; align-items: center; gap: clamp(1.2rem, 3vw, 2.2rem); flex-wrap: wrap; }
+.fnow__total { display: flex; flex-direction: column; margin: 0; }
+.fnow__total strong { font-family: var(--serif); font-size: clamp(1.5rem, 3.6vh, 2rem); font-weight: 600; line-height: 1.1; }
+.fnow__total span { font-size: .8rem; color: rgba(255,255,255,.6); max-width: 17rem; }
+.fnow__foot .fnow__btn { order: -1; }
+@media (max-width: 640px) {
+  .fnow__sub { font-size: .9rem; margin-bottom: .8rem; }
+  .fnow__pillars em { font-size: .95rem; }
+  .fnow__sub { display: none; }
+  .fnow__foot { flex-wrap: nowrap; justify-content: space-between; gap: 1rem; }
+  .fnow__foot .fnow__btn { order: 1; width: auto; flex: none; padding: .8em 1.5em; }
+  .fnow__total strong { font-size: 1.35rem; white-space: nowrap; }
+  .fnow__total span { font-size: .72rem; line-height: 1.35; }
+}
