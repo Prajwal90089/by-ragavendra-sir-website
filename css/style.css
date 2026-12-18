@@ -1817,7 +1817,7 @@ html.report-open, html.report-open body { overflow: hidden; }
 /* =========================================================
    RSS: Sankalp and Nishtha (light section after Current Focus)
    ========================================================= */
-.sangh { background: var(--paper); padding: clamp(2.6rem, 6vh, 5rem) 0; position: relative; overflow: hidden; }
+.sangh { background: var(--paper); padding: clamp(3rem, 8vh, 5.5rem) 0; position: relative; overflow: hidden; }
 .sangh::before { content: ""; position: absolute; right: -12vw; top: -20vw; width: 46vw; height: 46vw; border-radius: 50%; background: radial-gradient(circle, rgba(229,115,27,.12), transparent 65%); pointer-events: none; }
 .sangh__wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
 .sangh__media { position: relative; margin: 0; isolation: isolate; }
@@ -1844,33 +1844,19 @@ html.report-open, html.report-open body { overflow: hidden; }
 .sangh__tag i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.75); }
 .sangh__text h2 { font-size: clamp(2.2rem, 4vw, 3.6rem); margin: 0 0 1rem; }
 .sangh__text h2 span { color: var(--saffron); }
-.sangh__lead { font-size: clamp(1rem, 1.3vw, 1.12rem); color: var(--ink-soft); max-width: 34em; margin-bottom: clamp(1.1rem, 2.6vh, 1.8rem); }
-.sangh__values { list-style: none; padding: 0; margin: 0 0 clamp(1.2rem, 2.8vh, 1.9rem); }
+.sangh__lead { font-size: clamp(1rem, 1.3vw, 1.12rem); color: var(--ink-soft); max-width: 34em; margin-bottom: 1.8rem; }
+.sangh__values { list-style: none; padding: 0; margin: 0 0 1.9rem; }
 .sangh__values li { display: grid; grid-template-columns: 2.6rem minmax(7.5rem, 10rem) minmax(0, 1fr); align-items: baseline; gap: .6rem; padding: .85rem 0; border-top: 1px solid var(--line); }
 .sangh__values li:last-child { border-bottom: 1px solid var(--line); }
 .sangh__values b { font-family: var(--serif); font-weight: 500; font-size: .95rem; color: var(--saffron-deep); }
 .sangh__values strong { font-family: var(--serif); font-weight: 600; font-size: 1.15rem; color: var(--ink); transition: color .3s; }
 .sangh__values span { font-size: .93rem; color: var(--ink-soft); line-height: 1.45; }
 .sangh__values li:hover strong { color: var(--saffron-deep); }
-.sangh__gen { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: 0 0 clamp(1.3rem, 3vh, 2rem); background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 24px 50px -36px rgba(0,0,0,.35); }
-.sangh__gen-card { position: relative; padding: 1.1rem 1.5rem 1.2rem; }
-.sangh__gen-card + .sangh__gen-card { border-left: 1px dashed rgba(229,115,27,.45); }
-.sangh__gen-card--now { background: linear-gradient(135deg, rgba(229,115,27,.09), rgba(229,115,27,0) 70%); border-radius: 0 18px 18px 0; }
-.sangh__gen-tag { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
-.sangh__gen-card time { display: block; font-family: var(--serif); font-weight: 600; font-size: clamp(2rem, 3vw, 2.6rem); line-height: 1.05; margin: .3rem 0 .55rem; color: var(--ink); }
-.sangh__gen-card--now time { color: var(--saffron-deep); }
-.sangh__gen-card p { margin: 0; font-size: .9rem; line-height: 1.5; color: var(--ink-soft); }
-.sangh__gen-link { position: absolute; left: 50%; top: 50%; z-index: 1; translate: -50% -50%; width: 62px; height: 62px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--saffron); color: #fff; font-size: .62rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 0 0 6px #fff, 0 12px 24px -10px rgba(201,94,14,.8); }
-.sangh__gen-link b { font-family: var(--serif); font-size: 1.25rem; line-height: 1; letter-spacing: 0; }
-.sangh__gen-card:first-child { padding-right: 2.6rem; }
-.sangh__gen-card--now { padding-left: 2.6rem; }
-@media (max-width: 640px) {
-  .sangh__gen { grid-template-columns: minmax(0, 1fr); }
-  .sangh__gen-card, .sangh__gen-card:first-child, .sangh__gen-card--now { padding: 1.1rem 1.2rem 1.2rem; }
-  .sangh__gen-card + .sangh__gen-card { border-left: 0; border-top: 1px dashed rgba(229,115,27,.45); padding-top: 1.6rem; border-radius: 0 0 18px 18px; }
-  .sangh__gen-link { left: auto; right: 1.2rem; width: 54px; height: 54px; }
-  .sangh__gen-card time { font-size: 1.9rem; }
-}
+.sangh__path { list-style: none; padding: 0 0 0 1.4rem; margin: 0 0 2rem; border-left: 2px solid rgba(229,115,27,.35); display: grid; gap: .9rem; }
+.sangh__path li { position: relative; }
+.sangh__path li::before { content: ""; position: absolute; left: calc(-1.4rem - 6px); top: .35rem; width: 10px; height: 10px; border-radius: 50%; background: var(--saffron); box-shadow: 0 0 0 4px var(--paper); }
+.sangh__path time { font-family: var(--serif); font-weight: 600; color: var(--saffron-deep); }
+.sangh__path p { margin: .1rem 0 0; font-size: .93rem; color: var(--ink); }
 .sangh__btn { gap: .5em; padding-inline: 2em; }
 @media (max-width: 1000px) {
   .sangh__wrap { grid-template-columns: minmax(0, 1fr); }
@@ -1887,3 +1873,30 @@ html.report-open, html.report-open body { overflow: hidden; }
   .sangh__values span { grid-column: 2; }
   .sangh__btn { width: 100%; justify-content: center; }
 }
+
+/* ===== In Parliament: Lok Sabha photo on the right, ink background ===== */
+.voice { background: var(--dark); }
+.voice__bg { inset: 0 0 0 auto; width: min(50%, 760px); }
+.voice__bg img { object-position: 50% 18%; filter: saturate(.85); }
+.voice__shade { background:
+  radial-gradient(ellipse at 6% 0%, rgba(229,115,27,.16), transparent 42%),
+  linear-gradient(0deg, var(--dark) 0%, transparent 28%),
+  linear-gradient(180deg, var(--dark) 0%, transparent 18%),
+  linear-gradient(90deg, var(--dark) 50%, rgba(18,18,18,.82) 64%, rgba(18,18,18,.5) 82%, rgba(18,18,18,.35)); }
+@media (max-width: 1000px) {
+  .voice__bg { width: 100%; bottom: auto; height: 62%; }
+  .voice__bg img { object-position: 50% 12%; }
+  .voice__shade { background:
+    radial-gradient(ellipse at 0% 0%, rgba(229,115,27,.16), transparent 45%),
+    linear-gradient(180deg, rgba(18,18,18,.72) 0%, rgba(18,18,18,.86) 30%, var(--dark) 62%); }
+}
+
+/* ===== Current Focus on phones: video fills the whole section ===== */
+@media (max-width: 640px) {
+  .fnow { justify-content: flex-end; }
+  .fnow__bg { position: absolute; inset: 0; height: auto; -webkit-mask-image: none; mask-image: none; }
+  .fnow__bg video { object-position: 50% 30%; }
+  .fnow__shade { inset: 0; height: auto; background: linear-gradient(180deg, rgba(13,11,9,.6) 0%, rgba(13,11,9,.12) 14%, rgba(13,11,9,.2) 28%, rgba(13,11,9,.82) 46%, #0d0b09 60%); }
+  .fnow__content { margin-top: 0; padding-top: 34svh; }
+}
+
