@@ -2055,3 +2055,4 @@ html.lbx-open, html.lbx-open body { overflow: hidden; }
   .gal__cap small { color: #ffab5e; }
   .g-b img { object-position: 78% 75% !important; }
 }
+@media (max-width: 640px) { .sangh__values { margin-bottom: 1.4rem; } }
