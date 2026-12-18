@@ -2050,3 +2050,67 @@ html.lbx-open, html.lbx-open body { overflow: hidden; }
   .g-b img { object-position: 78% 75% !important; }
 }
 @media (max-width: 640px) { .sangh__values { margin-bottom: 1.5rem; } .sangh__path { margin-bottom: 1.6rem; } .sangh__path p { font-size: .9rem; line-height: 1.5; } }
+
+/* RSS section on phones: everything on one screen (100svh) */
+@media (max-width: 640px) {
+  .sangh { min-height: 100svh; display: flex; align-items: center; padding: calc(64px + .7rem) 0 1rem; }
+  .sangh > .container { width: 90vw; }
+  .sangh__wrap { gap: .9rem; width: 100%; }
+  .sangh__media { padding-bottom: 0; height: clamp(150px, 27svh, 240px); }
+  .sangh__media .sangh__img { width: 76%; height: 100%; aspect-ratio: auto; border-radius: 16px; }
+  .sangh__next { width: auto; height: 68%; aspect-ratio: 1; bottom: -2px; border-radius: 14px; }
+  .sangh__next-label { display: none; }
+  .sangh__media .sangh__tag { top: .6rem; left: .6rem; font-size: .7rem; padding: .32rem .7rem; gap: .45rem; }
+  .sangh__media .sangh__dots { top: .75rem; right: .6rem; padding: .3rem .4rem; gap: .3rem; }
+  .sangh__dot { width: 6px; height: 6px; } .sangh__dot.is-active { width: 16px; }
+  .sangh__cap { padding: 1.6rem 34% .6rem .75rem; font-size: .68rem; }
+
+  .sangh__text .eyebrow { font-size: .62rem; margin-bottom: .3rem; }
+  .sangh__text h2 { font-size: clamp(1.5rem, 4.2svh, 1.9rem); margin-bottom: .35rem; }
+  .sangh__lead { font-size: .8rem; line-height: 1.45; margin-bottom: .7rem; }
+
+  .sangh__values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: .8rem; border-radius: 14px; }
+  .sangh__values li { display: block; padding: .55rem .55rem .6rem; border-top: 0; border-left: 1px solid var(--line); }
+  .sangh__values li:first-child { border-left: 0; }
+  .sangh__values li:last-child { border-bottom: 0; }
+  .sangh__values b { display: inline-grid; width: 1.35rem; height: 1.35rem; font-size: .62rem; margin-bottom: .2rem; }
+  .sangh__values strong { display: block; font-size: .88rem; line-height: 1.2; }
+  .sangh__values span { display: block; font-size: .66rem; line-height: 1.35; margin-top: .1rem; }
+
+  .sangh__path { gap: .45rem; margin-bottom: .85rem; padding-left: 1.1rem; }
+  .sangh__path li::before { left: calc(-1.1rem - 6px); top: .28rem; width: 9px; height: 9px; }
+  .sangh__path time { display: inline; font-size: .85rem; margin-right: .35rem; }
+  .sangh__path p { display: inline; font-size: .78rem; line-height: 1.45; }
+  .sangh__btn { padding-block: .75em; }
+}
+@media (max-width: 640px) {
+  .sangh__media { height: clamp(140px, 25svh, 230px); }
+  .sangh__values li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .35rem; row-gap: .15rem; align-items: center; align-content: start; }
+  .sangh__values b { grid-row: auto; width: 1.25rem; height: 1.25rem; margin: 0; font-size: .58rem; }
+  .sangh__values strong { font-size: .84rem; }
+  .sangh__values span { grid-column: 1 / -1; margin: 0; }
+  .sangh__path li { font-size: .78rem; line-height: 1.45; }
+  .sangh__path li::before { top: .3rem; }
+}
+@media (max-width: 640px) {
+  .sangh__media { height: clamp(130px, 23svh, 220px); }
+  .sangh__wrap { gap: .75rem; }
+  .sangh__values li { padding: .5rem .45rem .5rem; }
+  .sangh__values strong { font-size: .78rem; white-space: nowrap; }
+  .sangh__values span { font-size: .62rem; }
+  .sangh__lead { font-size: .78rem; margin-bottom: .6rem; }
+  .sangh__path { margin-bottom: .7rem; gap: .35rem; }
+  .sangh__path li { font-size: .74rem; line-height: 1.42; }
+  .sangh__btn { padding-block: .65em; font-size: .9rem; }
+}
+@media (max-width: 640px) and (max-height: 620px) {
+  .sangh { padding-top: calc(64px + .4rem); padding-bottom: .6rem; }
+  .sangh__media { height: 19svh; min-height: 0; }
+  .sangh__wrap { gap: .55rem; }
+  .sangh__text h2 { font-size: 1.4rem; margin-bottom: .25rem; }
+  .sangh__lead { font-size: .72rem; line-height: 1.4; margin-bottom: .5rem; }
+  .sangh__values { margin-bottom: .55rem; }
+  .sangh__values span { font-size: .58rem; }
+  .sangh__path { margin-bottom: .55rem; gap: .25rem; }
+  .sangh__path li { font-size: .7rem; line-height: 1.38; }
+}
