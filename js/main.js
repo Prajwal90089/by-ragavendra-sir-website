@@ -392,6 +392,24 @@
     const play = () => { const pr = v.play(); if (pr) pr.catch(() => {}); };
     new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? play() : v.pause())), { threshold: 0.25 }).observe(v);
   });
+  /* ---------- Current Focus page: highlight the pillar in view ---------- */
+  const fpLinks = document.querySelectorAll('.fp-nav a[data-for]');
+  if (fpLinks.length) {
+    const fpSecs = [...fpLinks].map((a) => document.getElementById(a.dataset.for)).filter(Boolean);
+    const fpSet = () => {
+      const y = window.innerHeight * 0.35;
+      let cur = null;
+      fpSecs.forEach((s) => { if (s.getBoundingClientRect().top <= y) cur = s.id; });
+      fpLinks.forEach((a) => {
+        const on = a.dataset.for === cur;
+        if (on && !a.classList.contains('is-active')) { const w = a.parentElement; w.scrollTo({ left: a.offsetLeft - (w.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' }); }
+        a.classList.toggle('is-active', on);
+      });
+    };
+    window.addEventListener('scroll', fpSet, { passive: true });
+    fpSet();
+  }
+
   /* ---------- Misc ---------- */
   const yearEl = document.getElementById('year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
 })();
