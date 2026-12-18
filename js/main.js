@@ -421,8 +421,21 @@
     const DELAY = 4500;
     let i = 0, timer = null, inView = false, hover = false;
 
+    // Collage: the big frame shows the current photo, the small one the photo coming up
+    const media = slider.closest('.sangh__media');
+    const cap = slider.querySelector('.sangh__cap');
+    const next = media && media.querySelector('.sangh__next');
+    const peeks = next ? slides.map(s => {
+      const pic = s.querySelector('picture').cloneNode(true);
+      pic.querySelector('source').sizes = '(max-width:640px) 45vw, 22vw';
+      const im = pic.querySelector('img'); im.alt = ''; im.removeAttribute('loading');
+      pic.className = 'sangh__peek'; next.prepend(pic); return pic;
+    }) : [];
+
     const go = n => {
       i = (n + slides.length) % slides.length;
+      if (cap) cap.textContent = slides[i].dataset.cap || '';
+      peeks.forEach((pc, k) => pc.classList.toggle('is-on', k === (i + 1) % slides.length));
       track.style.transform = `translate3d(${-i * 100}%,0,0)`;
       slides.forEach((s, k) => { s.classList.toggle('is-active', k === i); s.setAttribute('aria-hidden', k === i ? 'false' : 'true'); });
       dots.forEach((d, k) => { d.classList.toggle('is-active', k === i); if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
@@ -431,6 +444,7 @@
     const start = () => { stop(); if (!still && inView && !hover && !document.hidden) timer = setInterval(() => go(i + 1), DELAY); };
 
     dots.forEach((d, k) => d.addEventListener('click', () => { go(k); start(); }));
+    if (next) next.addEventListener('click', () => { go(i + 1); start(); });
     slider.addEventListener('mouseenter', () => { hover = true; stop(); });
     slider.addEventListener('mouseleave', () => { hover = false; start(); });
     slider.addEventListener('focusin', () => { hover = true; stop(); });
