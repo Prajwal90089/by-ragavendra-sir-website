@@ -1511,3 +1511,32 @@ html.report-open, html.report-open body { overflow: hidden; }
   .vid__btn { width: 62px; height: 62px; }
   .vid__btn::after { left: 25px; top: 19px; border-width: 12px 0 12px 19px; }
 }
+/* Role pages: phone polish */
+@media (max-width: 1000px) {
+  .page-hero__wrap, .page-block__wrap { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .page-hero { padding-bottom: 2rem; }
+  .page-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.8rem; border-radius: 14px; border: 1px solid var(--line); }
+  .page-stats > div { padding: 1.1rem 1.1rem 1.2rem; }
+  .page-stats > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .page-stats strong { font-size: 1.5rem; white-space: nowrap; }
+  .page-stats span { display: block; font-size: .8rem; line-height: 1.35; margin-top: .25rem; }
+  .page-block { padding: 2.6rem 0; }
+  .page-block__wrap { gap: 1.6rem; }
+  .page-quote { padding: 2.8rem 0; }
+  .page-band { padding: 3rem 0; }
+  /* tables become one card per row */
+  .page-table--stack { border: 0; background: transparent; border-radius: 0; overflow: visible; }
+  .page-table--stack table, .page-table--stack tbody, .page-table--stack tr { display: block; width: 100%; }
+  .page-table--stack thead { display: none; }
+  .page-table--stack tr { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: .85rem 1rem .9rem; margin-bottom: .6rem; }
+  .page-table--stack tbody tr:hover { background: #fff; }
+  .page-table--stack td { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); gap: .8rem; border: 0; padding: .22rem 0; white-space: normal; font-size: .9rem; }
+  .page-table--stack td:last-child { white-space: normal; }
+  .page-table--stack td::before { content: attr(data-label); font-size: .66rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); padding-top: .22rem; }
+  .page-table--stack td:first-child { display: block; font: 600 1.15rem var(--serif); color: var(--saffron-deep); padding: 0 0 .45rem; margin-bottom: .35rem; border-bottom: 1px solid var(--line); }
+  .page-table--stack td:first-child::before { display: none; }
+}
+.page-stats strong span { display: inline; font: inherit; color: inherit; margin: 0; }
+.rep-jump span { margin-left: .45rem; }
