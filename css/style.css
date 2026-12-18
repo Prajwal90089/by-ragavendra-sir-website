@@ -1574,3 +1574,24 @@ html.report-open, html.report-open body { overflow: hidden; }
   .rep-timeline li { display: flex; flex-direction: column; }
   .rep-timeline span { flex: 1; }
 }
+/* Role pages on phones: long lists become swipe rows (cards; the family timeline as a year rail) */
+@media (max-width: 640px) {
+  .page-list { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; gap: .7rem;
+    margin: 1.2rem -5vw 0; padding: .3rem 5vw 1.2rem; scroll-padding: 0 5vw; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .page-list::-webkit-scrollbar { display: none; }
+  .page-list li, .page-list li:last-child { flex: 0 0 78%; scroll-snap-align: start; display: flex; flex-direction: column; gap: .35rem;
+    padding: 1.15rem 1.2rem 1.25rem; background: #fff; border: 0; border-radius: 16px; box-shadow: 0 1px 0 var(--line), 0 18px 34px -28px rgba(0,0,0,.45); }
+  .page-list strong { font-size: 1.45rem; margin: 0; line-height: 1.1; }
+  .page-list span { font-size: .9rem; line-height: 1.5; color: var(--ink-soft); }
+  .page-list + .rep-spot__count { margin-top: .1rem; }
+  /* family: Two generations, one constituency */
+  .page-path .page-list { gap: 0; padding-top: 0; margin: .4rem -5vw 0; }
+  .page-path .page-list li, .page-path .page-list li:last-child { position: relative; flex: 0 0 46%; padding: 2.7rem .6rem 0 0; background: none; box-shadow: none; border-radius: 0; gap: 0; }
+  .page-path .page-list li::before { content: ""; position: absolute; top: 2.05rem; left: 0; right: 0; height: 2px; background: var(--saffron); }
+  .page-path .page-list li:last-child::before { right: auto; width: 40px; }
+  .page-path .page-list li::after { content: ""; position: absolute; top: calc(2.05rem - 5px); left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--saffron); box-shadow: 0 0 0 4px rgba(229,115,27,.18); }
+  .page-path .page-list strong { position: absolute; top: 0; left: 0; font-size: 1.2rem; }
+  .page-path .page-list span { flex: 1; margin-top: .4rem; background: #fff; border-radius: 12px; padding: .75rem .8rem; min-height: 6.2rem; font-size: .84rem; line-height: 1.45;
+    box-shadow: 0 12px 26px -22px rgba(0,0,0,.5); }
+}
+@media (max-width: 1000px) { .page-block--path .page-block__wrap { grid-template-columns: minmax(0, 1fr); } }
