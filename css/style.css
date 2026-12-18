@@ -1546,3 +1546,5 @@ html.report-open, html.report-open body { overflow: hidden; }
   .journey > [data-reveal], .cons__works > [data-reveal], .now__cards > [data-reveal], .rep-spot__grid > [data-reveal], .band-photos > [data-reveal] { transform: none; }
 }
 @media (max-width: 1000px) { .journey { padding-bottom: 1.2rem; margin-bottom: -.8rem; } }
+/* More highlights: show the whole front page, like a document */
+.rep-more img { aspect-ratio: 911 / 1288; object-fit: cover; border: 1px solid var(--line); box-shadow: 0 22px 40px -26px rgba(0,0,0,.45); }
