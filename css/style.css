@@ -2210,3 +2210,9 @@ html.lbx-open, html.lbx-open body { overflow: hidden; }
   .voice { clip-path: inset(0); }
   .voice__bg { position: fixed; top: 0; bottom: auto; left: auto; right: 0; height: 100vh; width: min(50vw, 760px); }
 }
+
+/* Current Focus: video stays fixed while the section scrolls over it (laptop and up) */
+@media (min-width: 1001px) {
+  .fnow { clip-path: inset(0); }
+  .fnow__bg { position: fixed; top: 0; bottom: auto; left: auto; right: 0; height: 100vh; width: min(64vw, 820px); }
+}
