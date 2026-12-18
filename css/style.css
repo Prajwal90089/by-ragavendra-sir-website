@@ -1813,3 +1813,47 @@ html.report-open, html.report-open body { overflow: hidden; }
   .fp-works__v { text-align: left; }
   .fp-ledger__group li { font-size: .86rem; }
 }
+
+/* =========================================================
+   RSS: Sankalp and Nishtha (light section after Current Focus)
+   ========================================================= */
+.sangh { background: var(--paper); padding: clamp(3rem, 8vh, 5.5rem) 0; position: relative; overflow: hidden; }
+.sangh::before { content: ""; position: absolute; right: -12vw; top: -20vw; width: 46vw; height: 46vw; border-radius: 50%; background: radial-gradient(circle, rgba(229,115,27,.12), transparent 65%); pointer-events: none; }
+.sangh__wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
+.sangh__media { position: relative; margin: 0; isolation: isolate; }
+.sangh__img { border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 4.4; box-shadow: 0 40px 70px -40px rgba(0,0,0,.45); }
+.sangh__img img { width: 100%; height: 100%; object-fit: cover; object-position: 42% 50%; display: block; }
+.sangh__media::before { content: ""; position: absolute; inset: 1.2rem -1.2rem -1.2rem 1.2rem; border: 1.5px solid var(--saffron); border-radius: 22px; z-index: -1; }
+.sangh__tag { position: absolute; left: 1.2rem; bottom: 1.2rem; display: inline-flex; align-items: center; gap: .8rem; padding: .65rem 1.2rem; border-radius: 999px; background: var(--saffron); color: #fff; font-weight: 600; font-size: 1rem; box-shadow: 0 12px 30px -12px rgba(201,94,14,.8); }
+.sangh__tag i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.75); }
+.sangh__text h2 { font-size: clamp(2.2rem, 4vw, 3.6rem); margin: 0 0 1rem; }
+.sangh__text h2 span { color: var(--saffron); }
+.sangh__lead { font-size: clamp(1rem, 1.3vw, 1.12rem); color: var(--ink-soft); max-width: 34em; margin-bottom: 1.8rem; }
+.sangh__values { list-style: none; padding: 0; margin: 0 0 1.8rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.sangh__values li { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1rem .95rem; transition: transform .35s var(--ease), border-color .3s; }
+.sangh__values li:hover { transform: translateY(-4px); border-color: var(--saffron); }
+.sangh__values b { display: block; font-family: var(--serif); font-weight: 500; font-size: .82rem; color: var(--saffron); margin-bottom: .35rem; }
+.sangh__values strong { display: block; font-family: var(--serif); font-weight: 600; font-size: 1.15rem; color: var(--ink); }
+.sangh__values span { display: block; font-size: .82rem; color: var(--ink-soft); line-height: 1.4; margin-top: .25rem; }
+.sangh__path { list-style: none; padding: 0 0 0 1.4rem; margin: 0 0 2rem; border-left: 2px solid rgba(229,115,27,.35); display: grid; gap: .9rem; }
+.sangh__path li { position: relative; }
+.sangh__path li::before { content: ""; position: absolute; left: calc(-1.4rem - 6px); top: .35rem; width: 10px; height: 10px; border-radius: 50%; background: var(--saffron); box-shadow: 0 0 0 4px var(--paper); }
+.sangh__path time { font-family: var(--serif); font-weight: 600; color: var(--saffron-deep); }
+.sangh__path p { margin: .1rem 0 0; font-size: .93rem; color: var(--ink); }
+.sangh__btn { gap: .5em; padding-inline: 2em; }
+@media (max-width: 1000px) {
+  .sangh__wrap { grid-template-columns: minmax(0, 1fr); }
+  .sangh__img { aspect-ratio: 16 / 11; }
+}
+@media (max-width: 640px) {
+  .sangh { padding: 3.5rem 0 4rem; }
+  .sangh__media::before { inset: .8rem -.6rem -.8rem .8rem; }
+  .sangh__img { aspect-ratio: 4 / 3; border-radius: 18px; }
+  .sangh__tag { left: .9rem; bottom: .9rem; font-size: .9rem; padding: .5rem 1rem; }
+  .sangh__text h2 { font-size: 2.1rem; }
+  .sangh__values { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .sangh__values li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); column-gap: .5rem; padding: .8rem .9rem; }
+  .sangh__values b { grid-row: span 2; margin: .2rem 0 0; }
+  .sangh__values span { margin-top: .1rem; }
+  .sangh__btn { width: 100%; justify-content: center; }
+}
