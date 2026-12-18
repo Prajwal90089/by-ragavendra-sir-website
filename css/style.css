@@ -1823,6 +1823,22 @@ html.report-open, html.report-open body { overflow: hidden; }
 .sangh__media { position: relative; margin: 0; isolation: isolate; }
 .sangh__img { border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 4.4; box-shadow: 0 40px 70px -40px rgba(0,0,0,.45); }
 .sangh__img img { width: 100%; height: 100%; object-fit: cover; object-position: 42% 50%; display: block; }
+/* Sangh photos: slide one after another */
+.sangh__slider { position: relative; touch-action: pan-y; }
+.sangh__track { list-style: none; margin: 0; padding: 0; display: flex; height: 100%; transition: transform .9s var(--ease-io); will-change: transform; }
+.sangh__slide { flex: 0 0 100%; height: 100%; overflow: hidden; }
+.sangh__slide picture { display: block; width: 100%; height: 100%; }
+.sangh__slide img { transform: scale(1.06); transition: transform 6s linear; }
+.sangh__slide.is-active img { transform: scale(1); }
+.sangh__dots { position: absolute; right: 1.2rem; bottom: 1.55rem; display: flex; gap: .45rem; z-index: 2; }
+.sangh__dot { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 999px; background: rgba(255,255,255,.6); box-shadow: 0 1px 4px rgba(0,0,0,.35); cursor: pointer; transition: width .4s var(--ease), background-color .3s; }
+.sangh__dot:hover { background: #fff; }
+.sangh__dot.is-active { width: 26px; background: var(--saffron); }
+.sangh__dot:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .sangh__track, .sangh__slide img { transition: none; }
+  .sangh__slide img { transform: none; }
+}
 .sangh__media::before { content: ""; position: absolute; inset: 1.2rem -1.2rem -1.2rem 1.2rem; border: 1.5px solid var(--saffron); border-radius: 22px; z-index: -1; }
 .sangh__tag { position: absolute; left: 1.2rem; bottom: 1.2rem; display: inline-flex; align-items: center; gap: .8rem; padding: .65rem 1.2rem; border-radius: 999px; background: var(--saffron); color: #fff; font-weight: 600; font-size: 1rem; box-shadow: 0 12px 30px -12px rgba(201,94,14,.8); }
 .sangh__tag i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.75); }
@@ -1850,6 +1866,7 @@ html.report-open, html.report-open body { overflow: hidden; }
   .sangh__media::before { inset: .8rem -.6rem -.8rem .8rem; }
   .sangh__img { aspect-ratio: 4 / 3; border-radius: 18px; }
   .sangh__tag { left: .9rem; bottom: .9rem; font-size: .9rem; padding: .5rem 1rem; }
+  .sangh__dots { right: .9rem; bottom: 1.25rem; }
   .sangh__text h2 { font-size: 2.1rem; }
   .sangh__values { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
   .sangh__values li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); column-gap: .5rem; padding: .8rem .9rem; }

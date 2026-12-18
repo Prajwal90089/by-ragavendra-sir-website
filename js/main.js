@@ -410,6 +410,53 @@
     fpSet();
   }
 
+  /* ---------- Sangh photos: slide one after another ---------- */
+  document.querySelectorAll('[data-slider]').forEach(slider => {
+    const track = slider.querySelector('.sangh__track');
+    const slides = [...track.children];
+    const dots = [...slider.querySelectorAll('.sangh__dot')];
+    if (slides.length < 2) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const DELAY = 4500;
+    let i = 0, timer = null, inView = false, hover = false;
+
+    const go = n => {
+      i = (n + slides.length) % slides.length;
+      track.style.transform = `translate3d(${-i * 100}%,0,0)`;
+      slides.forEach((s, k) => { s.classList.toggle('is-active', k === i); s.setAttribute('aria-hidden', k === i ? 'false' : 'true'); });
+      dots.forEach((d, k) => { d.classList.toggle('is-active', k === i); if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+    };
+    const stop = () => { clearInterval(timer); timer = null; };
+    const start = () => { stop(); if (!still && inView && !hover && !document.hidden) timer = setInterval(() => go(i + 1), DELAY); };
+
+    dots.forEach((d, k) => d.addEventListener('click', () => { go(k); start(); }));
+    slider.addEventListener('mouseenter', () => { hover = true; stop(); });
+    slider.addEventListener('mouseleave', () => { hover = false; start(); });
+    slider.addEventListener('focusin', () => { hover = true; stop(); });
+    slider.addEventListener('focusout', () => { hover = false; start(); });
+    document.addEventListener('visibilitychange', start);
+
+    // Swipe on touch screens
+    let x0 = null, y0 = null;
+    slider.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    slider.addEventListener('touchend', e => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { go(i + (dx < 0 ? 1 : -1)); start(); }
+      x0 = null;
+    }, { passive: true });
+
+    // Load every photo as the section comes near, so no slide arrives blank
+    new IntersectionObserver((es, o) => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      slider.querySelectorAll('img').forEach(img => { img.loading = 'eager'; });
+      o.disconnect();
+    }), { rootMargin: '400px 0px' }).observe(slider);
+    new IntersectionObserver(es => es.forEach(e => { inView = e.isIntersecting; start(); }), { threshold: 0.3 }).observe(slider);
+
+    go(0);
+  });
+
   /* ---------- Misc ---------- */
   const yearEl = document.getElementById('year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
 })();
