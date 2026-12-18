@@ -1988,12 +1988,6 @@ html.lbx-open, html.lbx-open body { overflow: hidden; }
   .sangh__values strong { font-size: 1.02rem; line-height: 1.2; }
   .sangh__values span { grid-column: 2; font-size: .82rem; line-height: 1.4; margin: 0; color: var(--ink-soft); }
 
-  .sangh__path { position: relative; margin: 0 0 1.4rem; padding: .95rem; border: 0; border-radius: 16px; background: linear-gradient(135deg, rgba(229,115,27,.11), rgba(229,115,27,.04)); gap: .85rem; }
-  .sangh__path li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); column-gap: .8rem; align-items: start; }
-  .sangh__path li::before { display: none; }
-  .sangh__path li + li::after { content: ""; position: absolute; left: 1.7rem; top: -.85rem; height: .85rem; width: 2px; background: rgba(229,115,27,.45); }
-  .sangh__path time { display: grid; place-items: center; height: 1.85rem; border-radius: 999px; background: var(--saffron); color: #fff; font-size: .86rem; letter-spacing: .02em; }
-  .sangh__path p { margin: .2rem 0 0; font-size: .86rem; line-height: 1.5; }
   .sangh__btn { width: 100%; justify-content: center; }
 }
 
@@ -2055,4 +2049,4 @@ html.lbx-open, html.lbx-open body { overflow: hidden; }
   .gal__cap small { color: #ffab5e; }
   .g-b img { object-position: 78% 75% !important; }
 }
-@media (max-width: 640px) { .sangh__values { margin-bottom: 1.4rem; } }
+@media (max-width: 640px) { .sangh__values { margin-bottom: 1.5rem; } .sangh__path { margin-bottom: 1.6rem; } .sangh__path p { font-size: .9rem; line-height: 1.5; } }
