@@ -1439,7 +1439,7 @@ html.report-open, html.report-open body { overflow: hidden; }
 .vids__wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(2.5rem, 6vw, 6rem);
   grid-template-rows: 1fr auto auto auto 1fr; grid-template-areas: ". stage" "head stage" "tabs stage" "panel stage" ". stage"; }
 .vids__head { grid-area: head; margin-bottom: clamp(1.2rem, 3vh, 2rem); }
-.vids__head h2 { color: #fff; font-size: clamp(2rem, 3.4vw, 3rem); margin: .3rem 0 .7rem; }
+.vids__head h2 { color: #fff; font-size: clamp(1.9rem, 2.8vw, 2.7rem); margin: .3rem 0 .7rem; }
 .vids__head > p:not(.eyebrow) { color: rgba(255,255,255,.66); margin: 0; max-width: 34rem; }
 .vids__tabs { grid-area: tabs; display: flex; flex-direction: column; border-bottom: 1px solid rgba(255,255,255,.12); }
 .vids__tab { position: relative; display: grid; grid-template-columns: 2.4rem 1fr auto; align-items: center; gap: 1rem; text-align: left;
