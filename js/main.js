@@ -386,6 +386,12 @@
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(Math.max(0, Math.min(cards.length - 1, cur + (dx < 0 ? 1 : -1))));
     }, { passive: true });
   });
+  /* ---------- Current Focus reel: muted loop that plays only while on screen ---------- */
+  document.querySelectorAll('.focus__video').forEach((v) => {
+    v.muted = true;
+    const play = () => { const pr = v.play(); if (pr) pr.catch(() => {}); };
+    new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? play() : v.pause())), { threshold: 0.25 }).observe(v);
+  });
   /* ---------- Misc ---------- */
   const yearEl = document.getElementById('year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
 })();
