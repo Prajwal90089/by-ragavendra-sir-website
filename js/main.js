@@ -95,6 +95,7 @@
 
     header.classList.toggle('is-solid', !hero || y > hero.offsetHeight - 120);
     header.classList.toggle('is-hidden', y > lastY && y > 300 && !root.classList.contains('nav-open'));
+    if (y > 0) header.classList.add('is-live');
     lastY = y;
 
     parallax.forEach(el => {
