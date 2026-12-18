@@ -1542,7 +1542,8 @@ html.report-open, html.report-open body { overflow: hidden; }
 .rep-jump span { margin-left: .45rem; }
 /* Sideways strips on phones: no vertical scrolling inside them, no vertical slide-in */
 @media (max-width: 1000px) {
-  .journey, .cons__tabs, .cons__works, .now__cards, .rep-spot__grid, .band-photos { overscroll-behavior-y: none; touch-action: pan-x pan-y; }
+  /* sideways only; vertical swipes must pass through to the page (no overscroll-behavior-y here, it blocks page scrolling) */
+  .journey, .cons__tabs, .cons__works, .now__cards, .rep-spot__grid, .band-photos { overscroll-behavior-x: contain; }
   .journey > [data-reveal], .cons__works > [data-reveal], .now__cards > [data-reveal], .rep-spot__grid > [data-reveal], .band-photos > [data-reveal] { transform: none; }
 }
 @media (max-width: 1000px) { .journey { padding-bottom: 1.2rem; margin-bottom: -.8rem; } }
