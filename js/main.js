@@ -343,7 +343,7 @@
   }));
 
   /* ---------- Spotlight photos: swipe counter on phones ---------- */
-  document.querySelectorAll('.rep-spot__grid, .rep-works, .rep-timeline, .page-list').forEach((grid) => {
+  document.querySelectorAll('.rep-spot__grid, .rep-works, .rep-timeline, .page-list, .gal__grid').forEach((grid) => {
     const figs = grid.children; if (figs.length < 2) return;
     const c = document.createElement('div'); c.className = 'rep-spot__count'; c.setAttribute('aria-hidden', 'true');
     c.innerHTML = '<span class="rep-spot__bar"><i></i></span><b>01</b> / ' + String(figs.length).padStart(2, '0');
@@ -456,6 +456,36 @@
 
     go(0);
   });
+
+  /* ---------- Gallery: full-size viewer ---------- */
+  const galBtns = [...document.querySelectorAll('.gal__btn')];
+  if (galBtns.length) {
+    const lb = document.createElement('div');
+    lb.className = 'lbx'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Photo viewer');
+    lb.innerHTML = '<button class="lbx__close" type="button" aria-label="Close">&times;</button><button class="lbx__prev" type="button" aria-label="Previous photo">&larr;</button><button class="lbx__next" type="button" aria-label="Next photo">&rarr;</button><figure><img class="lbx__img" alt="" /></figure><div class="lbx__bar"><p class="lbx__cap"></p><span class="lbx__num"></span></div>';
+    document.body.appendChild(lb);
+    const img = lb.querySelector('.lbx__img'), cap = lb.querySelector('.lbx__cap'), num = lb.querySelector('.lbx__num');
+    let gi = 0, opener = null;
+    const show = (n) => {
+      gi = (n + galBtns.length) % galBtns.length; const b = galBtns[gi];
+      img.src = b.dataset.full; img.alt = b.dataset.cap; cap.textContent = b.dataset.cap;
+      num.textContent = String(gi + 1).padStart(2, '0') + ' / ' + String(galBtns.length).padStart(2, '0');
+    };
+    const open = (n) => { opener = document.activeElement; show(n); lb.classList.add('is-open'); root.classList.add('lbx-open'); lb.querySelector('.lbx__close').focus(); };
+    const close = () => { lb.classList.remove('is-open'); root.classList.remove('lbx-open'); if (opener) opener.focus(); };
+    galBtns.forEach((b, k) => b.addEventListener('click', () => open(k)));
+    lb.querySelector('.lbx__close').addEventListener('click', close);
+    lb.querySelector('.lbx__prev').addEventListener('click', () => show(gi - 1));
+    lb.querySelector('.lbx__next').addEventListener('click', () => show(gi + 1));
+    lb.addEventListener('click', (e) => { if (e.target === lb || e.target.tagName === 'FIGURE') close(); });
+    document.addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('is-open')) return;
+      if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(gi - 1); else if (e.key === 'ArrowRight') show(gi + 1);
+    });
+    let lx = null;
+    lb.addEventListener('touchstart', (e) => { lx = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', (e) => { if (lx === null) return; const dx = e.changedTouches[0].clientX - lx; if (Math.abs(dx) > 50) show(gi + (dx < 0 ? 1 : -1)); lx = null; }, { passive: true });
+  }
 
   /* ---------- Misc ---------- */
   const yearEl = document.getElementById('year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
