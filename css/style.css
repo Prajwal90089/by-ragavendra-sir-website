@@ -348,7 +348,7 @@ p { margin: 0 0 1em; }
   /* on phones sections grow with their content instead of filling the screen */
   .section { min-height: auto; padding: 4.5rem 0; }
   .roles__grid, .media__grid { grid-template-columns: 1fr; }
-  .cons__tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .4rem; scrollbar-width: none; }
+  .cons__tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; padding-bottom: .4rem; scrollbar-width: none; }
   .cons__tabs button { flex: none; }
   .header__logo img { height: 32px; }
   .intro__rule { bottom: -22%; }
@@ -718,7 +718,7 @@ a.role-card { display: block; text-decoration: none; color: inherit; }
 .facts dt { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
 .facts dd { margin: .2rem 0 0; font-weight: 500; }
 
-.page-table { overflow-x: auto; margin-top: 1.4rem; border-radius: 14px; border: 1px solid var(--line); background: #fff; }
+.page-table { overflow-x: auto; overflow-y: hidden; margin-top: 1.4rem; border-radius: 14px; border: 1px solid var(--line); background: #fff; }
 .page-table table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .page-table th { text-align: left; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); background: var(--paper-2); padding: .9rem 1rem; white-space: nowrap; }
 .page-table td { padding: .85rem 1rem; border-top: 1px solid var(--line); vertical-align: top; }
@@ -1086,7 +1086,7 @@ html.report-open, html.report-open body { overflow: hidden; }
   .cons__actions { order: 5; margin-top: 0; padding-top: .8rem; }
 
   /* overview works: swipeable cards */
-  .cons__works { display: flex; gap: .6rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  .cons__works { display: flex; gap: .6rem; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
     margin: .7rem -5vw 0; padding: 0 5vw .2rem; scroll-padding-inline: 5vw; }
   .cons__works::-webkit-scrollbar { display: none; }
   .cons__works li, .cons__works li:last-child { flex: 0 0 74%; scroll-snap-align: start; flex-direction: column; justify-content: space-between; gap: .45rem;
@@ -1137,7 +1137,7 @@ html.report-open, html.report-open body { overflow: hidden; }
     display: grid; place-items: center; font-size: .85rem; color: #fff; background: rgba(255,255,255,.16); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.28); }
 
   /* journey: a rail you swipe sideways, each year a small card */
-  .journey { display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  .journey { display: flex; gap: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
     margin: 1.8rem -5vw 0; padding: 0 5vw .4rem; scroll-padding-inline: 5vw; --line-dur: 2.8s; }
   .journey::-webkit-scrollbar { display: none; }
   .journey::before, .journey::after { display: none; }
@@ -1204,7 +1204,7 @@ html.report-open, html.report-open body { overflow: hidden; }
   .now__sticky .eyebrow { order: 1; }
   .now__sticky h2 { order: 2; font-size: 1.85rem; margin-bottom: .5rem; }
   .now__sticky p:not(.eyebrow) { order: 3; font-size: .92rem; line-height: 1.55; margin-bottom: 1.2rem; }
-  .now__cards { order: 4; display: flex; gap: .8rem; padding: 0 5vw .3rem; margin: 0 -5vw; overflow-x: auto;
+  .now__cards { order: 4; display: flex; gap: .8rem; padding: 0 5vw .3rem; margin: 0 -5vw; overflow-x: auto; overflow-y: hidden;
     scroll-snap-type: x mandatory; scroll-padding-inline: 5vw; scrollbar-width: none; }
   .now__cards::-webkit-scrollbar { display: none; }
   .now-card { position: relative; flex: 0 0 84%; scroll-snap-align: start; height: clamp(260px, 52svh, 440px);
@@ -1407,7 +1407,7 @@ html.report-open, html.report-open body { overflow: hidden; }
   .rep-spot__facts li { padding: .6rem .65rem; border-radius: 10px; }
   .rep-spot__facts strong { font-size: 1.05rem; }
   .rep-spot__facts span { font-size: .68rem; line-height: 1.3; display: block; }
-  .rep-spot__grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: .7rem;
+  .rep-spot__grid { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; gap: .7rem;
     margin: 0 -5vw; padding: 0 5vw .2rem; scroll-padding: 0 5vw; scrollbar-width: none; overscroll-behavior-x: contain; }
   .rep-spot__grid::-webkit-scrollbar { display: none; }
   .rep-spot__fig, .rep-spot__fig:first-child, .rep-spot__fig:last-child:nth-child(even), .rep-spot__fig:last-child:nth-child(5) {
@@ -1417,7 +1417,7 @@ html.report-open, html.report-open body { overflow: hidden; }
   .rep-spot__count b { color: var(--ink); font-weight: 600; }
   .rep-spot__bar { flex: 1; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
   .rep-spot__bar i { display: block; height: 100%; background: var(--saffron); transform-origin: 0 50%; transition: transform .2s; }
-  .band-photos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: .6rem; margin-left: -5vw; margin-right: -5vw; padding: 0 5vw; scroll-padding: 0 5vw; scrollbar-width: none; }
+  .band-photos { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; gap: .6rem; margin-left: -5vw; margin-right: -5vw; padding: 0 5vw; scroll-padding: 0 5vw; scrollbar-width: none; }
   .band-photos figure { flex: 0 0 72%; scroll-snap-align: start; }
 }
 @media (max-width: 640px) { .cons__btn-extra { display: none; } }
@@ -1540,3 +1540,9 @@ html.report-open, html.report-open body { overflow: hidden; }
 }
 .page-stats strong span { display: inline; font: inherit; color: inherit; margin: 0; }
 .rep-jump span { margin-left: .45rem; }
+/* Sideways strips on phones: no vertical scrolling inside them, no vertical slide-in */
+@media (max-width: 1000px) {
+  .journey, .cons__tabs, .cons__works, .now__cards, .rep-spot__grid, .band-photos { overscroll-behavior-y: none; touch-action: pan-x pan-y; }
+  .journey > [data-reveal], .cons__works > [data-reveal], .now__cards > [data-reveal], .rep-spot__grid > [data-reveal], .band-photos > [data-reveal] { transform: none; }
+}
+@media (max-width: 1000px) { .journey { padding-bottom: 1.2rem; margin-bottom: -.8rem; } }
