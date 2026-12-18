@@ -1548,3 +1548,6 @@ html.report-open, html.report-open body { overflow: hidden; }
 @media (max-width: 1000px) { .journey { padding-bottom: 1.2rem; margin-bottom: -.8rem; } }
 /* More highlights: show the whole front page, like a document */
 .rep-more img { aspect-ratio: 911 / 1288; object-fit: cover; border: 1px solid var(--line); box-shadow: 0 22px 40px -26px rgba(0,0,0,.45); }
+/* Segment cards: show the cover photo without its tiny header line */
+.rep-seg__img { aspect-ratio: 16 / 9; }
+.rep-seg__img img { object-position: 50% 13%; }
