@@ -2201,3 +2201,6 @@ html.lbx-open, html.lbx-open body { overflow: hidden; }
   .cons__title { margin-bottom: .45rem; }
   .cons__desc { line-height: 1.7; -webkit-line-clamp: 3; margin-bottom: .2rem; }
 }
+
+/* RSS section: plain background, no saffron glow in the corner */
+.sangh::before { display: none; }
