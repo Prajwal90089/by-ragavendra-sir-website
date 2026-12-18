@@ -342,6 +342,32 @@
     }, 450);
   }));
 
+  /* ---------- Spotlight photos: swipe counter on phones ---------- */
+  document.querySelectorAll('.rep-spot__grid, .vids__grid').forEach((grid) => {
+    const figs = grid.children; if (figs.length < 2) return;
+    const c = document.createElement('div'); c.className = 'rep-spot__count'; c.setAttribute('aria-hidden', 'true');
+    c.innerHTML = '<span class="rep-spot__bar"><i></i></span><b>01</b> / ' + String(figs.length).padStart(2, '0');
+    grid.after(c);
+    const b = c.querySelector('b'), bar = c.querySelector('i');
+    const upd = () => {
+      const max = grid.scrollWidth - grid.clientWidth; const p = max > 0 ? grid.scrollLeft / max : 0;
+      bar.style.transform = 'scaleX(' + Math.max(1 / figs.length, p) + ')';
+      b.textContent = String(Math.min(figs.length, Math.round(p * (figs.length - 1)) + 1)).padStart(2, '0');
+    };
+    grid.addEventListener('scroll', upd, { passive: true }); upd();
+  });
+
+  /* ---------- Video messages: play inline, one at a time ---------- */
+  const vids = [...document.querySelectorAll('.vid video')];
+  vids.forEach((v) => {
+    const card = v.closest('.vid'), btn = card.querySelector('.vid__play');
+    btn.addEventListener('click', () => {
+      vids.forEach((o) => { if (o !== v) o.pause(); });
+      v.controls = true; card.classList.add('is-playing'); v.play();
+    });
+    v.addEventListener('play', () => { vids.forEach((o) => { if (o !== v) o.pause(); }); card.classList.add('is-playing'); });
+    v.addEventListener('ended', () => { card.classList.remove('is-playing'); v.controls = false; v.load(); });
+  });
   /* ---------- Misc ---------- */
   const yearEl = document.getElementById('year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
 })();
@@ -495,18 +521,4 @@
   });
   modal.addEventListener('contextmenu', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
 
-  /* ---------- Spotlight photos: swipe counter on phones ---------- */
-  document.querySelectorAll('.rep-spot__grid').forEach((grid) => {
-    const figs = grid.children; if (figs.length < 2) return;
-    const c = document.createElement('div'); c.className = 'rep-spot__count'; c.setAttribute('aria-hidden', 'true');
-    c.innerHTML = '<span class="rep-spot__bar"><i></i></span><b>01</b> / ' + String(figs.length).padStart(2, '0');
-    grid.after(c);
-    const b = c.querySelector('b'), bar = c.querySelector('i');
-    const upd = () => {
-      const max = grid.scrollWidth - grid.clientWidth; const p = max > 0 ? grid.scrollLeft / max : 0;
-      bar.style.transform = 'scaleX(' + Math.max(1 / figs.length, p) + ')';
-      b.textContent = String(Math.min(figs.length, Math.round(p * (figs.length - 1)) + 1)).padStart(2, '0');
-    };
-    grid.addEventListener('scroll', upd, { passive: true }); upd();
-  });
 })();

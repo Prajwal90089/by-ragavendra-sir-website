@@ -1432,3 +1432,48 @@ html.report-open, html.report-open body { overflow: hidden; }
   .page-table td:last-child { white-space: nowrap; }
 }
 .page-img img[src*="09-portrait-01"] { object-position: 50% 12%; }
+/* Sangathan: video messages */
+.vids { padding: clamp(4rem, 10vh, 7rem) 0; background: var(--paper-2); }
+.vids__head { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 5vw, 5rem); align-items: end; margin-bottom: clamp(2rem, 5vh, 3rem); }
+.vids__head h2 { font-size: clamp(2rem, 3.8vw, 3.1rem); }
+.vids__head > p { color: var(--ink-soft); margin: 0; }
+.vids__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.4vw, 2rem); }
+.vid { display: flex; flex-direction: column; background: #fff; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 18px 40px -28px rgba(0,0,0,.35); }
+.vid__media { position: relative; aspect-ratio: 9 / 16; background: #111; }
+.vid__media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.vid__play { position: absolute; inset: 0; border: 0; padding: 0 0 18%; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .9rem; color: #fff; font: inherit; }
+.vid__btn { width: 76px; height: 76px; border-radius: 50%; background: rgba(229,115,27,.92); box-shadow: 0 0 0 10px rgba(229,115,27,.25), 0 12px 30px rgba(0,0,0,.35); position: relative; transition: transform .35s var(--ease), box-shadow .35s; margin-top: 22%; }
+.vid__btn::after { content: ""; position: absolute; left: 31px; top: 24px; border-style: solid; border-width: 14px 0 14px 22px; border-color: transparent transparent transparent #fff; }
+.vid__play:hover .vid__btn, .vid__play:focus-visible .vid__btn { transform: scale(1.08); box-shadow: 0 0 0 16px rgba(229,115,27,.22), 0 12px 30px rgba(0,0,0,.35); }
+.vid__dur { font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; background: rgba(0,0,0,.45); padding: .35rem .75rem; border-radius: 99px; white-space: nowrap; }
+.vid.is-playing .vid__play { display: none; }
+.vid__body { padding: 1.4rem 1.4rem 1.6rem; display: flex; flex-direction: column; gap: .6rem; flex: 1; }
+.vid__tag { margin: 0; font-size: .72rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--saffron-deep); }
+.vid__body h3 { font-family: var(--serif); font-size: 1.45rem; line-height: 1.2; margin: 0; }
+.vid__body > p:not(.vid__tag) { margin: 0; color: var(--ink-soft); font-size: .95rem; }
+.vid__facts { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.vid__facts li { display: grid; grid-template-columns: 6.2rem 1fr; gap: .8rem; align-items: baseline; padding-top: .55rem; border-top: 1px solid var(--line); }
+.vid__facts strong { font-family: var(--serif); font-weight: 600; font-size: 1.15rem; color: var(--saffron-deep); white-space: nowrap; }
+.vid__facts span { font-size: .84rem; color: var(--ink-soft); line-height: 1.4; }
+@media (max-width: 1000px) {
+  .vids__head { grid-template-columns: 1fr; gap: .8rem; }
+  .vids__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .vids { padding: 3.2rem 0; }
+  .vids__head h2 { font-size: 1.85rem; }
+  .vids__head > p { font-size: .95rem; }
+  .vids__grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: .8rem; margin: 0 -5vw; padding: 0 5vw .4rem; scroll-padding: 0 5vw; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .vids__grid::-webkit-scrollbar { display: none; }
+  .vid { flex: 0 0 74%; scroll-snap-align: start; }
+  .vid__btn { width: 62px; height: 62px; }
+  .vid__btn::after { left: 25px; top: 19px; border-width: 12px 0 12px 19px; }
+  .vid__body { padding: 1.1rem 1.1rem 1.3rem; }
+  .vid__body h3 { font-size: 1.25rem; }
+  .vid__body > p:not(.vid__tag) { display: none; }
+  .vid__facts { margin-top: .2rem; }
+  .vid__facts li { padding-top: .5rem; }
+  .vid__facts span { font-size: .8rem; }
+  .vid__facts li { grid-template-columns: 1fr; gap: .1rem; }
+  .vid__facts strong { font-size: 1rem; }
+}
