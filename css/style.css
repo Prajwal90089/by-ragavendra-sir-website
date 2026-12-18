@@ -2114,3 +2114,14 @@ html.lbx-open, html.lbx-open body { overflow: hidden; }
   .sangh__path { margin-bottom: .55rem; gap: .25rem; }
   .sangh__path li { font-size: .7rem; line-height: 1.38; }
 }
+/* phones: fill the whole screen; the photos take whatever height is left over */
+@media (max-width: 640px) {
+  .sangh { align-items: stretch; }
+  .sangh__wrap { display: flex; flex-direction: column; min-height: calc(100svh - 64px - 1.7rem); }
+  .sangh__media { flex: 1 1 0; height: auto; min-height: clamp(130px, 23svh, 220px); }
+  .sangh__media .sangh__next { height: min(68%, 44vw); }
+}
+@media (max-width: 640px) and (max-height: 620px) {
+  .sangh__wrap { min-height: calc(100svh - 64px - 1rem); }
+  .sangh__media { min-height: 19svh; }
+}
