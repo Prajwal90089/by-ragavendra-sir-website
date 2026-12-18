@@ -343,7 +343,7 @@
   }));
 
   /* ---------- Spotlight photos: swipe counter on phones ---------- */
-  document.querySelectorAll('.rep-spot__grid, .vids__grid').forEach((grid) => {
+  document.querySelectorAll('.rep-spot__grid').forEach((grid) => {
     const figs = grid.children; if (figs.length < 2) return;
     const c = document.createElement('div'); c.className = 'rep-spot__count'; c.setAttribute('aria-hidden', 'true');
     c.innerHTML = '<span class="rep-spot__bar"><i></i></span><b>01</b> / ' + String(figs.length).padStart(2, '0');
@@ -357,16 +357,34 @@
     grid.addEventListener('scroll', upd, { passive: true }); upd();
   });
 
-  /* ---------- Video messages: play inline, one at a time ---------- */
-  const vids = [...document.querySelectorAll('.vid video')];
-  vids.forEach((v) => {
-    const card = v.closest('.vid'), btn = card.querySelector('.vid__play');
-    btn.addEventListener('click', () => {
-      vids.forEach((o) => { if (o !== v) o.pause(); });
-      v.controls = true; card.classList.add('is-playing'); v.play();
+  /* ---------- Video messages: tabbed featured player ---------- */
+  document.querySelectorAll('.vids').forEach((sec) => {
+    const tabs = [...sec.querySelectorAll('.vids__tab')], panels = [...sec.querySelectorAll('.vids__panel')], cards = [...sec.querySelectorAll('.vid')];
+    const vids = cards.map((c) => c.querySelector('video'));
+    let cur = 0;
+    const reset = (i) => { const v = vids[i]; v.pause(); v.controls = false; cards[i].classList.remove('is-playing'); };
+    const show = (i) => {
+      if (i === cur) return; reset(cur); cur = i;
+      tabs.forEach((t, k) => { t.classList.toggle('is-active', k === i); t.setAttribute('aria-selected', k === i); });
+      panels.forEach((p, k) => { p.classList.toggle('is-active', k === i); p.hidden = k !== i; });
+      cards.forEach((c, k) => { c.classList.toggle('is-active', k === i); c.hidden = k !== i; });
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => show(i)));
+    cards.forEach((c, i) => {
+      const v = vids[i], prog = tabs[i].querySelector('.vids__prog');
+      c.querySelector('.vid__play').addEventListener('click', () => { v.controls = true; c.classList.add('is-playing'); v.play(); });
+      v.addEventListener('play', () => c.classList.add('is-playing'));
+      v.addEventListener('timeupdate', () => { if (v.duration) prog.style.setProperty('--p', v.currentTime / v.duration); });
+      v.addEventListener('ended', () => { reset(i); prog.style.setProperty('--p', 0); v.load(); if (i < cards.length - 1) show(i + 1); });
     });
-    v.addEventListener('play', () => { vids.forEach((o) => { if (o !== v) o.pause(); }); card.classList.add('is-playing'); });
-    v.addEventListener('ended', () => { card.classList.remove('is-playing'); v.controls = false; v.load(); });
+    // swipe between videos on touch screens (only while not playing)
+    const stage = sec.querySelector('.vids__stage'); let x0 = null, y0 = 0;
+    stage.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      if (x0 === null || cards[cur].classList.contains('is-playing')) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(Math.max(0, Math.min(cards.length - 1, cur + (dx < 0 ? 1 : -1))));
+    }, { passive: true });
   });
   /* ---------- Misc ---------- */
   const yearEl = document.getElementById('year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
