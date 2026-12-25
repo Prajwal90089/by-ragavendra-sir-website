@@ -2318,3 +2318,17 @@ html.lbx-open, html.lbx-open body { overflow: hidden; }
   .yt__play { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
   .yt__play svg { width: 26px; height: 26px; }
 }
+
+/* Report works: 3D location maps */
+.rwk__plate--map { background: radial-gradient(120% 90% at 70% 20%, #3a2717 0%, #191512 55%, #110f0d 100%); }
+.rwk__plate--map::after { display: none; }
+.rwk__plate--map::before { content: ""; position: absolute; inset: auto 0 0 0; height: 45%; background: linear-gradient(to top, rgba(14,12,10,.92), rgba(14,12,10,0)); pointer-events: none; z-index: 1; }
+.rwk__plate--map .rwk__cat, .rwk__plate--map .rwk__place { position: relative; z-index: 2; }
+.rwk__plate svg.rwk__map { position: absolute; inset: 0; top: 0; left: 0; width: 100%; height: 100%; color: inherit; transition: transform 1.4s var(--ease); }
+.rwk:hover .rwk__map { transform: scale(1.04) translateY(-4px); }
+.rwk__map-town { font: 500 11px var(--sans, Inter, sans-serif); fill: #f6f3ec; fill-opacity: .6; letter-spacing: .02em; }
+.rwk__map-label { font: 600 15px var(--serif); fill: #fff; paint-order: stroke; stroke: #14110e; stroke-width: 4px; stroke-linejoin: round; }
+.rwk__map-pulse { transform-box: fill-box; transform-origin: center; animation: rwkPulse 2.6s var(--ease) infinite; }
+@keyframes rwkPulse { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rwk__map-pulse { animation: none; } }
+@media (max-width: 900px) { .rwk__plate--map { aspect-ratio: 16 / 10; min-height: 0; } }
