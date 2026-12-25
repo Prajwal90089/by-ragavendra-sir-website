@@ -2332,3 +2332,21 @@ html.lbx-open, html.lbx-open body { overflow: hidden; }
 @keyframes rwkPulse { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(2.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rwk__map-pulse { animation: none; } }
 @media (max-width: 900px) { .rwk__plate--map { aspect-ratio: 16 / 10; min-height: 0; } }
+
+/* Phones: fact rows as soft tiles instead of saffron rules */
+@media (max-width: 640px) {
+  .facts { grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .facts div { border-top: 0; padding: .85rem .95rem; background: #fff; border-radius: 14px; box-shadow: 0 12px 26px -22px rgba(0,0,0,.45); }
+  .facts dt { font-size: .66rem; color: var(--saffron-deep); font-weight: 600; }
+  .facts dd { margin-top: .3rem; font-size: .95rem; line-height: 1.35; }
+  .facts div:last-child:nth-child(odd) { grid-column: span 2; }
+
+  .rwk__facts { grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .rwk__facts li { display: block; border-top: 0; padding: .75rem .85rem; background: var(--paper); border-radius: 12px; }
+  .rwk__facts li:last-child:nth-child(odd) { grid-column: span 2; }
+  .rwk__facts b { font-size: 1.05rem; color: var(--saffron-deep); }
+  .rwk__facts span { margin-top: .2rem; font-size: .78rem; }
+
+  .vid__facts, .fnow__facts, .fp-hero__stats { gap: .45rem; }
+  .vid__facts li, .fnow__facts li, .fp-hero__stats li { border-top: 0; padding: .7rem .65rem; border-radius: 12px; background: rgba(255,255,255,.08); }
+}
