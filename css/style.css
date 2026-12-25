@@ -2350,3 +2350,24 @@ html.lbx-open, html.lbx-open body { overflow: hidden; }
   .vid__facts, .fnow__facts, .fp-hero__stats { gap: .45rem; }
   .vid__facts li, .fnow__facts li, .fp-hero__stats li { border-top: 0; padding: .7rem .65rem; border-radius: 12px; background: rgba(255,255,255,.08); }
 }
+
+/* Gallery on phones (v2): big featured photo, then even tiles with captions under the photo */
+@media (max-width: 640px) {
+  .gal__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; gap: 1.1rem .7rem; }
+  .gal__item, .g-feat, .g-a, .g-b, .g-c, .g-d, .g-e { grid-area: auto; grid-column: auto; grid-row: auto; }
+  .g-feat { grid-column: 1 / -1; order: 0; }
+  .g-a { order: 1; } .g-b { order: 2; } .g-c { order: 3; } .g-e { order: 4; }
+  .g-d { grid-column: 1 / -1; order: 5; }
+  .g-feat .gal__btn { aspect-ratio: 4 / 3.4; height: auto; }
+  .gal__item:not(.g-feat) .gal__btn { height: auto; overflow: visible; background: none; border-radius: 0; color: var(--ink); }
+  .gal__item:not(.g-feat) .gal__btn::after { display: none; }
+  .gal__item:not(.g-feat) .gal__btn picture { aspect-ratio: 1 / 1; height: auto; border-radius: 14px; overflow: hidden; background: var(--paper-2); }
+  .gal__item.g-d:not(.g-feat) .gal__btn picture { aspect-ratio: 16 / 10; }
+  .gal__item:not(.g-feat) .gal__btn img { height: auto; aspect-ratio: 1 / 1; }
+  .gal__item.g-d:not(.g-feat) .gal__btn img { aspect-ratio: 16 / 10; }
+  .gal__item:not(.g-feat) .gal__cap { position: static; display: block; padding: .55rem .1rem 0; font-size: .82rem; line-height: 1.35; color: var(--ink); text-shadow: none; }
+  .gal__item:not(.g-feat) .gal__cap small { color: var(--saffron-deep); font-size: .6rem; margin-bottom: .2rem; }
+  .gal__item:not(.g-feat) .gal__cap > span { display: block; -webkit-line-clamp: unset; overflow: visible; }
+  .g-b img { object-position: 50% 50% !important; }
+  .g-e img { object-position: 50% 30% !important; }
+}
