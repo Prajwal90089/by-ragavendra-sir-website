@@ -2267,3 +2267,10 @@ html.lbx-open, html.lbx-open body { overflow: hidden; }
   .rwk__facts li { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: .6rem; align-items: baseline; padding-top: .45rem; }
   .rwk__facts span { margin: 0; }
 }
+/* Constituency page: segment cards with a summary and top works */
+.rep-seg__body .rep-seg__sum { margin: .45rem 0 .2rem; font-size: .84rem; line-height: 1.45; color: var(--ink); }
+.rep-seg__tops { list-style: none; margin: .2rem 0 .4rem; padding: 0; display: grid; gap: .25rem; }
+.rep-seg__tops li { position: relative; padding-left: .9rem; font-size: .78rem; line-height: 1.35; color: var(--ink-soft); }
+.rep-seg__tops li::before { content: ""; position: absolute; left: 0; top: .45em; width: 5px; height: 5px; border-radius: 50%; background: var(--saffron); }
+.rep-seg__body em { margin-top: auto; padding-top: .3rem; }
+.rep-seg__body { flex: 1; }
