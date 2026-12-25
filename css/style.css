@@ -10,8 +10,8 @@
   --saffron: #e5731b;
   --saffron-deep: #c95e0e;
   --dark: #121212;
-  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Source Serif 4", "Noto Serif Kannada", Georgia, "Times New Roman", serif;
+  --sans: "Inter", "Noto Sans Kannada", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ease: cubic-bezier(.22, .61, .36, 1);
   --ease-io: cubic-bezier(.77, 0, .18, 1);
   --header-h: 76px;
@@ -2371,3 +2371,28 @@ html.lbx-open, html.lbx-open body { overflow: hidden; }
   .g-b img { object-position: 50% 50% !important; }
   .g-e img { object-position: 50% 30% !important; }
 }
+
+/* ---------- English / Kannada switch ---------- */
+.nav { margin-left: auto; }
+.lang {
+  display: inline-flex; align-items: center; margin-left: clamp(1rem, 2vw, 1.8rem); padding: 3px;
+  border: 1px solid rgba(255,255,255,.45); border-radius: 999px; transition: border-color .3s;
+}
+.lang__btn {
+  border: 0; background: transparent; color: #fff; cursor: pointer; border-radius: 999px;
+  padding: .32rem .7rem; font: 600 .78rem/1 var(--sans); letter-spacing: .04em; transition: background .3s, color .3s;
+}
+.lang__btn[lang="kn"] { font-family: "Noto Sans Kannada", var(--sans); letter-spacing: 0; font-size: .84rem; }
+.lang__btn[aria-pressed="true"] { background: var(--saffron); color: #fff; }
+.lang__btn:not([aria-pressed="true"]):hover { background: rgba(255,255,255,.14); }
+.lang__btn:focus-visible { outline: 2px solid var(--saffron); outline-offset: 2px; }
+.header.is-solid .lang, .nav-open .lang { border-color: var(--line); }
+.header.is-solid .lang__btn:not([aria-pressed="true"]), .nav-open .lang__btn:not([aria-pressed="true"]) { color: var(--ink); }
+.header.is-solid .lang__btn:not([aria-pressed="true"]):hover { background: var(--paper-2); }
+@media (max-width: 1000px) {
+  .lang { margin-left: auto; margin-right: .4rem; position: relative; z-index: 2; }
+}
+/* Kannada script: no letter-spacing (it breaks conjuncts), a little more line height */
+html.lang-kn body * { letter-spacing: normal !important; }
+html.lang-kn h1, html.lang-kn h2, html.lang-kn h3 { line-height: 1.32; }
+html.lang-kn p, html.lang-kn li { line-height: 1.75; }
