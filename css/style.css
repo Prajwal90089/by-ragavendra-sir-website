@@ -2417,3 +2417,16 @@ html.lang-kn p, html.lang-kn li { line-height: 1.75; }
 .rwk__credit a { color: inherit; }
 .rep-thumb--detail { box-shadow: 0 0 0 2px var(--saffron), 0 10px 24px -12px rgba(0,0,0,.9); }
 .rep-thumb--detail span { background: var(--saffron); }
+/* Maps v3: the 3D block sits on a light paper ground, caption below it */
+.rwk__plate--map { background: radial-gradient(90% 70% at 50% 40%, #fffdf9 0%, #f4efe6 70%, #ece5d9 100%); color: var(--ink); justify-content: flex-end; }
+.rwk__plate--water { background: radial-gradient(90% 70% at 50% 40%, #fbfeff 0%, #eaf3f5 70%, #dde9ec 100%); }
+.rwk__plate--map::before, .rwk__plate--water::before { display: none; }
+.rwk__plate svg.rwk__map { inset: 0 0 auto 0; height: calc(100% - 4.6rem); filter: drop-shadow(0 22px 26px rgba(40,28,16,.22)); }
+.rwk__plate--water svg.rwk__map { filter: drop-shadow(0 22px 26px rgba(10,50,64,.22)); }
+.rwk__plate--map .rwk__place { color: var(--ink); }
+.rwk__plate--water .rwk__cat { color: #1f7fa8; }
+.rwk__plate--map .rwk__map-legend text { fill: #2c3e45; fill-opacity: .85; }
+.rwk__plate--map .rwk__map-north circle { fill: #fff; fill-opacity: 1; stroke: rgba(0,0,0,.15); stroke-opacity: 1; }
+.rwk__plate--map .rwk__map-north text { fill: var(--ink); fill-opacity: .7; }
+.rwk:hover .rwk__plate--map .rwk__map { transform: translateY(-6px); }
+@media (max-width: 900px) { .rwk__plate--map { aspect-ratio: 4 / 3; } .rwk__plate svg.rwk__map { height: calc(100% - 3.6rem); } }
