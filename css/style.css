@@ -2396,3 +2396,20 @@ html.lbx-open, html.lbx-open body { overflow: hidden; }
 html.lang-kn body * { letter-spacing: normal !important; }
 html.lang-kn h1, html.lang-kn h2, html.lang-kn h3 { line-height: 1.32; }
 html.lang-kn p, html.lang-kn li { line-height: 1.75; }
+
+/* ---------- Maps v2: terrain, river names, water works ---------- */
+.rwk__plate--water { background: radial-gradient(120% 90% at 70% 20%, #16404d 0%, #0d2128 55%, #091519 100%); }
+.rwk__plate--water::before { background: linear-gradient(to top, rgba(8,20,24,.94), rgba(8,20,24,0)) !important; }
+.rwk__map-label-g .rwk__map-label { stroke: none; font-size: 14px; }
+.rwk__map-town { font-size: 11.5px; fill-opacity: .72; }
+.rwk__map-river { font: italic 500 11px var(--serif); fill: #9fd4ea; fill-opacity: .8; letter-spacing: .08em; }
+.rwk__map--water .rwk__map-river { fill: #c9f3ff; fill-opacity: .95; font-size: 12px; }
+.rwk__map-src { font: 600 10.5px var(--sans, Inter, sans-serif); fill: #bff1ff; }
+.rwk__map-legend text { font: 500 10.5px var(--sans, Inter, sans-serif); fill: #d9f6ff; fill-opacity: .75; letter-spacing: .02em; }
+.rwk__map-north text { font: 700 10px var(--sans, Inter, sans-serif); fill: #f6f3ec; fill-opacity: .7; }
+.rwk__map-flow { animation: rwkFlow 3.2s linear infinite; }
+.rwk__map-pipe { animation: rwkFlow 1.6s linear infinite; }
+.rwk__map-run { animation: rwkFlow 2.4s linear infinite; }
+.rwk__map-ring { transform-box: fill-box; transform-origin: center; animation: rwkPulse 2.2s var(--ease) infinite; }
+@keyframes rwkFlow { to { stroke-dashoffset: -72; } }
+@media (prefers-reduced-motion: reduce) { .rwk__map-flow, .rwk__map-pipe, .rwk__map-run, .rwk__map-ring, .rwk__map-pulse { animation: none; } }
