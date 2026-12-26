@@ -550,15 +550,15 @@
   if (!modal) return;
   const REPORTS = {
     development: { dir: 'assets/report', title: 'Development Report', eyebrow: 'Shivamogga City & Shivamogga Rural', pages: { en: 5, kn: 5 } },
-    constituency: { dir: 'assets/constituency', title: 'Constituency Development Report', eyebrow: 'Shivamogga Lok Sabha · All 8 segments', pages: { en: 19, kn: 21 } },
-    'seg-shivamogga': { dir: 'assets/segments/shivamogga', title: 'Shivamogga Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 6, kn: 6 } },
-    'seg-rural': { dir: 'assets/segments/rural', title: 'Shivamogga Rural Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 6, kn: 6 } },
+    constituency: { dir: 'assets/constituency', title: 'Constituency Development Report', eyebrow: 'Shivamogga Lok Sabha · All 8 segments', v: 3, pages: { en: 19, kn: 20 } },
+    'seg-shivamogga': { dir: 'assets/segments/shivamogga', title: 'Shivamogga Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', v: 3, pages: { en: 5, kn: 5 } },
+    'seg-rural': { dir: 'assets/segments/rural', title: 'Shivamogga Rural Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', v: 3, pages: { en: 5, kn: 5 } },
     'seg-bhadravati': { dir: 'assets/segments/bhadravati', title: 'Bhadravati Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 3, kn: 3 } },
     'seg-shikaripura': { dir: 'assets/segments/shikaripura', title: 'Shikaripura Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 4, kn: 4 } },
     'seg-sorab': { dir: 'assets/segments/sorab', title: 'Sorab Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 2, kn: 2 } },
     'seg-sagar': { dir: 'assets/segments/sagar', title: 'Sagar Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 4, kn: 4 } },
-    'seg-tirthahalli': { dir: 'assets/segments/tirthahalli', title: 'Tirthahalli Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 4, kn: 3 } },
-    'seg-byndoor': { dir: 'assets/segments/byndoor', title: 'Byndoor Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 3, kn: 4 } },
+    'seg-tirthahalli': { dir: 'assets/segments/tirthahalli', title: 'Tirthahalli Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', v: 3, pages: { en: 3, kn: 3 } },
+    'seg-byndoor': { dir: 'assets/segments/byndoor', title: 'Byndoor Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', v: 3, pages: { en: 3, kn: 3 } },
     milestones: { dir: 'assets/milestones', v: 2, title: 'Milestone Report', eyebrow: 'Shivamogga · 2009–2026', pages: { en: 25, kn: 26 } }
   };
   // "Every investment in detail" pages, stored once per segment and appended to the reports below
