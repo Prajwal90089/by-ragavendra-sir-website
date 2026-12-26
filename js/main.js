@@ -561,6 +561,21 @@
     'seg-byndoor': { dir: 'assets/segments/byndoor', title: 'Byndoor Development Report', eyebrow: 'Shivamogga Lok Sabha · Assembly segment', pages: { en: 3, kn: 4 } },
     milestones: { dir: 'assets/milestones', v: 2, title: 'Milestone Report', eyebrow: 'Shivamogga · 2009–2026', pages: { en: 25, kn: 26 } }
   };
+  // "Every investment in detail" pages, stored once per segment and appended to the reports below
+  const DETAILS = { part: 1, shivamogga: 9, rural: 3, bhadravati: 4, shikaripura: 5, sorab: 3, sagar: 5, tirthahalli: 6, byndoor: 6 };
+  const SEGS = ['shivamogga', 'rural', 'bhadravati', 'shikaripura', 'sorab', 'sagar', 'tirthahalli', 'byndoor'];
+  REPORTS.development.more = ['shivamogga', 'rural'];
+  REPORTS.constituency.more = ['part'].concat(SEGS);
+  SEGS.forEach(s => { REPORTS['seg-' + s].more = [s]; });
+  function pageList() {
+    const list = [];
+    const n = report.pages[lang] || 0;
+    for (let i = 1; i <= n; i++) list.push(report.dir + '/' + lang + '/page-' + String(i).padStart(2, '0') + '.webp' + (report.v ? '?v=' + report.v : ''));
+    if (n) (report.more || []).forEach(s => {
+      for (let i = 1; i <= DETAILS[s]; i++) list.push('assets/details/' + s + '/' + lang + '/page-' + String(i).padStart(2, '0') + '.webp');
+    });
+    return list;
+  }
   let report = REPORTS.development, reportKey = null;
   const titleEl = modal.querySelector('.report__title');
   const eyebrowEl = modal.querySelector('.report__eyebrow');
@@ -588,17 +603,16 @@
 
   function render() {
     loadObs.disconnect();
-    const n = report.pages[lang] || 0;
+    const list = pageList(), n = list.length;
     emptyEl.hidden = n > 0;
     countEl.style.visibility = n > 0 ? '' : 'hidden';
     const frag = document.createDocumentFragment();
     for (let i = 1; i <= n; i++) {
-      const num = String(i).padStart(2, '0');
       const fig = document.createElement('figure');
       fig.className = 'report__page';
       const img = document.createElement('img');
       img.alt = (lang === 'kn' ? 'Kannada' : 'English') + ' report, page ' + i + ' of ' + n;
-      img.dataset.src = report.dir + '/' + lang + '/page-' + num + '.webp' + (report.v ? '?v=' + report.v : '');
+      img.dataset.src = list[i - 1];
       img.decoding = 'async';
       img.draggable = false;
       img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
