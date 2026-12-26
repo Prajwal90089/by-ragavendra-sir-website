@@ -2430,3 +2430,6 @@ html.lang-kn p, html.lang-kn li { line-height: 1.75; }
 .rwk__plate--map .rwk__map-north text { fill: var(--ink); fill-opacity: .7; }
 .rwk:hover .rwk__plate--map .rwk__map { transform: translateY(-6px); }
 @media (max-width: 900px) { .rwk__plate--map { aspect-ratio: 4 / 3; } .rwk__plate svg.rwk__map { height: calc(100% - 3.6rem); } }
+.rwk__map-stop text { font: 700 11px var(--sans); fill: #fff; }
+.rwk__map-stops text { font: 500 11.5px var(--sans); fill: #2a221b; }
+.rwk__map-stops text.n { font: 700 9.5px var(--sans); fill: #fff; }
