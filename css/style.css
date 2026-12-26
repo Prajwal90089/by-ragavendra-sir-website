@@ -2433,3 +2433,4 @@ html.lang-kn p, html.lang-kn li { line-height: 1.75; }
 .rwk__map-stop text { font: 700 11px var(--sans); fill: #fff; }
 .rwk__map-stops text { font: 500 11.5px var(--sans); fill: #2a221b; }
 .rwk__map-stops text.n { font: 700 9.5px var(--sans); fill: #fff; }
+.page-hero__img--top img { object-position: 50% 4%; transform-origin: 50% 0; }
