@@ -2963,3 +2963,50 @@ h1, h2, h3 { text-wrap: balance; }
 .contact__list li { row-gap: .15rem; padding: .75rem 1rem; }
 .contact__lbl { align-self: end; }
 .contact__val { align-self: start; }
+
+/* ===================== Pragati Patra: light theme, matching the rest of the site =====================
+   The video stays dark; everything around it uses the site's paper, white cards and saffron accents. */
+.pp { color: var(--ink); background: radial-gradient(60% 50% at 20% 0%, rgba(229,115,27,.08), transparent 70%), var(--paper); }
+.pp::before { background-image: radial-gradient(rgba(0,0,0,.05) 1px, transparent 1px); }
+.pp__frame { box-shadow: 0 40px 70px -42px rgba(60,35,15,.55), 0 0 0 1px rgba(0,0,0,.04); }
+.pp__bar { background: #fff; border: 1px solid var(--line); color: var(--ink); box-shadow: 0 18px 40px -32px rgba(0,0,0,.35); }
+.pp__now { color: var(--ink-soft); }
+.pp__btn { border-color: var(--line); color: var(--ink); background: #fff; }
+.pp__btn:hover, .pp__btn.is-on { background: var(--saffron); border-color: var(--saffron); color: #fff; }
+.pp__btn--next { background: var(--saffron); border-color: var(--saffron); color: #fff; }
+.pp__btn--next:hover { background: var(--saffron-deep); border-color: var(--saffron-deep); }
+.pp-info { background: #fff; border: 1px solid var(--line); color: var(--ink); box-shadow: 0 24px 50px -40px rgba(0,0,0,.35); scrollbar-color: rgba(0,0,0,.18) transparent; }
+.pp-info__title { color: var(--ink); }
+.pp-info__kn { color: var(--ink-soft); }
+.pp-info__sum { color: var(--ink); }
+.pp-info__tag em { background: rgba(229,115,27,.12); color: #a6520f; }
+.pp-facts li { background: var(--paper); border-left: 3px solid var(--saffron); }
+.pp-facts strong { color: var(--ink); }
+.pp-facts span { color: var(--ink-soft); }
+.pp-info__where small { color: var(--ink-soft); }
+.pp-seg { border-color: var(--line); color: var(--ink); }
+a.pp-seg:hover { border-color: var(--saffron); color: var(--saffron-deep); }
+
+/* episode list */
+.pp__side { background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: 0 24px 50px -40px rgba(0,0,0,.35); }
+.pp__side-head { border-color: var(--line); }
+.pp__side-head h2 { color: var(--ink); }
+.pp__status { color: var(--ink-soft); }
+.pp-ep { color: var(--ink); }
+.pp-ep:hover { background: var(--paper); }
+.pp-ep.is-on { background: rgba(229,115,27,.08); box-shadow: inset 0 0 0 1.5px var(--saffron); }
+.pp-ep__txt small { color: var(--saffron-deep); }
+.pp-ep__txt strong { color: var(--ink); }
+.pp-ep__txt span { color: var(--ink-soft); }
+@media (min-width: 701px) {
+  .pp__side { background: none; border: 0; box-shadow: none; }
+  .pp-filter { border-color: var(--line); background: #fff; color: var(--ink); }
+  .pp-filter:hover { border-color: var(--saffron); color: var(--saffron-deep); }
+  .pp-filter.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .pp__rail-nav button { border-color: var(--line); background: #fff; color: var(--ink); }
+  .pp__rail-nav button:hover { background: var(--saffron); border-color: var(--saffron); color: #fff; }
+  .pp__list { scrollbar-color: rgba(0,0,0,.2) transparent; }
+  .pp-ep { background: #fff; box-shadow: inset 0 0 0 1px var(--line), 0 16px 34px -30px rgba(0,0,0,.4); }
+  .pp-ep:hover { background: #fff; box-shadow: inset 0 0 0 1px rgba(229,115,27,.45), 0 22px 40px -28px rgba(0,0,0,.4); }
+  .pp-ep.is-on { background: #fff; box-shadow: inset 0 0 0 2px var(--saffron), 0 22px 40px -28px rgba(229,115,27,.5); }
+}
