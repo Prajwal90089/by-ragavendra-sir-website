@@ -2873,3 +2873,9 @@ a.pp-seg:hover { border-color: var(--saffron); color: var(--saffron); }
   .pp-info__sum { margin-top: .8rem; line-height: 1.6; }
   .pp-info__where { margin-top: 1rem; }
 }
+
+/* text: no single-word last lines; the hero summary lines up with the heading above it */
+p, li, figcaption, blockquote { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+.hero__summary { max-width: 31em; }
+@media (max-width: 700px) { .hero__summary { max-width: none; } }

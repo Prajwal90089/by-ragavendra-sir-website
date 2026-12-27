@@ -226,7 +226,7 @@
       imgs: [['projects/02-shivamogga-airport-model-viewing', 'Viewing the airport model'], ['meetings/07-review-meeting-04', 'Review meeting, DC office, Shivamogga'], ['public/16-with-students', 'Interacting with students']]
     },
     bhadravati: {
-      inv: ['₹1,509.62 cr', '4 works in the March 2024 list, with the RAF battalion'],
+      inv: ['₹1,509.62 cr', '4 works in the March 2024 list, plus the RAF battalion'],
       title: 'Bhadravati',
       desc: 'A steel town that lost two major industries now hosts a Rapid Action Force battalion, and its railway station and crossings are being rebuilt.',
       works: [
@@ -255,7 +255,7 @@
     shikaripura: {
       inv: ['₹2,323.29 cr', '6 works in the March 2024 list'],
       title: 'Shikaripura',
-      desc: 'His home taluk, where he began as a town councillor in 2007 and served as MLA from 2014. The biggest story here is water.',
+      desc: 'His home taluk, where he began as a town councillor in 2007 and served as MLA from 2014 to 2018. Its biggest need is water.',
       works: [
         ['Shivamogga–Shikaripura–Ranebennur new rail line', '₹994.47 cr', 'Taken up'],
         ['Filling 290 tanks in Udugani, Talagunda and Hosur hoblis', '₹890 cr', 'Taken up'],
