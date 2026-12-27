@@ -708,3 +708,38 @@
   modal.addEventListener('contextmenu', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
 
 })();
+
+/* Explore the Lok Sabha: segment hover card on the homepage 3D map */
+(function () {
+  'use strict';
+  var sec = document.querySelector('.lsx');
+  if (!sec) return;
+  var D = {
+    shivamogga: ['Shivamogga', '₹2,398.80 crore', '26 works with Shivamogga Rural: the airport, Smart City, the ESI hospital and the Kotegangur coaching depot.'],
+    rural: ['Shivamogga Rural', '₹2,398.80 crore', '26 works with Shivamogga city: lift irrigation from the Tunga, the Tyavarekoppa safari and new rail overbridges.'],
+    bhadravati: ['Bhadravati', '₹1,509.62 crore', '4 works, among them the RAF battalion at Bullapura and the Akashvani upgrade.'],
+    shikaripura: ['Shikaripura', '₹2,323.29 crore', '6 works: the new Shivamogga–Shikaripura–Ranebennur line and water for 290 tanks.'],
+    sorab: ['Sorab', '₹406.50 crore', '3 works: the Moodi and Muguru lift schemes that fill tanks from the Varada.'],
+    sagar: ['Sagar', '₹1,959.27 crore', '9 works: the Sigandur cable-stayed bridge, the Talaguppa line and Jog Falls.'],
+    tirthahalli: ['Tirthahalli', '₹1,199.12 crore', '13 works: NH-169 bridges and bypasses, and the Malgudi Museum at Arasalu.'],
+    byndoor: ['Byndoor', '₹1,343.21 crore', '14 works: harbours at Kodery and Gangolli, lift irrigation and coastal roads.']
+  };
+  var card = sec.querySelector('[data-lsx-card]'), k = sec.querySelector('[data-lsx-k]'), v = sec.querySelector('[data-lsx-v]'), d = sec.querySelector('[data-lsx-d]');
+  var base = [k.textContent, v.textContent, d.textContent];
+  var kn = function () { return document.documentElement.lang === 'kn'; };
+  function show(s) {
+    if (s && !sec.className.match(/is-seg-/)) base = [k.textContent, v.textContent, d.textContent];
+    sec.className = sec.className.replace(/\s?is-seg-\w+/g, '');
+    if (!s) { k.textContent = base[0]; v.textContent = base[1]; d.textContent = base[2]; card.classList.remove('is-on'); return; }
+    sec.classList.add('is-seg-' + s);
+    var lab = sec.querySelector('.lsm__lab[data-seg="' + s + '"] text');
+    k.textContent = kn() && lab ? lab.getAttribute('data-kn') : D[s][0];
+    v.textContent = D[s][1]; d.textContent = D[s][2]; card.classList.add('is-on');
+  }
+  sec.querySelectorAll('.lsm__seg').forEach(function (a) {
+    a.addEventListener('mouseenter', function () { show(a.dataset.seg); });
+    a.addEventListener('focus', function () { show(a.dataset.seg); });
+    a.addEventListener('mouseleave', function () { show(null); });
+    a.addEventListener('blur', function () { show(null); });
+  });
+})();
