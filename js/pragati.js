@@ -102,7 +102,7 @@
   var infoEl = root.querySelector('[data-pp-info]');
   var statusEl = root.querySelector('[data-pp-status]');
   var countEls = document.querySelectorAll('[data-pp-count]');
-  var phone = window.matchMedia('(max-width: 900px)');
+  var phone = window.matchMedia('(max-width: 700px)');
   var cur = 0, player = null, apiReady = !!(window.YT && window.YT.Player), queued = null;
 
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -177,7 +177,8 @@
     var on = listEl.querySelector('.pp-ep.is-on');
     if (on && how !== 'init') {
       var lr = listEl.getBoundingClientRect(), br = on.getBoundingClientRect();
-      if (br.top < lr.top || br.bottom > lr.bottom) listEl.scrollTo({ top: on.offsetTop - listEl.offsetTop - 8, behavior: 'smooth' });
+      if (br.left < lr.left || br.right > lr.right) listEl.scrollBy({ left: br.left - lr.left - 8, behavior: 'smooth' });
+      else if (br.top < lr.top || br.bottom > lr.bottom) listEl.scrollBy({ top: br.top - lr.top - 8, behavior: 'smooth' });
     }
     upNext = how === 'next';
     renderInfo(e); renderCover(e); showCover();
@@ -263,6 +264,29 @@
   }
   root.querySelectorAll('[data-pp-tab]').forEach(function (b) { b.addEventListener('click', function () { tab(b.dataset.ppTab); }); });
 
+  // the episode rail: arrows and a filter by assembly segment
+  root.querySelectorAll('[data-pp-rail]').forEach(function (b) {
+    b.addEventListener('click', function () { listEl.scrollBy({ left: +b.dataset.ppRail * listEl.clientWidth * 0.8, behavior: 'smooth' }); });
+  });
+  var filtersEl = root.querySelector('[data-pp-filters]'), filter = 'all';
+  function applyFilter() {
+    listEl.querySelectorAll('.pp-ep').forEach(function (b) {
+      var e = EPISODES[+b.dataset.i], sg = e.segs || [];
+      b.parentNode.hidden = !(filter === 'all' || sg.length === ALL.length || sg.indexOf(filter) > -1);
+    });
+    listEl.scrollTo({ left: 0, top: 0 });
+  }
+  if (filtersEl) {
+    filtersEl.innerHTML = '<button type="button" class="pp-filter is-on" data-f="all" aria-pressed="true">All</button>' +
+      ALL.map(function (k) { return '<button type="button" class="pp-filter" data-f="' + k + '" aria-pressed="false">' + SEG[k] + '</button>'; }).join('');
+    filtersEl.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.pp-filter'); if (!b) return;
+      filter = b.dataset.f;
+      filtersEl.querySelectorAll('.pp-filter').forEach(function (x) { var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on); });
+      applyFilter();
+    });
+  }
+
   var nextBtn = root.querySelector('[data-pp-next]');
   if (nextBtn) nextBtn.addEventListener('click', function () { select(cur + 1); });
   var prevBtn = root.querySelector('[data-pp-prev]');
@@ -295,7 +319,7 @@
       });
       if (added) {
         var playing = EPISODES[cur].id;
-        sort(); renderList();
+        sort(); renderList(); applyFilter();
         cur = location.hash ? EPISODES.findIndex(function (e) { return e.id === playing; }) : 0;
         select(cur);
       }

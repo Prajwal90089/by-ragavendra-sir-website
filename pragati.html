@@ -72,7 +72,11 @@
     <section class="pp" data-pp>
       <div class="container pp__wrap">
         <aside class="pp__side" aria-label="All episodes">
-          <div class="pp__side-head"><h2>All episodes</h2><p class="pp__status" data-pp-status role="status"></p></div>
+          <div class="pp__side-head">
+            <div class="pp__side-t"><h2>All episodes</h2><p class="pp__status" data-pp-status role="status"></p></div>
+            <div class="pp__filters" data-pp-filters role="group" aria-label="Filter by segment"></div>
+            <div class="pp__rail-nav"><button type="button" data-pp-rail="-1" aria-label="Scroll episodes left"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-pp-rail="1" aria-label="Scroll episodes right"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+          </div>
           <ol class="pp__list" data-pp-list></ol>
         </aside>
         <div class="pp__main">
