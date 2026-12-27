@@ -379,6 +379,49 @@
       </div>
     </section>
 
+    <!-- 7b. SOCIAL MEDIA: the latest post from each account, in a drop-down -->
+    <section class="soc" id="social" data-soc aria-labelledby="soc-title">
+      <svg class="soc__sprite" aria-hidden="true" focusable="false">
+        <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.25" fill="currentColor"/></symbol>
+        <symbol id="i-fb" viewBox="0 0 24 24"><path fill="currentColor" d="M13.6 21.5v-7.7h2.6l.4-3h-3v-1.9c0-.9.3-1.5 1.5-1.5h1.6V4.7c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6v7.7z"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></symbol>
+      </svg>
+      <div class="soc__bar" data-soc-bar>
+        <div class="soc__intro">
+          <p class="eyebrow">On social media</p>
+          <h2 id="soc-title">His latest posts, in one place</h2>
+          <p>The newest post from each of his Instagram, Facebook and X accounts.</p>
+        </div>
+        <div class="soc__logos" aria-hidden="true"><span class="soc__logo soc__logo--ig" aria-hidden="true"><svg><use href="#i-ig"/></svg></span><span class="soc__logo soc__logo--fb" aria-hidden="true"><svg><use href="#i-fb"/></svg></span><span class="soc__logo soc__logo--x" aria-hidden="true"><svg><use href="#i-x"/></svg></span></div>
+        <button class="btn btn--primary soc__toggle" type="button" data-soc-toggle aria-expanded="false" aria-controls="soc-panel"><span class="soc__t-open">See the latest posts</span><span class="soc__t-close">Hide the posts</span><svg class="soc__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      </div>
+      <div class="soc__scrim" data-soc-close></div>
+      <div class="soc__panel" id="soc-panel" data-soc-panel role="region" aria-label="Latest social media posts" inert>
+        <div class="soc__inner">
+          <div class="soc__sheet-head" data-soc-drag><strong>Latest posts</strong><button class="soc__close" type="button" data-soc-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+          <div class="soc__tabs" aria-label="Choose an account">
+            <button class="soc__tab" type="button" data-soc-tab aria-pressed="true"><svg aria-hidden="true"><use href="#i-ig"/></svg>Instagram</button>
+            <button class="soc__tab" type="button" data-soc-tab aria-pressed="false"><svg aria-hidden="true"><use href="#i-fb"/></svg>Facebook</button>
+            <button class="soc__tab" type="button" data-soc-tab aria-pressed="false"><svg aria-hidden="true"><use href="#i-x"/></svg>X</button>
+          </div>
+          <div class="soc__track" data-soc-track>
+            <article class="soc__card" data-soc-card="ig">
+              <header class="soc__chead"><span class="soc__logo soc__logo--ig" aria-hidden="true"><svg><use href="#i-ig"/></svg></span><span class="soc__who"><strong>Instagram</strong><small>@byrbjp</small></span><a class="soc__follow" href="https://www.instagram.com/byrbjp/" target="_blank" rel="noopener">Follow</a></header>
+              <div class="soc__body" data-soc-body><span class="soc__skel"></span></div>
+            </article>
+            <article class="soc__card" data-soc-card="fb">
+              <header class="soc__chead"><span class="soc__logo soc__logo--fb" aria-hidden="true"><svg><use href="#i-fb"/></svg></span><span class="soc__who"><strong>Facebook</strong><small>@BYRBJP</small></span><a class="soc__follow" href="https://www.facebook.com/BYRBJP" target="_blank" rel="noopener">Follow</a></header>
+              <div class="soc__body" data-soc-body><span class="soc__skel"></span></div>
+            </article>
+            <article class="soc__card" data-soc-card="x">
+              <header class="soc__chead"><span class="soc__logo soc__logo--x" aria-hidden="true"><svg><use href="#i-x"/></svg></span><span class="soc__who"><strong>X</strong><small>@BYRBJP</small></span><a class="soc__follow" href="https://x.com/BYRBJP" target="_blank" rel="noopener">Follow</a></header>
+              <div class="soc__body" data-soc-body><span class="soc__skel"></span></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 8. CONNECT WITH US -->
     <section class="section contact" id="contact">
       <div class="container contact__wrap">
@@ -391,6 +434,10 @@
             <li><strong>Phone</strong><span>+91 00000 00000</span></li>
             <li><strong>Email</strong><span>office@example.com</span></li>
           </ul>
+          <div class="contact__social">
+            <p class="contact__social-t">Follow him on social media</p>
+            <ul><li><a class="contact__soc" href="https://www.instagram.com/byrbjp/" target="_blank" rel="noopener"><span class="soc__logo soc__logo--ig" aria-hidden="true"><svg><use href="#i-ig"/></svg></span><span><strong>Instagram</strong><small>@byrbjp</small></span></a></li><li><a class="contact__soc" href="https://www.facebook.com/BYRBJP" target="_blank" rel="noopener"><span class="soc__logo soc__logo--fb" aria-hidden="true"><svg><use href="#i-fb"/></svg></span><span><strong>Facebook</strong><small>@BYRBJP</small></span></a></li><li><a class="contact__soc" href="https://x.com/BYRBJP" target="_blank" rel="noopener"><span class="soc__logo soc__logo--x" aria-hidden="true"><svg><use href="#i-x"/></svg></span><span><strong>X</strong><small>@BYRBJP</small></span></a></li></ul>
+          </div>
         </div>
         <form class="contact__form" data-reveal="right" onsubmit="event.preventDefault(); this.classList.add('is-sent');">
           <div class="contact__row"><label><span>Name</span><input required name="name" autocomplete="name" /></label>

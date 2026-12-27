@@ -540,6 +540,122 @@
       .catch(() => yt.classList.add('yt--solo'));
   }
 
+  /* ---------- Social media: latest post from each account ----------
+     Laptop: the panel drops down below the bar and fills the screen.
+     Tablet and phone: it slides up as a sheet, one account at a time. */
+  const soc = document.querySelector('[data-soc]');
+  if (soc) {
+    const bar = soc.querySelector('[data-soc-bar]');
+    const panel = soc.querySelector('[data-soc-panel]');
+    const track = soc.querySelector('[data-soc-track]');
+    const drag = soc.querySelector('[data-soc-drag]');
+    const toggles = soc.querySelectorAll('[data-soc-toggle]');
+    const tabs = [...soc.querySelectorAll('[data-soc-tab]')];
+    const cards = [...soc.querySelectorAll('[data-soc-card]')];
+    const sheetMq = window.matchMedia('(max-width: 1000px)');
+    const LINK = { ig: 'https://www.instagram.com/byrbjp/', fb: 'https://www.facebook.com/BYRBJP', x: 'https://x.com/BYRBJP' };
+    const NAME = { ig: 'Instagram', fb: 'Facebook', x: 'X' };
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const bodyOf = (k) => soc.querySelector(`[data-soc-card="${k}"] [data-soc-body]`);
+    const fmt = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+    const logo = (k) => `<span class="soc__logo soc__logo--${k}" aria-hidden="true"><svg><use href="#i-${k}"/></svg></span>`;
+    const empty = (k) => `<div class="soc__empty">${logo(k)}<p>See his latest posts on ${NAME[k]}.</p><a class="btn btn--primary" href="${LINK[k]}" target="_blank" rel="noopener">Open ${NAME[k]}</a></div>`;
+    const post = (k, p) => `<a class="soc__post" href="${esc(p.url)}" target="_blank" rel="noopener">` +
+      (p.image ? `<span class="soc__media"><img src="${esc(p.image)}" alt="" decoding="async" referrerpolicy="no-referrer" />` +
+        (p.video ? '<span class="soc__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>' : '') + '</span>' : '') +
+      `<span class="soc__meta"><span class="soc__tag">Latest post</span>${p.date ? `<time datetime="${esc(p.date)}">${fmt(p.date)}</time>` : ''}</span>` +
+      (p.text ? `<span class="soc__text" data-no-tr>${esc(p.text)}</span>` : '') +
+      `<span class="soc__cta">View on ${NAME[k]}<span aria-hidden="true"> &rarr;</span></span></a>`;
+
+    // The API answer is fetched as the section comes near, so it is ready on click.
+    let dataP = null;
+    const getData = () => dataP || (dataP = fetch('/api/social').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { getData(); io.disconnect(); } }, { rootMargin: '600px 0px' });
+      io.observe(soc);
+    }
+
+    // Facebook without a key: Facebook's own page embed, sized to the card.
+    const fbEmbed = () => {
+      const b = bodyOf('fb');
+      const w = Math.max(180, Math.min(500, Math.floor(b.clientWidth)));
+      const h = Math.max(320, Math.floor(b.clientHeight));
+      b.innerHTML = empty('fb') + `<div class="soc__embed"><iframe title="Latest posts on Facebook" width="${w}" height="${h}" scrolling="no" allow="encrypted-media" ` +
+        `src="https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(LINK.fb)}&tabs=timeline&width=${w}&height=${h}&small_header=true&adapt_container_width=true&hide_cover=true&show_facepile=false"></iframe></div>`;
+    };
+    // X needs no key: X's own embed shows the newest post.
+    const xEmbed = () => {
+      const b = bodyOf('x');
+      b.innerHTML = `<div class="soc__x"><span class="soc__skel"></span><a class="twitter-timeline" data-chrome="noheader nofooter noborders transparent" data-dnt="true" data-tweet-limit="1" href="https://twitter.com/BYRBJP">Posts by @BYRBJP</a></div>`;
+      const fail = () => { if (!b.querySelector('iframe')) b.innerHTML = empty('x'); };
+      const go = () => { try { window.twttr.widgets.load(b); } catch (e) { fail(); } };
+      if (window.twttr && window.twttr.widgets) go();
+      else {
+        const s = document.createElement('script');
+        s.src = 'https://platform.twitter.com/widgets.js'; s.async = true; s.charset = 'utf-8';
+        s.onload = go; s.onerror = fail; document.head.appendChild(s);
+      }
+      setTimeout(fail, 10000);
+    };
+
+    let loaded = false;
+    const load = () => {
+      if (loaded) return; loaded = true;
+      xEmbed();
+      getData().then((d) => {
+        bodyOf('ig').innerHTML = d.instagram && d.instagram.url ? post('ig', d.instagram) : empty('ig');
+        if (d.facebook && d.facebook.url) bodyOf('fb').innerHTML = post('fb', d.facebook); else fbEmbed();
+        soc.querySelectorAll('.soc__media img').forEach((im) => im.addEventListener('error', () => im.parentNode.remove(), { once: true }));
+      });
+    };
+
+    let lastFocus = null;
+    const setOpen = (on) => {
+      if (on === soc.classList.contains('is-open')) return;
+      const sheet = sheetMq.matches;
+      soc.style.setProperty('--soc-bar', bar.offsetHeight + 'px');
+      soc.classList.toggle('is-open', on);
+      panel.inert = !on;
+      toggles.forEach((t) => t.setAttribute('aria-expanded', String(on)));
+      document.documentElement.classList.toggle('soc-lock', on && sheet);
+      document.documentElement.classList.toggle('soc-open', on && !sheet);
+      if (on) {
+        lastFocus = document.activeElement;
+        if (!sheet) window.scrollTo({ top: soc.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' });
+        else setTimeout(() => soc.querySelector('.soc__close').focus({ preventScroll: true }), 80);
+        // On a laptop, wait for the panel to finish opening so the embeds get their full size.
+        setTimeout(load, sheet ? 60 : 760);
+      } else if (sheet && lastFocus) lastFocus.focus({ preventScroll: true });
+    };
+    toggles.forEach((t) => t.addEventListener('click', () => setOpen(!soc.classList.contains('is-open'))));
+    soc.querySelectorAll('[data-soc-close]').forEach((c) => c.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+    sheetMq.addEventListener('change', () => setOpen(false));
+
+    // Sheet: tabs and swipe between the three accounts
+    const step = () => (cards[1].offsetLeft - cards[0].offsetLeft) || 1;
+    tabs.forEach((t, i) => t.addEventListener('click', () => track.scrollTo({ left: step() * i, behavior: 'smooth' })));
+    track.addEventListener('scroll', () => {
+      if (!sheetMq.matches) return;
+      const i = Math.min(cards.length - 1, Math.max(0, Math.round(track.scrollLeft / step())));
+      tabs.forEach((t, j) => t.setAttribute('aria-pressed', String(i === j)));
+    }, { passive: true });
+
+    // Sheet: drag the top bar down to close
+    let y0 = null, dy = 0;
+    drag.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; dy = 0; panel.style.transition = 'none'; }, { passive: true });
+    drag.addEventListener('touchmove', (e) => {
+      if (y0 === null) return;
+      dy = Math.max(0, e.touches[0].clientY - y0);
+      panel.style.transform = `translateY(${dy}px)`;
+    }, { passive: true });
+    drag.addEventListener('touchend', () => {
+      panel.style.transition = ''; panel.style.transform = '';
+      if (dy > 90) setOpen(false);
+      y0 = null;
+    });
+  }
+
   /* ---------- Misc ---------- */
   const yearEl = document.getElementById('year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
 })();
