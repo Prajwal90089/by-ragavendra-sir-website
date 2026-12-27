@@ -2905,3 +2905,61 @@ h1, h2, h3 { text-wrap: balance; }
 /* Contact: WhatsApp channel link */
 .contact__link { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink); text-decoration: none; border-bottom: 1.5px solid var(--line); padding-bottom: 1px; transition: border-color .3s, color .3s; }
 .contact__link:hover { color: var(--saffron-deep); border-color: var(--saffron); }
+
+/* =========================================================
+   Contact: redesigned (address rows, form, office map)
+   ========================================================= */
+.contact > .container { display: flex; flex-direction: column; gap: clamp(2.2rem, 6vh, 4rem); }
+.contact__wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+.contact__info > p:not(.eyebrow) { font-size: 1.02rem; max-width: 34em; }
+.contact__list { margin: 1.8rem 0 0; display: grid; gap: .65rem; }
+.contact__list li { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 1rem; align-items: center; padding: .8rem 1rem; border: 1px solid var(--line); border-top: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.55); transition: border-color .3s, background .3s, transform .3s var(--ease); }
+.contact__list li:hover { border-color: rgba(229,115,27,.5); background: #fff; transform: translateX(4px); }
+.contact__ic { grid-row: span 2; width: 46px; height: 46px; border-radius: 12px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; color: var(--saffron-deep); }
+.contact__ic svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.contact__lbl { font-size: .68rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+.contact__val { justify-self: start; font-size: 1.02rem; font-weight: 500; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; transition: color .3s; }
+.contact__val::before { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+.contact__list li:hover .contact__val { color: var(--saffron-deep); }
+.contact__social { margin-top: 1.6rem; }
+
+.contact__form { position: relative; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: clamp(1.5rem, 3vw, 2.4rem); gap: 1.05rem; box-shadow: 0 40px 80px -50px rgba(0,0,0,.35); }
+.contact__form::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--saffron), var(--saffron-deep)); }
+.contact__fhead h3 { margin: 0; font-family: var(--serif); font-size: clamp(1.45rem, 2vw, 1.8rem); font-weight: 500; }
+.contact__fhead p { margin: .3rem 0 .2rem; color: var(--ink-soft); font-size: .92rem; }
+.contact__row { display: grid; gap: 1rem; }
+@media (min-width: 561px) { .contact__row { grid-template-columns: 1fr 1fr; } }
+.contact__form label { display: grid; gap: .45rem; font-size: .8rem; font-weight: 600; color: var(--ink); }
+.contact__form input, .contact__form select, .contact__form textarea {
+  width: 100%; font: inherit; font-size: .98rem; font-weight: 400; padding: .85rem 1rem; border: 1.5px solid var(--line); border-radius: 12px;
+  background: #faf7f1; color: var(--ink); transition: border-color .25s, box-shadow .25s, background .25s; }
+.contact__form ::placeholder { color: #a39d93; }
+.contact__form input:focus, .contact__form select:focus, .contact__form textarea:focus { outline: none; border-color: var(--saffron); background: #fff; box-shadow: 0 0 0 4px rgba(229,115,27,.14); }
+.contact__form select { appearance: none; -webkit-appearance: none; padding-right: 2.6rem; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 1rem center; background-size: 15px; }
+.contact__form textarea { min-height: 128px; resize: vertical; }
+.contact__send, .contact__map-card .btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; }
+.contact__send { width: 100%; padding-top: 1rem; padding-bottom: 1rem; }
+.contact__send svg, .contact__map-card .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }
+.contact__send:hover svg, .contact__map-card .btn:hover svg { transform: translateX(4px); }
+
+.contact__map { position: relative; height: clamp(320px, 46vh, 440px); border-radius: 24px; overflow: hidden; background: var(--paper-2); border: 1px solid var(--line); }
+.contact__map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(.3) contrast(1.04); }
+.contact__map-card { position: absolute; left: clamp(1rem, 2vw, 1.6rem); bottom: clamp(1rem, 2vw, 1.6rem); display: grid; gap: .25rem; max-width: 330px; padding: 1.2rem 1.35rem 1.3rem; background: #fff; border-radius: 18px; box-shadow: 0 24px 50px -26px rgba(0,0,0,.5); }
+.contact__map-card .eyebrow { margin: 0 0 .15rem; }
+.contact__map-card strong { font-family: var(--serif); font-size: 1.35rem; font-weight: 500; line-height: 1.2; }
+.contact__map-card span { color: var(--ink-soft); font-size: .9rem; }
+.contact__map-card .btn { justify-self: start; margin-top: .75rem; padding: .7rem 1.25rem; font-size: .9rem; }
+
+@media (max-width: 1000px) {
+  .contact__wrap { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .contact__map { height: auto; display: flex; flex-direction: column; }
+  .contact__map iframe { position: relative; height: 260px; }
+  .contact__map-card { position: static; max-width: none; border-radius: 0; box-shadow: none; }
+}
+.contact__list li { row-gap: .15rem; padding: .75rem 1rem; }
+.contact__lbl { align-self: end; }
+.contact__val { align-self: start; }

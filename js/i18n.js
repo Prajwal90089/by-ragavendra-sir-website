@@ -3,6 +3,16 @@
 (function () {
   'use strict';
   var KN = {
+"Address": "ವಿಳಾಸ",
+"Send a message": "ಸಂದೇಶ ಕಳುಹಿಸಿ",
+"Share your name, phone and area so the office can respond.": "ಕಚೇರಿಯು ಪ್ರತಿಕ್ರಿಯಿಸಲು ನಿಮ್ಮ ಹೆಸರು, ದೂರವಾಣಿ ಮತ್ತು ಪ್ರದೇಶವನ್ನು ತಿಳಿಸಿ.",
+"Your full name": "ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರು",
+"Mobile number": "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+"Write your concern, suggestion or request": "ನಿಮ್ಮ ಸಮಸ್ಯೆ, ಸಲಹೆ ಅಥವಾ ಮನವಿಯನ್ನು ಬರೆಯಿರಿ",
+"Visit the office": "ಕಚೇರಿಗೆ ಭೇಟಿ ನೀಡಿ",
+"Shivamogga, Karnataka": "ಶಿವಮೊಗ್ಗ, ಕರ್ನಾಟಕ",
+"Get directions": "ದಾರಿ ತಿಳಿಯಿರಿ",
+"Map: BJP Office, Shivamogga": "ನಕ್ಷೆ: ಬಿಜೆಪಿ ಕಚೇರಿ, ಶಿವಮೊಗ್ಗ",
 "Follow the WhatsApp channel": "ವಾಟ್ಸ್‌ಆ್ಯಪ್ ಚಾನಲ್ ಫಾಲೋ ಮಾಡಿ",
 "Follow him on social media": "ಸಾಮಾಜಿಕ ಜಾಲತಾಣಗಳಲ್ಲಿ ಅವರನ್ನು ಫಾಲೋ ಮಾಡಿ",
 "10 kW FM transmitter, Akashvani Bhadravati": "ಆಕಾಶವಾಣಿ ಭದ್ರಾವತಿಯಲ್ಲಿ 10 ಕಿ.ವ್ಯಾ. ಎಫ್‌ಎಂ ಟ್ರಾನ್ಸ್‌ಮಿಟರ್",

@@ -386,15 +386,17 @@
         <symbol id="i-fb" viewBox="0 0 24 24"><path fill="currentColor" d="M13.6 21.5v-7.7h2.6l.4-3h-3v-1.9c0-.9.3-1.5 1.5-1.5h1.6V4.7c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6v7.7z"/></symbol>
         <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></symbol>
       </svg>
-      <div class="container contact__wrap">
+      <div class="container">
+      <div class="contact__wrap">
         <div class="contact__info" data-reveal="left">
           <p class="eyebrow">Connect With Us</p>
           <h2>Write to your MP</h2>
           <p>Share your concerns, suggestions or requests with the office. The MP travels across the constituency even when Parliament is not in session, holds review meetings with officials and follows each sanctioned project until it is built.</p>
+
           <ul class="contact__list">
-            <li><strong>Office</strong><span><a class="contact__link" href="https://maps.app.goo.gl/RMCq3wrwpqGoMTFWA" target="_blank" rel="noopener">BJP Office, Shivamogga<span aria-hidden="true"> &#8599;</span></a></span></li>
-            <li><strong>WhatsApp</strong><span><a class="contact__link" href="https://www.whatsapp.com/channel/0029Va5sVt6HAdNXwAHeHs3y" target="_blank" rel="noopener">Follow the WhatsApp channel<span aria-hidden="true"> &#8599;</span></a></span></li>
-            <li><strong>Email</strong><span><a class="contact__link" href="mailto:byrmlaskpr@gmail.com">byrmlaskpr@gmail.com</a></span></li>
+            <li><span class="contact__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></span><span class="contact__lbl">Address</span><a class="contact__val" href="https://maps.app.goo.gl/RMCq3wrwpqGoMTFWA" target="_blank" rel="noopener">BJP Office, Shivamogga<span aria-hidden="true"> &#8599;</span></a></li>
+            <li><span class="contact__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.2-4A8 8 0 1 1 20 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></span><span class="contact__lbl">WhatsApp</span><a class="contact__val" href="https://www.whatsapp.com/channel/0029Va5sVt6HAdNXwAHeHs3y" target="_blank" rel="noopener">Follow the WhatsApp channel<span aria-hidden="true"> &#8599;</span></a></li>
+            <li><span class="contact__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7.5l8 5.5 8-5.5"/></svg></span><span class="contact__lbl">Email</span><a class="contact__val" href="mailto:byrmlaskpr@gmail.com">byrmlaskpr@gmail.com</a></li>
           </ul>
           <div class="contact__social">
             <p class="contact__social-t">Follow him on social media</p>
@@ -402,8 +404,14 @@
           </div>
         </div>
         <form class="contact__form" data-reveal="right" onsubmit="event.preventDefault(); this.classList.add('is-sent');">
-          <div class="contact__row"><label><span>Name</span><input required name="name" autocomplete="name" /></label>
-          <label><span>Phone</span><input required name="phone" type="tel" autocomplete="tel" /></label></div>
+          <div class="contact__fhead">
+            <h3>Send a message</h3>
+            <p>Share your name, phone and area so the office can respond.</p>
+          </div>
+          <div class="contact__row">
+            <label><span>Name</span><input required name="name" autocomplete="name" placeholder="Your full name" /></label>
+            <label><span>Phone</span><input required name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number" /></label>
+          </div>
           <label><span>Assembly segment</span>
             <select name="area">
               <option value="">Choose your area</option>
@@ -411,10 +419,20 @@
               <option>Shikaripura</option><option>Sorab</option><option>Sagar</option><option>Byndoor</option>
             </select>
           </label>
-          <label><span>Message</span><textarea required name="message" rows="3"></textarea></label>
-          <button class="btn btn--primary" type="submit">Send Message</button>
+          <label><span>Message</span><textarea required name="message" rows="4" placeholder="Write your concern, suggestion or request"></textarea></label>
+          <button class="btn btn--primary contact__send" type="submit">Send Message<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           <p class="contact__sent">Thank you. The office will get back to you.</p>
         </form>
+      </div>
+      <div class="contact__map" data-reveal>
+        <iframe title="Map: BJP Office, Shivamogga" src="https://maps.google.com/maps?q=BJP%20Office%2C%20Shivamogga%2C%20Karnataka&amp;z=16&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        <div class="contact__map-card">
+          <p class="eyebrow">Visit the office</p>
+          <strong>BJP Office, Shivamogga</strong>
+          <span>Shivamogga, Karnataka</span>
+          <a class="btn btn--primary" href="https://maps.app.goo.gl/RMCq3wrwpqGoMTFWA" target="_blank" rel="noopener">Get directions<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </div>
       </div>
     </section>
   </main>
