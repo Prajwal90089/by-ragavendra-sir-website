@@ -136,7 +136,7 @@
 "Name": "ಹೆಸರು",
 "Nishtha": "ನಿಷ್ಠೆ",
 "Office": "ಕಚೇರಿ",
-"Office address, Shivamogga": "ಕಚೇರಿ ವಿಳಾಸ, ಶಿವಮೊಗ್ಗ",
+"BJP Office, Shivamogga": "ಬಿಜೆಪಿ ಕಚೇರಿ, ಶಿವಮೊಗ್ಗ",
 "Office of B Y Raghavendra, Member of Parliament, Shivamogga.": "ಬಿ. ವೈ. ರಾಘವೇಂದ್ರ, ಸಂಸದರು, ಶಿವಮೊಗ್ಗ — ಇವರ ಕಚೇರಿ.",
 "Old Arasalu station rebuilt as a Malgudi Days museum": "ಹಳೆಯ ಅರಸಾಳು ನಿಲ್ದಾಣ ಮಾಲ್ಗುಡಿ ಡೇಸ್ ಮ್ಯೂಸಿಯಂ ಆಗಿ ಪುನರ್ನಿರ್ಮಾಣ",
 "On 27 February 2023 the Prime Minister inaugurated 44 Smart City projects in Shivamogga. In all, 73 projects worth about ₹990 crore have been taken up to renew the city.": "27 ಫೆಬ್ರವರಿ 2023ರಂದು ಪ್ರಧಾನ ಮಂತ್ರಿಗಳು ಶಿವಮೊಗ್ಗದಲ್ಲಿ 44 ಸ್ಮಾರ್ಟ್ ಸಿಟಿ ಯೋಜನೆಗಳನ್ನು ಉದ್ಘಾಟಿಸಿದರು. ನಗರದ ನವೀಕರಣಕ್ಕಾಗಿ ಒಟ್ಟು ಸುಮಾರು ₹990 ಕೋಟಿ ಮೊತ್ತದ 73 ಯೋಜನೆಗಳನ್ನು ಕೈಗೆತ್ತಿಕೊಳ್ಳಲಾಗಿದೆ.",
