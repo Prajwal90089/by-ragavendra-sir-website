@@ -2678,3 +2678,8 @@ a.pp-seg:hover { border-color: var(--saffron); color: var(--saffron); }
   .pp-facts li:only-child { grid-column: span 2; }
   .pp-ep { grid-template-columns: 120px 1fr; gap: .7rem; }
 }
+
+/* map: no browser tap flash or focus box; the saffron fill shows the selection */
+.lsm__svg a, .lsx__chip, .lsx__ep, .pp-ep, .pp__tab, .pp__btn { -webkit-tap-highlight-color: transparent; }
+.lsm__svg a:focus { outline: none; }
+.lsm__pin:focus-visible .lsm__dot { stroke: #ffd2a8; stroke-width: 3; }
