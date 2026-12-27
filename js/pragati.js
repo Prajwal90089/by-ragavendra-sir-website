@@ -103,11 +103,12 @@
   var statusEl = root.querySelector('[data-pp-status]');
   var countEls = document.querySelectorAll('[data-pp-count]');
   var phone = window.matchMedia('(max-width: 900px)');
-  var cur = 0, player = null, apiReady = false, queued = null;
+  var cur = 0, player = null, apiReady = !!(window.YT && window.YT.Player), queued = null;
 
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var label = function (e) { return e.n ? 'Episode ' + e.n : 'Trailer'; };
-  var cover = function (e, sm) { return e.cover ? 'assets/img/pragati/' + e.cover + (sm ? '-sm' : '') + '.webp' : 'https://i.ytimg.com/vi/' + e.id + '/' + (sm ? 'mqdefault' : 'maxresdefault') + '.jpg'; };
+  // every episode has a cover in the same pattern: its own picture, or the series' universal cover
+  var cover = function (e, sm) { return 'assets/img/pragati/' + (e.cover || 'universal') + (sm ? '-sm' : '') + '.webp'; };
 
   // newest first; the trailer last
   function sort() { EPISODES.sort(function (a, b) { return (b.n || -1) - (a.n || -1); }); }
@@ -134,56 +135,123 @@
       '<p class="pp-info__kn" lang="kn">' + esc(e.kn) + '</p>' +
       '<p class="pp-info__sum">' + esc(e.sum || e.kn) + '</p>' +
       (e.facts && e.facts.length ? '<ul class="pp-facts">' + e.facts.map(function (f) { return '<li><strong>' + esc(f[0]) + '</strong><span>' + esc(f[1]) + '</span></li>'; }).join('') + '</ul>' : '') +
-      (segs ? '<div class="pp-info__where"><small>Where</small>' + segs + '</div>' : '') +
-      '<a class="pp-info__yt" href="https://www.youtube.com/watch?v=' + e.id + '" target="_blank" rel="noopener">Watch on YouTube</a>';
+      (segs ? '<div class="pp-info__where"><small>Where</small>' + segs + '</div>' : '');
     infoEl.classList.remove('is-in'); void infoEl.offsetWidth; infoEl.classList.add('is-in');
   }
 
-  function select(i, play) {
+  var coverEl = root.querySelector('[data-pp-cover]'), stageEl = root.querySelector('[data-pp-stage]');
+  var ctlPlay = root.querySelector('[data-pp-ctl-play]'), ctlMute = root.querySelector('[data-pp-ctl-mute]'), ctlFs = root.querySelector('[data-pp-ctl-fs]');
+  var barEl = root.querySelector('[data-pp-progress]'), fillEl = root.querySelector('[data-pp-fill]'), timeEl = root.querySelector('[data-pp-time]');
+  var upNext = false, tick = null;
+  var total = function () { return EPISODES.filter(function (x) { return x.n; }).length; };
+  var mmss = function (t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  var segNames = function (e) { return (e.segs || []).length === ALL.length ? 'All 8 segments' : (e.segs || []).map(function (k) { return SEG[k]; }).join(' · '); };
+
+  function renderCover(e) {
+    var tag = upNext ? 'Up next' : (e.n && e.n === EPISODES[0].n ? 'Latest episode' : '');
+    var meta = [e.len, segNames(e)].filter(Boolean).join(' · ');
+    coverEl.innerHTML =
+      '<img class="pp-cover__img" src="' + cover(e) + '" alt="" width="800" height="450" decoding="async" />' +
+      '<div class="pp-cover__in">' +
+        '<p class="pp-cover__brand"><span lang="kn">ಪ್ರಗತಿ ಪತ್ರ</span><i></i>Pragati Patra' + (tag ? '<em>' + tag + '</em>' : '') + '</p>' +
+        '<div class="pp-cover__ep"><span class="pp-cover__no">' + (e.n ? String(e.n).padStart(2, '0') : '▶') + '</span><span class="pp-cover__of">' + (e.n ? 'Episode<br>of ' + total() : 'Series<br>trailer') + '</span></div>' +
+        '<h2 class="pp-cover__t">' + esc(e.en) + '</h2>' +
+        '<p class="pp-cover__kn" lang="kn">' + esc(e.kn) + '</p>' +
+        (meta ? '<p class="pp-cover__meta">' + esc(meta) + '</p>' : '') +
+        '<button type="button" class="pp-cover__play" data-pp-play><span class="pp-cover__pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>Play episode</button>' +
+      '</div>';
+    coverEl.querySelector('[data-pp-play]').addEventListener('click', play);
+  }
+
+  function showCover() {
+    clearInterval(tick);
+    frameEl.classList.remove('is-on', 'is-playing', 'is-paused');
+    coverEl.hidden = false;
+    if (player && player.stopVideo) player.stopVideo();
+  }
+
+  function select(i, how) {
     cur = (i + EPISODES.length) % EPISODES.length;
     var e = EPISODES[cur];
     listEl.querySelectorAll('.pp-ep').forEach(function (b, k) { b.classList.toggle('is-on', k === cur); });
     var on = listEl.querySelector('.pp-ep.is-on');
-    if (on && play !== 'init') {
+    if (on && how !== 'init') {
       var lr = listEl.getBoundingClientRect(), br = on.getBoundingClientRect();
       if (br.top < lr.top || br.bottom > lr.bottom) listEl.scrollTo({ top: on.offsetTop - listEl.offsetTop - 8, behavior: 'smooth' });
     }
-    renderInfo(e);
-    if (nowEl) nowEl.textContent = 'Now playing · ' + label(e) + (cur + 1 < EPISODES.length ? ' · then ' + label(EPISODES[cur + 1]).toLowerCase() : '');
-    frameEl.style.setProperty('--cover', 'url("' + cover(e) + '")');
-    if (player && player.loadVideoById) player.loadVideoById(e.id); else queued = e.id;
+    upNext = how === 'next';
+    renderInfo(e); renderCover(e); showCover();
+    if (nowEl) nowEl.textContent = (upNext ? 'Up next · ' : 'Selected · ') + label(e) + (e.len ? ' · ' + e.len : '');
   }
 
-  // YouTube IFrame API, muted autoplay and auto-advance
+  // the video plays only when asked, inside our own frame and controls
+  function play() {
+    var e = EPISODES[cur];
+    coverEl.hidden = true; frameEl.classList.add('is-on');
+    if (nowEl) nowEl.textContent = 'Now playing · ' + label(e);
+    if (player && player.loadVideoById) { player.loadVideoById(e.id); return; }
+    queued = e.id;
+    if (apiReady) makePlayer(); else loadApi();
+  }
+
   function makePlayer() {
-    player = new window.YT.Player(frameEl.querySelector('[data-pp-player]'), {
-      videoId: queued || EPISODES[cur].id,
-      playerVars: { autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+    if (player) return;
+    player = new window.YT.Player(root.querySelector('[data-pp-player]'), {
+      host: 'https://www.youtube-nocookie.com',
+      videoId: queued,
+      playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3 },
       events: {
-        onReady: function (ev) { ev.target.mute(); ev.target.playVideo(); frameEl.classList.add('is-ready'); },
+        onReady: function (ev) { ev.target.playVideo(); },
         onStateChange: function (ev) {
-          frameEl.classList.toggle('is-playing', ev.data === 1);
-          if (ev.data === 0) select(cur + 1);
+          var st = ev.data;
+          frameEl.classList.toggle('is-playing', st === 1);
+          frameEl.classList.toggle('is-paused', st === 2);
+          ctlPlay.setAttribute('aria-label', st === 1 ? 'Pause' : 'Play');
+          clearInterval(tick);
+          if (st === 1) tick = setInterval(progress, 250);
+          if (st === 0) select(cur + 1, 'next');   // finished: show the next episode's cover, without playing it
         }
       }
     });
   }
-  window.onYouTubeIframeAPIReady = function () { apiReady = true; makePlayer(); };
-  function loadApi() {
-    var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.async = true;
-    document.head.appendChild(s);
+  function progress() {
+    if (!player || !player.getDuration) return;
+    var d = player.getDuration() || 0, t = player.getCurrentTime() || 0;
+    fillEl.style.width = (d ? t / d * 100 : 0) + '%';
+    timeEl.textContent = mmss(t) + ' / ' + mmss(d);
   }
+  var toggle = function () { if (!player || !player.getPlayerState) return; if (player.getPlayerState() === 1) player.pauseVideo(); else player.playVideo(); };
+  window.onYouTubeIframeAPIReady = function () { apiReady = true; if (queued) makePlayer(); };
+  function loadApi() {
+    if (document.querySelector('script[src*="youtube.com/iframe_api"]')) return;
+    var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.async = true;
+    document.head.appendChild(sc);
+  }
+  root.querySelector('[data-pp-shield]').addEventListener('click', toggle);
+  ctlPlay.addEventListener('click', toggle);
+  ctlMute.addEventListener('click', function () {
+    if (!player || !player.isMuted) return;
+    if (player.isMuted()) { player.unMute(); ctlMute.classList.remove('is-muted'); } else { player.mute(); ctlMute.classList.add('is-muted'); }
+  });
+  barEl.addEventListener('click', function (ev) {
+    if (!player || !player.getDuration) return;
+    var r = barEl.getBoundingClientRect();
+    player.seekTo(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * player.getDuration(), true);
+    progress();
+  });
+  var fsOn = frameEl.requestFullscreen || frameEl.webkitRequestFullscreen;
+  if (!fsOn) ctlFs.hidden = true;
+  ctlFs.addEventListener('click', function () {
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else fsOn.call(frameEl);
+  });
+  // load the player script early so pressing play starts at once
+  setTimeout(loadApi, 1500);
 
   listEl.addEventListener('click', function (ev) {
     var b = ev.target.closest('.pp-ep'); if (!b) return;
-    select(+b.dataset.i, true);
+    select(+b.dataset.i);
     if (phone.matches) tab('info');
-  });
-  var unmute = root.querySelector('[data-pp-unmute]');
-  if (unmute) unmute.addEventListener('click', function () {
-    if (!player || !player.isMuted) return;
-    if (player.isMuted()) { player.unMute(); unmute.classList.add('is-on'); unmute.querySelector('span').textContent = 'Sound on'; }
-    else { player.mute(); unmute.classList.remove('is-on'); unmute.querySelector('span').textContent = 'Tap for sound'; }
   });
 
   // phones: one view at a time under the pinned video
@@ -197,6 +265,8 @@
 
   var nextBtn = root.querySelector('[data-pp-next]');
   if (nextBtn) nextBtn.addEventListener('click', function () { select(cur + 1); });
+  var prevBtn = root.querySelector('[data-pp-prev]');
+  if (prevBtn) prevBtn.addEventListener('click', function () { select(cur - 1); });
   var nowEl = root.querySelector('[data-pp-now]');
 
   function startAt() {
@@ -206,7 +276,7 @@
     return k < 0 ? 0 : k;
   }
 
-  sort(); renderList(); cur = startAt(); select(cur, 'init'); loadApi();
+  sort(); renderList(); cur = startAt(); select(cur, 'init');
 
   // look for episodes newer than the list above
   statusEl.textContent = 'Checking the channel for new episodes…';
@@ -220,7 +290,7 @@
         var m = v.title.match(/ಪ್ರಗತಿ\s*ಪತ್ರ\s*[-–|:.]?\s*(\d+)/);
         if (!m) return;
         var kn = v.title.replace(/^.*?ಪ್ರಗತಿ\s*ಪತ್ರ\s*[-–|:.]?\s*\d+\s*[|.:-]?\s*/, '').trim() || v.title;
-        EPISODES.push({ n: +m[1], id: v.id, len: v.len, en: 'New episode ' + m[1], kn: kn, sum: kn, facts: [], segs: [], fresh: true });
+        EPISODES.push({ n: +m[1], id: v.id, len: v.len, en: kn, kn: 'ಪ್ರಗತಿ ಪತ್ರ - ' + m[1], sum: 'New on the channel: ' + kn + '.', facts: [], segs: [], fresh: true });
         added++;
       });
       if (added) {

@@ -104,7 +104,7 @@
 "8 segments": "8 ವಿಧಾನಸಭಾ ಕ್ಷೇತ್ರಗಳು",
 "Shivamogga and Udupi districts. Point at the map to explore a segment.": "ಶಿವಮೊಗ್ಗ ಮತ್ತು ಉಡುಪಿ ಜಿಲ್ಲೆಗಳು. ಕ್ಷೇತ್ರವನ್ನು ಅನ್ವೇಷಿಸಲು ನಕ್ಷೆಯ ಮೇಲೆ ತೋರಿಸಿ.",
 "Explore the Lok Sabha development": "ಲೋಕಸಭಾ ಅಭಿವೃದ್ಧಿ ಅನ್ವೇಷಿಸಿ",
-"19 short episodes, summarised, playing one after another": "19 ಕಿರು ಸಂಚಿಕೆಗಳು, ಸಾರಾಂಶದೊಂದಿಗೆ, ಒಂದರ ನಂತರ ಒಂದು",
+"19 short episodes, each summarised, ready to play": "19 ಕಿರು ಸಂಚಿಕೆಗಳು, ಪ್ರತಿಯೊಂದರ ಸಾರಾಂಶದೊಂದಿಗೆ",
 "All 19": "ಎಲ್ಲಾ 19",
 "episodes": "ಸಂಚಿಕೆಗಳು",
 "Latest from the Office": "ಕಚೇರಿಯ ಇತ್ತೀಚಿನ ಸುದ್ದಿ",
