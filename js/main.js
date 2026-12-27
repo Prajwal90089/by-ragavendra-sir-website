@@ -533,7 +533,7 @@
     fetch('/api/latest-videos?main=' + yt.dataset.main)
       .then((r) => r.json())
       .then((d) => {
-        if (d.mainTitle && titleEl) titleEl.textContent = d.mainTitle;
+        if (d.mainTitle && titleEl) { titleEl.textContent = d.mainTitle; player.setAttribute('aria-label', 'Play video: ' + d.mainTitle); }
         const vids = (d.videos || []).filter((v) => v.id !== yt.dataset.main).slice(0, 3);
         if (vids.length) render(vids); else yt.classList.add('yt--solo');
       })
