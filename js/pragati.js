@@ -101,7 +101,8 @@
   var frameEl = root.querySelector('[data-pp-frame]');
   var infoEl = root.querySelector('[data-pp-info]');
   var statusEl = root.querySelector('[data-pp-status]');
-  var countEl = document.querySelector('[data-pp-count]');
+  var countEls = document.querySelectorAll('[data-pp-count]');
+  var phone = window.matchMedia('(max-width: 900px)');
   var cur = 0, player = null, apiReady = false, queued = null;
 
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -119,7 +120,8 @@
         (e.fresh ? '<span class="pp-ep__new">New</span>' : '') + '<i class="pp-ep__bar"></i></span>' +
         '<span class="pp-ep__txt"><small>' + label(e) + '</small><strong>' + esc(e.en) + '</strong><span lang="kn">' + esc(e.kn) + '</span></span></button></li>';
     }).join('');
-    if (countEl) countEl.textContent = EPISODES.filter(function (e) { return e.n; }).length;
+    var cnt = EPISODES.filter(function (e) { return e.n; }).length;
+    countEls.forEach(function (c) { c.textContent = cnt; });
   }
 
   function renderInfo(e) {
@@ -175,7 +177,7 @@
   listEl.addEventListener('click', function (ev) {
     var b = ev.target.closest('.pp-ep'); if (!b) return;
     select(+b.dataset.i, true);
-    if (window.matchMedia('(max-width: 900px)').matches) frameEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (phone.matches) tab('info');
   });
   var unmute = root.querySelector('[data-pp-unmute]');
   if (unmute) unmute.addEventListener('click', function () {
@@ -183,6 +185,15 @@
     if (player.isMuted()) { player.unMute(); unmute.classList.add('is-on'); unmute.querySelector('span').textContent = 'Sound on'; }
     else { player.mute(); unmute.classList.remove('is-on'); unmute.querySelector('span').textContent = 'Tap for sound'; }
   });
+
+  // phones: one view at a time under the pinned video
+  function tab(which) {
+    root.classList.toggle('is-tab-list', which === 'list');
+    root.querySelectorAll('[data-pp-tab]').forEach(function (b) { var on = b.dataset.ppTab === which; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on); });
+    var t = root.querySelector('.pp__tabs');
+    if (t && t.getBoundingClientRect().top < 0) window.scrollTo({ top: window.scrollY + t.getBoundingClientRect().top - frameEl.offsetHeight - 70, behavior: 'smooth' });
+  }
+  root.querySelectorAll('[data-pp-tab]').forEach(function (b) { b.addEventListener('click', function () { tab(b.dataset.ppTab); }); });
 
   var nextBtn = root.querySelector('[data-pp-next]');
   if (nextBtn) nextBtn.addEventListener('click', function () { select(cur + 1); });

@@ -709,7 +709,8 @@
 
 })();
 
-/* Explore the Lok Sabha: segment hover card on the homepage 3D map */
+/* Explore the Lok Sabha: segment card on the homepage 3D map.
+   Pointer: hover a segment. Touch: tap a segment or a chip to select it, tap again to open its report. */
 (function () {
   'use strict';
   var sec = document.querySelector('.lsx');
@@ -725,21 +726,48 @@
     byndoor: ['Byndoor', '₹1,343.21 crore', '14 works: harbours at Kodery and Gangolli, lift irrigation and coastal roads.']
   };
   var card = sec.querySelector('[data-lsx-card]'), k = sec.querySelector('[data-lsx-k]'), v = sec.querySelector('[data-lsx-v]'), d = sec.querySelector('[data-lsx-d]');
-  var base = [k.textContent, v.textContent, d.textContent];
+  var link = sec.querySelector('[data-lsx-a]'), chips = sec.querySelector('[data-lsx-chips]');
+  var segs = sec.querySelectorAll('.lsm__seg');
+  var base = null, held = null;
+  var touch = window.matchMedia('(hover: none)');
   var kn = function () { return document.documentElement.lang === 'kn'; };
-  function show(s) {
-    if (s && !sec.className.match(/is-seg-/)) base = [k.textContent, v.textContent, d.textContent];
-    sec.className = sec.className.replace(/\s?is-seg-\w+/g, '');
-    if (!s) { k.textContent = base[0]; v.textContent = base[1]; d.textContent = base[2]; card.classList.remove('is-on'); return; }
-    sec.classList.add('is-seg-' + s);
-    var lab = sec.querySelector('.lsm__lab[data-seg="' + s + '"] text');
-    k.textContent = kn() && lab ? lab.getAttribute('data-kn') : D[s][0];
-    v.textContent = D[s][1]; d.textContent = D[s][2]; card.classList.add('is-on');
+  var nameOf = function (s) { var t = sec.querySelector('.lsm__lab[data-seg="' + s + '"] text'); return kn() && t ? t.getAttribute('data-kn') : D[s][0]; };
+
+  if (chips) {
+    chips.innerHTML = Object.keys(D).map(function (s) { return '<button type="button" class="lsx__chip" data-seg="' + s + '" aria-pressed="false">' + D[s][0] + '</button>'; }).join('');
+    chips.addEventListener('click', function (e) {
+      var b = e.target.closest('.lsx__chip'); if (!b) return;
+      hold(held === b.dataset.seg ? null : b.dataset.seg);
+    });
   }
-  sec.querySelectorAll('.lsm__seg').forEach(function (a) {
-    a.addEventListener('mouseenter', function () { show(a.dataset.seg); });
+
+  function show(s) {
+    if (s && !base) base = [k.textContent, v.textContent, d.textContent];
+    sec.className = sec.className.replace(/\s?is-seg-\w+/g, '');
+    segs.forEach(function (a) { a.classList.toggle('is-on', a.dataset.seg === s); });
+    if (chips) chips.querySelectorAll('.lsx__chip').forEach(function (b) { var on = b.dataset.seg === s; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
+    if (!s) {
+      if (base) { k.textContent = base[0]; v.textContent = base[1]; d.textContent = base[2]; base = null; }
+      card.classList.remove('is-on'); if (link) link.hidden = true; return;
+    }
+    sec.classList.add('is-seg-' + s);
+    k.textContent = nameOf(s); v.textContent = D[s][1]; d.textContent = D[s][2];
+    card.classList.add('is-on');
+    if (link) { link.hidden = false; link.href = 'report-' + s + '.html'; }
+  }
+  function hold(s) {
+    held = s; show(s);
+    if (s && chips) { var c = chips.querySelector('[data-seg="' + s + '"]'); if (c) chips.scrollTo({ left: c.offsetLeft - chips.clientWidth / 2 + c.offsetWidth / 2, behavior: 'smooth' }); }
+  }
+
+  segs.forEach(function (a) {
+    a.addEventListener('mouseenter', function () { if (!touch.matches) show(a.dataset.seg); });
+    a.addEventListener('mouseleave', function () { if (!touch.matches) show(held); });
     a.addEventListener('focus', function () { show(a.dataset.seg); });
-    a.addEventListener('mouseleave', function () { show(null); });
-    a.addEventListener('blur', function () { show(null); });
+    a.addEventListener('blur', function () { show(held); });
+    a.addEventListener('click', function (e) {
+      // on touch screens the first tap selects, the second opens the report
+      if (touch.matches && held !== a.dataset.seg) { e.preventDefault(); hold(a.dataset.seg); }
+    });
   });
 })();
