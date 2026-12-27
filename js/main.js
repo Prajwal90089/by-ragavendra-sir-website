@@ -727,6 +727,23 @@
   };
   var card = sec.querySelector('[data-lsx-card]'), k = sec.querySelector('[data-lsx-k]'), v = sec.querySelector('[data-lsx-v]'), d = sec.querySelector('[data-lsx-d]');
   var link = sec.querySelector('[data-lsx-a]'), chips = sec.querySelector('[data-lsx-chips]');
+  var more = sec.querySelector('[data-lsx-more]'), pop = sec.querySelector('[data-lsx-pop]');
+  function closePop() { if (!pop || pop.hidden) return; pop.hidden = true; more.setAttribute('aria-expanded', 'false'); more.firstChild.nodeValue = 'Read more '; card.classList.remove('is-open'); }
+  function fitMore() {
+    if (!more) return;
+    closePop();
+    more.hidden = d.scrollHeight <= d.clientHeight + 1;
+  }
+  if (more) {
+    more.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!pop.hidden) { closePop(); return; }
+      pop.textContent = d.textContent; pop.hidden = false; more.setAttribute('aria-expanded', 'true'); more.firstChild.nodeValue = 'Read less '; card.classList.add('is-open');
+    });
+    document.addEventListener('click', function (e) { if (!card.contains(e.target)) closePop(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); });
+    window.addEventListener('resize', fitMore);
+  }
   var segs = sec.querySelectorAll('.lsm__seg');
   var base = null, held = null;
   var touch = window.matchMedia('(hover: none)');
@@ -748,12 +765,13 @@
     if (chips) chips.querySelectorAll('.lsx__chip').forEach(function (b) { var on = b.dataset.seg === s; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
     if (!s) {
       if (base) { k.textContent = base[0]; v.textContent = base[1]; d.textContent = base[2]; base = null; }
-      card.classList.remove('is-on'); if (link) link.hidden = true; return;
+      card.classList.remove('is-on'); if (link) link.hidden = true; fitMore(); return;
     }
     sec.classList.add('is-seg-' + s);
     k.textContent = nameOf(s); v.textContent = D[s][1]; d.textContent = D[s][2];
     card.classList.add('is-on');
     if (link) { link.hidden = false; link.href = 'report-' + s + '.html'; }
+    fitMore();
   }
   function hold(s) {
     held = s; show(s);
@@ -761,10 +779,8 @@
   }
 
   segs.forEach(function (a) {
-    a.addEventListener('mouseenter', function () { if (!touch.matches) show(a.dataset.seg); });
-    a.addEventListener('mouseleave', function () { if (!touch.matches) show(held); });
-    a.addEventListener('focus', function () { show(a.dataset.seg); });
-    a.addEventListener('blur', function () { show(held); });
+    a.addEventListener('mouseenter', function () { if (!touch.matches && held !== a.dataset.seg) hold(a.dataset.seg); });
+    a.addEventListener('focus', function () { if (held !== a.dataset.seg) hold(a.dataset.seg); });
     a.addEventListener('click', function (e) {
       // on touch screens the first tap selects, the second opens the report
       if (touch.matches && held !== a.dataset.seg) { e.preventDefault(); hold(a.dataset.seg); }
