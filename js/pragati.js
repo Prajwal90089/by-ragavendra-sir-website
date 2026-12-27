@@ -125,6 +125,15 @@
     countEls.forEach(function (c) { c.textContent = cnt; });
   }
 
+  // a small card for the next episode, at the foot of the details
+  function upNextCard(nx) {
+    if (!nx || EPISODES.length < 2) return '';
+    return '<button type="button" class="pp-upnext" data-pp-upnext>' +
+      '<span class="pp-upnext__img"><img src="' + cover(nx, true) + '" alt="" width="480" height="270" loading="lazy" decoding="async" /></span>' +
+      '<span class="pp-upnext__txt"><small>Up next &middot; ' + label(nx) + '</small><strong>' + esc(nx.en) + '</strong></span>' +
+      '<span class="pp-upnext__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>';
+  }
+
   function renderInfo(e) {
     var segs = (e.segs || []).length === ALL.length
       ? '<span class="pp-seg">All 8 segments</span>'
@@ -135,7 +144,11 @@
       '<p class="pp-info__kn" lang="kn">' + esc(e.kn) + '</p>' +
       '<p class="pp-info__sum">' + esc(e.sum || e.kn) + '</p>' +
       (e.facts && e.facts.length ? '<ul class="pp-facts">' + e.facts.map(function (f) { return '<li><strong>' + esc(f[0]) + '</strong><span>' + esc(f[1]) + '</span></li>'; }).join('') + '</ul>' : '') +
-      (segs ? '<div class="pp-info__where"><small>Where</small>' + segs + '</div>' : '');
+      (segs ? '<div class="pp-info__where"><small>Where</small>' + segs + '</div>' : '') +
+      upNextCard(EPISODES[(cur + 1) % EPISODES.length]);
+    infoEl.setAttribute('data-n', e.n ? String(e.n).padStart(2, '0') : '');
+    var un = infoEl.querySelector('[data-pp-upnext]');
+    if (un) un.addEventListener('click', function () { var b = root.querySelector('[data-pp-next]'); if (b) b.click(); });
     infoEl.classList.remove('is-in'); void infoEl.offsetWidth; infoEl.classList.add('is-in');
   }
 
