@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   var KN = {
+"Follow the WhatsApp channel": "ವಾಟ್ಸ್‌ಆ್ಯಪ್ ಚಾನಲ್ ಫಾಲೋ ಮಾಡಿ",
 "Follow him on social media": "ಸಾಮಾಜಿಕ ಜಾಲತಾಣಗಳಲ್ಲಿ ಅವರನ್ನು ಫಾಲೋ ಮಾಡಿ",
 "10 kW FM transmitter, Akashvani Bhadravati": "ಆಕಾಶವಾಣಿ ಭದ್ರಾವತಿಯಲ್ಲಿ 10 ಕಿ.ವ್ಯಾ. ಎಫ್‌ಎಂ ಟ್ರಾನ್ಸ್‌ಮಿಟರ್",
 "100-bed ESI hospital and 32 staff quarters": "100 ಹಾಸಿಗೆಗಳ ಇಎಸ್‌ಐ ಆಸ್ಪತ್ರೆ ಮತ್ತು 32 ಸಿಬ್ಬಂದಿ ವಸತಿಗೃಹಗಳು",

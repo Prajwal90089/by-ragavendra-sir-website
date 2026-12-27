@@ -2902,3 +2902,7 @@ h1, h2, h3 { text-wrap: balance; }
 .contact__soc:hover { box-shadow: none; transform: none; opacity: .65; }
 .contact__soc .soc__logo { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; color: var(--ink); }
 .contact__soc .soc__logo svg { width: 26px; height: 26px; }
+/* Contact: WhatsApp channel link */
+.contact__link { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink); text-decoration: none; border-bottom: 1.5px solid var(--line); padding-bottom: 1px; transition: border-color .3s, color .3s; }
+.contact__link:hover { color: var(--saffron-deep); border-color: var(--saffron); }
+.contact__wa { width: 20px; height: 20px; flex: none; }
