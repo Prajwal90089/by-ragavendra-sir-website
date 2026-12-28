@@ -233,7 +233,7 @@
         ['Rapid Action Force, 97th battalion, at Bullapura', '₹1,500 cr', 'Taken up'],
         ['Railway overbridge at level crossing 34, Kadadakatte', '₹35 cr', 'Taken up'],
         ['AMRUT: drinking water, drains, parks and tanks in the town', '₹162.05 cr', 'Taken up'],
-        ['118 community halls (63 completed) and 83 roads', '₹66.58 cr', 'Taken up'],
+        ['118 community halls (63 completed) and 83 roads across the constituency', '₹66.58 cr', 'Taken up'],
         ['Steps to revive VISL; about 1,500 contract workers kept in work', '', 'Taken up'],
         ['10 kW FM transmitter, Akashvani Bhadravati', '₹9.62 cr', 'Taken up']
       ],

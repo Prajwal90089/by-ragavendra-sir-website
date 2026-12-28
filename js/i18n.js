@@ -39,7 +39,7 @@
 "Latest posts on Facebook": "ಫೇಸ್‌ಬುಕ್‌ನಲ್ಲಿ ಇತ್ತೀಚಿನ ಪೋಸ್ಟ್‌ಗಳು",
 "10 kW FM transmitter, Akashvani Bhadravati": "ಆಕಾಶವಾಣಿ ಭದ್ರಾವತಿಯಲ್ಲಿ 10 ಕಿ.ವ್ಯಾ. ಎಫ್‌ಎಂ ಟ್ರಾನ್ಸ್‌ಮಿಟರ್",
 "100-bed ESI hospital and 32 staff quarters": "100 ಹಾಸಿಗೆಗಳ ಇಎಸ್‌ಐ ಆಸ್ಪತ್ರೆ ಮತ್ತು 32 ಸಿಬ್ಬಂದಿ ವಸತಿಗೃಹಗಳು",
-"118 community halls (63 completed) and 83 roads": "118 ಸಮುದಾಯ ಭವನಗಳು (63 ಪೂರ್ಣ) ಮತ್ತು 83 ರಸ್ತೆಗಳು",
+"118 community halls (63 completed) and 83 roads across the constituency": "ಕ್ಷೇತ್ರದಾದ್ಯಂತ 118 ಸಮುದಾಯ ಭವನಗಳು (63 ಪೂರ್ಣ) ಮತ್ತು 83 ರಸ್ತೆಗಳು",
 "15th, 16th, 17th & 18th Lok Sabha": "15, 16, 17 ಮತ್ತು 18ನೇ ಲೋಕಸಭೆ",
 "18th Lok Sabha": "18ನೇ ಲೋಕಸಭೆ",
 "18th Lok Sabha — Shivamogga": "18ನೇ ಲೋಕಸಭೆ — ಶಿವಮೊಗ್ಗ",
