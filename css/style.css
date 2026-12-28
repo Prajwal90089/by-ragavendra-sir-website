@@ -3096,3 +3096,7 @@ a.pp-seg:hover { border-color: var(--saffron); color: var(--saffron-deep); }
 }
 @media (max-width: 700px) { .pp__filters--top { width: auto; } }
 @media (max-width: 700px) { .pp__filters--top { width: 100vw; max-width: none; box-sizing: border-box; flex-wrap: nowrap; } }
+
+/* Hero summary: justified on every screen size */
+.hero__summary { text-align: justify; text-justify: inter-word; hyphens: manual; text-wrap: wrap; }
+@media (max-width: 700px) { .hero__summary { hyphens: auto; -webkit-hyphens: auto; } }
