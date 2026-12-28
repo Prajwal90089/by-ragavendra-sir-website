@@ -3177,3 +3177,32 @@ html.lang-kn .hero .eyebrow { font-size: 1rem; }
   .pv__ktitle { display: none; }
 }
 .pv__feature .pv__media.is-playing { aspect-ratio: 16 / 9; }
+
+/* Home: latest posts from X, Facebook and Instagram */
+.feed { background: var(--paper); }
+.feed__head > p:not(.eyebrow) { color: var(--ink-soft); max-width: 40em; }
+.feed__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.6rem); }
+.feed__card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: 0 40px 70px -55px rgba(60,35,15,.45); }
+.feed__card::before { content: ""; height: 4px; background: linear-gradient(90deg, var(--saffron), var(--saffron-deep)); }
+.feed__top { display: flex; align-items: center; gap: .75rem; padding: 1rem 1.1rem; border-bottom: 1px solid var(--line); }
+.feed__ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--paper); color: var(--ink); flex: none; }
+.feed__ic svg { width: 22px; height: 22px; }
+.feed__who { display: grid; line-height: 1.25; min-width: 0; margin-right: auto; }
+.feed__who strong { font: 600 1rem var(--serif); color: var(--ink); }
+.feed__who small { font-size: .8rem; color: var(--ink-soft); }
+.feed__follow { padding: .45rem 1rem; border-radius: 999px; background: var(--ink); color: #fff; font: 600 .8rem var(--sans); text-decoration: none; transition: background .3s; }
+.feed__follow:hover { background: var(--saffron); }
+.feed__box { position: relative; height: 560px; background: #fff; }
+.feed__box iframe { position: relative; z-index: 1; display: block; width: 100% !important; height: 100% !important; border: 0; background: transparent; }
+.feed__box .twitter-timeline { position: relative; z-index: 1; }
+.feed__fallback { position: absolute; inset: 0; z-index: 0; display: grid; place-content: center; gap: .4rem; text-align: center; padding: 2rem; color: var(--ink-soft); text-decoration: none; background: repeating-linear-gradient(135deg, #fbf8f2 0 14px, #f6f1e8 14px 28px); }
+.feed__fallback span { font: 600 1.05rem var(--serif); color: var(--ink); }
+.feed__fallback small { font: 600 .82rem var(--sans); color: var(--saffron-deep); }
+.feed__box > a.twitter-timeline { position: absolute; inset: 0; opacity: 0; }
+@media (max-width: 1000px) {
+  .feed__grid { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(86vw, 420px); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .6rem; scrollbar-width: none; margin: 0 calc(50% - 50vw); padding-left: 5vw; padding-right: 5vw; scroll-padding: 0 5vw; }
+  .feed__grid::-webkit-scrollbar { display: none; }
+  .feed__card { scroll-snap-align: start; }
+  .feed__box { height: 520px; }
+}
+@media (min-width: 1001px) { .section.feed { min-height: 0; } }
