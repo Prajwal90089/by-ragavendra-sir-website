@@ -530,14 +530,23 @@
       }));
     };
     const titleEl = yt.querySelector('[data-yt-title]');
-    fetch('/api/latest-videos?main=' + yt.dataset.main)
-      .then((r) => r.json())
+    // Recent uploads built into the page, shown when YouTube can't be reached, so the list is never empty
+    const BACKUP = [
+      { id: 'KpqKhqrTR_Y', title: 'LIVE: Addressing the Press at BJP Office Premises, Shivamogga', published: '2026-12-09' },
+      { id: 'djdcpdkbTOs', title: 'Addressed the Press at the BJP Party Office Premises, Shivamogga', published: '2026-12-07' },
+      { id: 'zSdLVNe5Vfw', title: 'Constitution Day in Shivamogga', published: '2026-11-26' }
+    ];
+    const ask = () => fetch('/api/latest-videos?main=' + yt.dataset.main).then((r) => r.json());
+    ask()
+      .then((d) => (d.videos && d.videos.length) ? d : new Promise((ok) => setTimeout(ok, 1500)).then(ask))
+      .catch(() => new Promise((ok) => setTimeout(ok, 1500)).then(ask))
+      .catch(() => ({ videos: [] }))
       .then((d) => {
         if (d.mainTitle && titleEl) { titleEl.textContent = d.mainTitle; player.setAttribute('aria-label', 'Play video: ' + d.mainTitle); }
-        const vids = (d.videos || []).filter((v) => v.id !== yt.dataset.main).slice(0, 3);
+        let vids = (d.videos || []).filter((v) => v.id !== yt.dataset.main).slice(0, 3);
+        if (!vids.length) vids = BACKUP.filter((v) => v.id !== yt.dataset.main).slice(0, 3);
         if (vids.length) render(vids); else yt.classList.add('yt--solo');
-      })
-      .catch(() => yt.classList.add('yt--solo'));
+      });
   }
 
   /* ---------- Misc ---------- */
