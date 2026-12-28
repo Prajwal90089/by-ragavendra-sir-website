@@ -3177,3 +3177,18 @@ html.lang-kn .hero .eyebrow { font-size: 1rem; }
   .pv__ktitle { display: none; }
 }
 .pv__feature .pv__media.is-playing { aspect-ratio: 16 / 9; }
+
+/* Sangathan page: panoramic rally photo between sections */
+.page-pano { padding: clamp(1rem, 3vw, 2rem) 0 clamp(2.5rem, 5vw, 4rem); }
+.page-pano__fig { margin: 0; }
+.page-pano__img { position: relative; border-radius: 24px; overflow: hidden; background: var(--paper-2); box-shadow: 0 50px 90px -60px rgba(60,35,15,.6); }
+.page-pano__img img { display: block; width: 100%; height: auto; aspect-ratio: 1800 / 331; object-fit: cover; }
+.page-pano__img::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, var(--saffron) 0 33.3%, #fff 33.3% 66.6%, #138808 66.6%); }
+.page-pano__tag { position: absolute; top: 1rem; left: 1rem; padding: .35rem .8rem; border-radius: 999px; background: rgba(0,0,0,.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: #fff; font: 600 .7rem var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+.page-pano__fig figcaption { display: flex; flex-wrap: wrap; gap: .3rem .5rem; margin-top: 1rem; padding-left: .9rem; border-left: 3px solid var(--saffron); color: var(--ink-soft); font-size: .95rem; line-height: 1.6; }
+.page-pano__fig figcaption strong { color: var(--ink); font-family: var(--serif); font-weight: 600; }
+@media (max-width: 700px) {
+  .page-pano__img { border-radius: 18px; }
+  .page-pano__img img { aspect-ratio: 1260 / 662; }
+  .page-pano__fig figcaption { display: block; font-size: .9rem; }
+}
