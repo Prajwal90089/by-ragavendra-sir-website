@@ -803,7 +803,7 @@
   });
 })();
 
-// Social feeds: X timeline, Facebook Page Plugin and Instagram profile view, no API keys.
+// Social feed: Facebook's Page Plugin, no API key.
 // They load only when the section comes near the screen; each keeps a link underneath in case it stays empty.
 (function () {
   var sec = document.getElementById('social'); if (!sec) return;
@@ -820,22 +820,10 @@
     if (done) return; done = true;
     boxes.forEach(function (box) {
       var net = box.dataset.feed, h = box.clientHeight || 560, w = Math.min(500, Math.max(180, Math.floor(box.clientWidth)));
-      if (net === 'x') {
-        var a = document.createElement('a');
-        a.className = 'twitter-timeline'; a.href = 'https://twitter.com/BYRBJP';
-        a.setAttribute('data-height', h); a.setAttribute('data-chrome', 'noheader nofooter noborders transparent');
-        a.setAttribute('data-dnt', 'true'); a.textContent = 'Posts by @BYRBJP';
-        box.appendChild(a);
-        var sc = document.createElement('script'); sc.async = true; sc.src = 'https://platform.twitter.com/widgets.js';
-        document.body.appendChild(sc);
-        var obs = new MutationObserver(function () { if (box.querySelector('iframe')) { box.classList.add('is-loaded'); obs.disconnect(); } });
-        obs.observe(box, { childList: true, subtree: true });
-      } else if (net === 'fb') {
+      if (net === 'fb') {
         frame(box, 'https://www.facebook.com/plugins/page.php?href=' + encodeURIComponent('https://www.facebook.com/BYRBJP') +
           '&tabs=timeline&width=' + w + '&height=' + h + '&small_header=true&adapt_container_width=true&hide_cover=true&show_facepile=false',
           'Facebook posts by BYRBJP');
-      } else if (net === 'ig') {
-        frame(box, 'https://www.instagram.com/byrbjp/embed/', 'Instagram posts by @byrbjp');
       }
     });
   }

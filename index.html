@@ -385,20 +385,10 @@
         <header class="section__head feed__head" data-reveal>
           <p class="eyebrow">On social media</p>
           <h2>Latest from his accounts</h2>
-          <p>His most recent posts on X, Facebook and Instagram, updated as he posts.</p>
+          <p>His latest posts on Facebook, updated as he posts, with more on X and Instagram.</p>
         </header>
-        <div class="feed__grid">
-          <article class="feed__card feed__card--x" data-reveal>
-            <header class="feed__top">
-              <span class="feed__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg></span>
-              <span class="feed__who"><strong>X</strong><small>@BYRBJP</small></span>
-              <a class="feed__follow" href="https://x.com/BYRBJP" target="_blank" rel="noopener">Follow</a>
-            </header>
-            <div class="feed__box" data-feed="x">
-              <a class="feed__fallback" href="https://x.com/BYRBJP" target="_blank" rel="noopener"><span>Latest posts on X</span><small>Open @BYRBJP &#8599;</small></a>
-            </div>
-          </article>
-          <article class="feed__card feed__card--fb" data-reveal>
+        <div class="feed__flex">
+          <article class="feed__card feed__card--fb feed__main" data-reveal>
             <header class="feed__top">
               <span class="feed__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-fb"/></svg></span>
               <span class="feed__who"><strong>Facebook</strong><small>BYRBJP</small></span>
@@ -408,16 +398,22 @@
               <a class="feed__fallback" href="https://www.facebook.com/BYRBJP" target="_blank" rel="noopener"><span>Latest posts on Facebook</span><small>Open BYRBJP &#8599;</small></a>
             </div>
           </article>
-          <article class="feed__card feed__card--ig" data-reveal>
-            <header class="feed__top">
+          <div class="feed__side">
+            <a class="feed__explore feed__explore--x" href="https://x.com/BYRBJP" target="_blank" rel="noopener" data-reveal>
+              <span class="feed__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg></span>
+              <span class="feed__ex-eyebrow">X &middot; @BYRBJP</span>
+              <strong>Quick updates, as they happen</strong>
+              <span class="feed__ex-text">Short updates from Parliament and across the constituency: questions raised, projects sanctioned and events attended, often on the same day.</span>
+              <span class="feed__ex-btn">Explore more on X <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+            </a>
+            <a class="feed__explore feed__explore--ig" href="https://www.instagram.com/byrbjp/" target="_blank" rel="noopener" data-reveal>
               <span class="feed__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-ig"/></svg></span>
-              <span class="feed__who"><strong>Instagram</strong><small>@byrbjp</small></span>
-              <a class="feed__follow" href="https://www.instagram.com/byrbjp/" target="_blank" rel="noopener">Follow</a>
-            </header>
-            <div class="feed__box" data-feed="ig">
-              <a class="feed__fallback" href="https://www.instagram.com/byrbjp/" target="_blank" rel="noopener"><span>Latest posts on Instagram</span><small>Open @byrbjp &#8599;</small></a>
-            </div>
-          </article>
+              <span class="feed__ex-eyebrow">Instagram &middot; @byrbjp</span>
+              <strong>The work, in pictures</strong>
+              <span class="feed__ex-text">Photos and reels from visits, meetings and public events across Shivamogga, Bhadravati, Shikaripura, Sorab, Sagar, Tirthahalli and Byndoor.</span>
+              <span class="feed__ex-btn">Explore more on Instagram <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+            </a>
+          </div>
         </div>
       </div>
     </section>

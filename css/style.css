@@ -3206,3 +3206,39 @@ html.lang-kn .hero .eyebrow { font-size: 1rem; }
   .feed__box { height: 520px; }
 }
 @media (min-width: 1001px) { .section.feed { min-height: 0; } }
+
+/* Social: Facebook feed as the main card, explore cards for X and Instagram beside it */
+.feed__flex { display: flex; gap: clamp(1rem, 2.2vw, 1.8rem); align-items: stretch; }
+.feed__main { flex: 0 0 min(520px, 100%); }
+.feed__main .feed__box { height: 640px; }
+.feed__side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: clamp(1rem, 2.2vw, 1.8rem); }
+.feed__explore { position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; padding: clamp(1.4rem, 2.6vw, 2.2rem); border-radius: 22px; text-decoration: none; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 70px -55px rgba(60,35,15,.45); transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+.feed__explore:hover { transform: translateY(-4px); box-shadow: 0 50px 80px -50px rgba(60,35,15,.55); }
+.feed__explore--x { background: #121212; color: #fff; border-color: #121212; }
+.feed__explore--ig { background: #fff; color: var(--ink); }
+.feed__explore::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(229,115,27,.28), rgba(229,115,27,0) 70%); pointer-events: none; }
+.feed__explore .feed__ic { width: 48px; height: 48px; border-radius: 14px; margin-bottom: .4rem; }
+.feed__explore--x .feed__ic { background: rgba(255,255,255,.1); color: #fff; }
+.feed__explore .feed__ic svg { width: 24px; height: 24px; }
+.feed__ex-eyebrow { font: 600 .72rem var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--saffron); }
+.feed__explore strong { font: 600 clamp(1.4rem, 2.2vw, 1.85rem)/1.15 var(--serif); }
+.feed__ex-text { max-width: 34em; line-height: 1.7; font-size: .97rem; opacity: .78; }
+.feed__ex-btn { margin-top: auto; display: inline-flex; align-items: center; gap: .5rem; padding: .8rem 1.4rem; border-radius: 999px; font: 600 .92rem var(--sans); transition: background .3s, color .3s, gap .3s; }
+.feed__ex-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.feed__explore--x .feed__ex-btn { background: #fff; color: #121212; }
+.feed__explore--ig .feed__ex-btn { background: var(--saffron); color: #fff; }
+.feed__explore:hover .feed__ex-btn { gap: .8rem; }
+.feed__explore--x:hover .feed__ex-btn { background: var(--saffron); color: #fff; }
+.feed__explore--ig:hover .feed__ex-btn { background: var(--saffron-deep); }
+.feed__explore .feed__ex-text + .feed__ex-btn { margin-top: auto; }
+.feed__explore > .feed__ex-text { margin-bottom: 1rem; }
+@media (max-width: 900px) {
+  .feed__flex { flex-direction: column; }
+  .feed__main { flex: none; width: 100%; max-width: 560px; }
+  .feed__main .feed__box { height: 560px; }
+  .feed__side { flex-direction: row; }
+}
+@media (max-width: 640px) {
+  .feed__side { flex-direction: column; }
+  .feed__main .feed__box { height: 520px; }
+}
