@@ -1,19 +1,27 @@
-"""Original modern soundtrack for the film, synthesised from scratch (royalty-free). Three tracks:
-  DAWN    (0:00-1:18 and 1:38-2:08)  cinematic: piano, wide synth pads, a soft beat that builds, risers and impacts;
-                                     over the 3D map (0:45-0:57) a wide pad and choir, with a taiko hit as each
-                                     assembly segment lights up
-  RESOLVE (1:18-1:38 and 5:08-5:33)  anthem: taiko-style drums, string ostinato, choir and brass pads
-  RISE    (2:08-5:08)                upbeat electronic: four-on-the-floor kick, pumping chords, pluck arpeggio,
-                                     bansuri hook; each development chapter is exactly 10 bars (106.67 bpm)
-Writes music.wav (44.1 kHz stereo, 333 s). Times are film times and match compose.py."""
+"""Original soundtrack for the film, synthesised from scratch (royalty-free): fast, modern and driving, in three
+moods. Every section follows the tempo map in beats.py, so the cuts, titles and hits in compose.py land on its beats.
+  PULSE  (0:00-1:18, 1:38-2:08)  hybrid cinematic, about 130 bpm: a ticking pulse and braams that drop on Jog Falls,
+                                 spiccato strings, punchy drums, tabla and dhol, piano and bansuri hooks; over the
+                                 3D map a 150 bpm pulse with a taiko hit as each assembly segment lights up
+  MARCH  (1:18-1:38, 5:08-5:33)  120 bpm: snare cadence, bass drum, brass, choir and bansuri
+  DRIVE  (2:08-5:08)             128 bpm dance-pop: four-on-the-floor, claps, pumping bass and chords, plucks, dhol
+                                 and a bansuri or synth hook; each chapter is 12 bars: two bars of build under the
+                                 title card, then the drop, with a crash on every photo cut
+Everything is written in timeline time (beats.py) and played SLOW times slower: add() places each sound at
+SLOW x its time, and the notes whose length follows the tempo (pads, chords, bass, brass, leads, choir, braams,
+risers, swells, whooshes, the bansuri) are SLOW times longer; drums, piano and bells keep their own sound.
+Writes music.wav (44.1 kHz stereo, 333 x SLOW = 416.25 s)."""
 import os, math, functools, wave
 import numpy as np
 from scipy.signal import fftconvolve, butter, sosfilt
+import beats as BT
 
 V = os.path.dirname(os.path.abspath(__file__)) + "/"
-SR = 44100; DUR = 333.0; N = int(SR * DUR)
+SLOW = BT.SLOW
+SR = 44100; DUR = 333.0 * SLOW; N = int(SR * DUR)
 rng = np.random.default_rng(11)
 BUS = {k: np.zeros((N, 2)) for k in ("dry", "rev", "pump")}
+KICKS = []                     # the four-on-the-floor kicks that duck the "pump" bus
 
 
 def hz(m): return 440.0 * 2 ** ((m - 69) / 12)
@@ -24,7 +32,7 @@ def bp(x, a, b): return sosfilt(butter(2, [a, b], "bandpass", fs=SR, output="sos
 
 
 def add(t, sig, pan=0.0, gain=1.0, bus="dry", rev=0.0):
-    i = int(t * SR)
+    i = int(round(t * SLOW * SR))                 # timeline time -> film time
     if i >= N or i + len(sig) <= 0: return
     if i < 0: sig = sig[-i:]; i = 0
     sig = sig[: N - i] * gain
@@ -47,8 +55,8 @@ def piano(m, d=2.6):
 
 @functools.lru_cache(None)
 def saw_stack(chord, d, cutoff=2600, att=1.0, rel=1.4, voices=5, det=.011, vib=0.0):
-    """Detuned 'supersaw' chord, band-limited and softened (pads, strings, brass)."""
-    t = tt(d); s = np.zeros_like(t); vb = 1 + vib * np.sin(2 * np.pi * 5.3 * t)
+    """Detuned 'supersaw' chord, band-limited and softened (pads, strings, chords)."""
+    d *= SLOW; t = tt(d); s = np.zeros_like(t); vb = 1 + vib * np.sin(2 * np.pi * 5.3 * t)
     for m in chord:
         f0 = hz(m)
         for v in range(voices):
@@ -63,7 +71,7 @@ def saw_stack(chord, d, cutoff=2600, att=1.0, rel=1.4, voices=5, det=.011, vib=0
 
 @functools.lru_cache(None)
 def choir(chord, d):
-    t = tt(d); s = np.zeros_like(t)
+    d *= SLOW; t = tt(d); s = np.zeros_like(t)
     def G(f, c, w): return math.exp(-((f - c) / w) ** 2)
     for m in chord:
         f0 = hz(m)
@@ -74,7 +82,7 @@ def choir(chord, d):
                 if fk > 4500: break
                 a = (G(fk, 750, 160) + .7 * G(fk, 1150, 180) + .25 * G(fk, 2800, 300) + .02) / k ** .5
                 s += a * np.sin(k * ph)
-    env = np.minimum(1, t / 1.4) * np.minimum(1, (d - t) / 1.6)
+    env = np.minimum(1, t / min(1.0, d / 4)) * np.minimum(1, (d - t) / min(1.4, d / 3))
     return s * np.clip(env, 0, 1) / (len(chord) * 3)
 
 
@@ -88,27 +96,77 @@ def pluck(m, d=.45):
 
 
 @functools.lru_cache(None)
-def stab(m, d=.32):  # short staccato string note for ostinatos
+def lead(m, d=.6):
+    """Bright synth lead for the hooks: detuned saws through a filter that opens on each note."""
+    d *= SLOW; f = hz(m); t = tt(d); s = np.zeros_like(t); cut = 1000 + 3800 * np.exp(-t * 8)
+    for v in (-1, 0, 1):
+        ph = 2 * np.pi * f * (1 + .006 * v) * t + rng.uniform(0, 6.28)
+        for k in range(1, 26):
+            if f * k > 12000: break
+            s += np.sin(k * ph) / k / (1 + (f * k / cut) ** 2)
+    return s / 3 * np.minimum(1, t / .004) * np.exp(-t * 2.2) * np.clip((d - t) / .05, 0, 1)
+
+
+@functools.lru_cache(None)
+def spic(m):
+    """A short bowed string note, for the driving sixteenth-note ostinatos."""
+    f = hz(m); t = tt(.22); s = np.zeros_like(t)
+    for k in range(1, 20):
+        if f * k > 8000: break
+        s += np.sin(2 * np.pi * f * k * t + k * .7) / k
+    s += bp(rng.standard_normal(len(t)), 2000, 6000) * .06
+    return lp(s, 3500) * np.minimum(1, t / .008) * np.exp(-t * 15)
+
+
+@functools.lru_cache(None)
+def brass(chord, d=.5):
+    """Brass section: bright on the attack, then mellower."""
+    d *= SLOW; t = tt(d); s = np.zeros_like(t); cut = 650 + 2700 * np.exp(-t * 6)
+    for m in chord:
+        for v in (-1, 1):
+            f = hz(m) * (1 + .004 * v); ph = 2 * np.pi * f * t + rng.uniform(0, 6.28)
+            for k in range(1, 30):
+                if f * k > 9000: break
+                s += np.sin(k * ph) / k / (1 + (f * k / cut) ** 2)
+    env = np.minimum(1, t / .025) * np.clip((d - t) / .08, 0, 1) * (.75 + .25 * np.exp(-t * 10))
+    return np.tanh(2.0 * s * env / (len(chord) * 2))
+
+
+@functools.lru_cache(None)
+def braam(chord, d=3.0):
+    """Low cinematic 'braam': a distorted brass-and-synth swell that opens at once and dies away."""
+    d *= SLOW; t = tt(d); s = np.zeros_like(t); cut = 180 + 2000 * (1 - np.exp(-t * 6)) * np.exp(-t * .9)
+    for m in chord:
+        for v in (-1, 0, 1):
+            f = hz(m) * (1 + .005 * v); ph = 2 * np.pi * f * t + rng.uniform(0, 6.28)
+            for k in range(1, 48):
+                if f * k > 7000: break
+                s += np.sin(k * ph) / k / (1 + (f * k / cut) ** 2)
+    env = np.minimum(1, t / .025) * np.exp(-t * .7) * np.clip((d - t) / .4, 0, 1)
+    return np.tanh(6.0 * s * env / (len(chord) * 3)) * .8
+
+
+@functools.lru_cache(None)
+def bell(m, d=2.5):
     f = hz(m); t = tt(d); s = np.zeros_like(t)
-    for k in range(1, 18):
-        if f * k > 9000: break
-        s += np.sin(2 * np.pi * f * k * t + k) / k
-    return lp(s, 3000) * np.minimum(1, t / .012) * np.exp(-t * 7)
+    for r, a, dk in ((1, 1, 1.6), (2.0, .5, 2.4), (3.0, .3, 3.5), (4.16, .22, 5), (5.43, .16, 7), (6.8, .1, 9)):
+        s += a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * dk)
+    return s * np.minimum(1, t / .002) * .5
 
 
 @functools.lru_cache(None)
 def sub(m, d):
-    f = hz(m); t = tt(d); s = np.sin(2 * np.pi * f * t) + .3 * np.sin(4 * np.pi * f * t)
+    d *= SLOW; f = hz(m); t = tt(d); s = np.sin(2 * np.pi * f * t) + .3 * np.sin(4 * np.pi * f * t)
     return np.tanh(1.6 * s) * np.minimum(1, t / .006) * np.clip((d - t) / .05, 0, 1)
 
 
 @functools.lru_cache(None)
 def drum(kind):
-    if kind == "kick":
-        t = tt(.5); f = 46 + 120 * np.exp(-t * 32)
-        s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 6.5)
-        s += hp(rng.standard_normal(len(t)), 3000) * np.exp(-t * 300) * .3
-        return np.tanh(1.8 * s)
+    if kind == "kick":      # a tight, punchy dance kick
+        t = tt(.45); f = 48 + 180 * np.exp(-t * 40)
+        s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 7.5)
+        s += hp(rng.standard_normal(len(t)), 2500) * np.exp(-t * 400) * .4
+        return np.tanh(2.4 * s) * .9
     if kind == "clap":
         t = tt(.35); n = bp(rng.standard_normal(len(t)), 900, 5000); e = np.zeros_like(t)
         for o in (0, .011, .022): e += (t >= o) * np.exp(-np.maximum(t - o, 0) * (90 if o < .02 else 18))
@@ -120,7 +178,9 @@ def drum(kind):
     if kind == "shaker":
         t = tt(.1); return bp(rng.standard_normal(len(t)), 4000, 11000) * np.sin(np.pi * np.clip(t / .1, 0, 1)) ** 2 * .35
     if kind == "snare":
-        t = tt(.3); return bp(rng.standard_normal(len(t)), 1500, 8000) * np.exp(-t * 22) * .7 + np.sin(2 * np.pi * 210 * t) * np.exp(-t * 25) * .4
+        t = tt(.3); f = 180 * (1 + .35 * np.exp(-t * 40))
+        return (bp(rng.standard_normal(len(t)), 1500, 8000) * np.exp(-t * 20) * .7
+                + np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 22) * .45)
     if kind in ("taiko", "taiko_hi"):
         f0 = 62 if kind == "taiko" else 110; t = tt(1.4); f = f0 * (1 + .6 * np.exp(-t * 25))
         s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 4) + lp(rng.standard_normal(len(t)), 900) * np.exp(-t * 14) * .5
@@ -129,7 +189,41 @@ def drum(kind):
         t = tt(2.6); s = hp(rng.standard_normal(len(t)), 4500) * np.exp(-t * 1.6) * .45
         for r in (3.1, 4.7, 6.9, 8.3): s += np.sin(2 * np.pi * 420 * r * t) * np.exp(-t * 3) * .03
         return s
+    if kind == "tick":      # a clock-like tick for the opening pulse
+        t = tt(.04); return (np.sin(2 * np.pi * 3100 * t) * .6 + hp(rng.standard_normal(len(t)), 5000) * .5) * np.exp(-t * 160)
     raise KeyError(kind)
+
+
+@functools.lru_cache(None)
+def tom(f0):
+    t = tt(.7); f = f0 * (1 + .45 * np.exp(-t * 28))
+    s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 6)
+    s += bp(rng.standard_normal(len(t)), 150, 3000) * np.exp(-t * 35) * .35
+    return np.tanh(1.6 * s)
+
+
+@functools.lru_cache(None)
+def dhol(side):
+    if side == "dagga":     # the bass head, struck with the heavy stick: a deep thump that bends down
+        t = tt(.6); f = 68 * (1 + .8 * np.exp(-t * 20))
+        s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 7) + lp(rng.standard_normal(len(t)), 700) * np.exp(-t * 35) * .45
+        return np.tanh(2.0 * s)
+    t = tt(.16)             # the treble head: a sharp slap with the cane
+    s = bp(rng.standard_normal(len(t)), 1800, 7000) * np.exp(-t * 55) * .9
+    return s + (np.sin(2 * np.pi * 480 * t) + .5 * np.sin(2 * np.pi * 1130 * t)) * np.exp(-t * 38) * .45
+
+
+@functools.lru_cache(None)
+def tabla(stroke):
+    if stroke == "ge":      # the bayan: a low stroke whose pitch rises
+        t = tt(.5); f = 95 * (1 + .25 * (1 - np.exp(-t * 12)))
+        s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 6) + lp(rng.standard_normal(len(t)), 500) * np.exp(-t * 60) * .3
+        return np.tanh(1.5 * s)
+    f0, d, k_ = (560, .35, 1) if stroke == "na" else (620, .12, 3)     # the dayan: ringing "na", short "tin"
+    t = tt(d); s = np.zeros_like(t)
+    for k, a in ((1, 1), (2, .5), (3, .32), (4, .18)):
+        s += a * np.sin(2 * np.pi * f0 * k * t) * np.exp(-t * (9 + 6 * k) * k_)
+    return (s + hp(rng.standard_normal(len(t)), 3000) * np.exp(-t * 200) * .3) * .6
 
 
 @functools.lru_cache(None)
@@ -142,7 +236,7 @@ def impact(d=3.5):
 
 @functools.lru_cache(None)
 def riser(d):
-    t = tt(d); u = t / d
+    d *= SLOW; t = tt(d); u = t / d
     lo, hi = lp(rng.standard_normal(len(t)), 900), hp(rng.standard_normal(len(t)), 3500)
     s = (lo * (1 - u) + hi * u * 1.2) * u ** 2.2
     s += np.sin(2 * np.pi * np.cumsum(250 + 1500 * u ** 2) / SR) * u ** 3 * .25
@@ -151,224 +245,415 @@ def riser(d):
 
 @functools.lru_cache(None)
 def whoosh(d=1.2):
-    t = tt(d); u = t / d; env = np.sin(np.pi * u) ** 2
+    d *= SLOW; t = tt(d); u = t / d; env = np.sin(np.pi * u) ** 2
     return bp(rng.standard_normal(len(t)), 600, 6000) * env * .6
+
+
+@functools.lru_cache(None)
+def swell(d=1.5):
+    """A reversed cymbal that swells into a hit."""
+    c = drum("crash")[: int(d * SLOW * SR)][::-1].copy()
+    return c * np.linspace(0, 1, len(c)) ** 1.5
 
 
 def flute(notes, t0, beat, gain=.12, pan=-.15, oct_=0):
     """Bansuri-style lead: glides, delayed vibrato, breath. notes: [(midi or None, beats)]"""
-    total = sum(b for _, b in notes) * beat; n = int((total + .8) * SR)
+    beat *= SLOW; total = sum(b for _, b in notes) * beat; n = int((total + .8) * SR)
     f = np.zeros(n); a = np.zeros(n); vib = np.zeros(n); pos = 0; prev = None
     for m, b in notes:
         k = int(b * beat * SR)
         if m is None: prev = None; pos += k; continue
         fr = hz(m + 12 * oct_); seg = np.full(k, fr)
-        if prev: g = np.linspace(prev, fr, min(k, int(.07 * SR))); seg[:len(g)] = g
+        if prev: g = np.linspace(prev, fr, min(k, int(.06 * SR))); seg[:len(g)] = g
         f[pos:pos + k] = seg; tl = np.arange(k) / SR
-        a[pos:pos + k] = np.clip(np.minimum(1, tl / .05) * np.minimum(1, (k / SR - tl) / .1 + .2), 0, 1)
-        vib[pos:pos + k] = np.clip((tl - .25) / .3, 0, 1); prev = fr; pos += k
+        a[pos:pos + k] = np.clip(np.minimum(1, tl / .04) * np.minimum(1, (k / SR - tl) / .08 + .25), 0, 1)
+        vib[pos:pos + k] = np.clip((tl - .2) / .3, 0, 1); prev = fr; pos += k
     t = np.arange(n) / SR; f = np.where(f == 0, 440, f) * (1 + .007 * vib * np.sin(2 * np.pi * 5.4 * t))
     ph = 2 * np.pi * np.cumsum(f) / SR; sm = np.convolve(a, np.ones(441) / 441, "same")
     tone = np.sin(ph) + .25 * np.sin(2 * ph) + .07 * np.sin(3 * ph) + bp(rng.standard_normal(n), 1800, 6000) * .12
-    add(t0, tone * sm, pan, gain, rev=.5)
+    add(t0, tone * sm, pan, gain * 1.5, rev=.5)
 
 
-# ---------------------------------------------------------------- harmony (D major)
-CH = {"Bm": (59, 62, 66), "G": (55, 59, 62), "D": (57, 62, 66), "A": (57, 61, 64), "Em": (55, 59, 64)}
-ROOT = {"Bm": 35, "G": 31, "D": 38, "A": 33, "Em": 40}
+# ---------------------------------------------------------------- harmony (D major / B minor) and themes
+CH = {"Bm": (59, 62, 66), "G": (55, 59, 62), "D": (57, 62, 66), "A": (57, 61, 64), "Em": (55, 59, 64),
+      "F#m": (57, 61, 66), "F#": (58, 61, 66)}
+ROOT = {"Bm": 35, "G": 31, "D": 38, "A": 33, "Em": 40, "F#m": 30, "F#": 30}
+P1 = ("Bm", "G", "D", "A"); P2 = ("G", "A", "F#m", "Bm"); P3 = ("D", "A", "Bm", "G")
 
 
 def arp_notes(ch):
     c = CH[ch]; return [c[0], c[1], c[2], c[0] + 12, c[2], c[1], c[0] + 12, c[1] + 12]
 
 
-HOOK = [[(74, 1), (73, .5), (74, .5), (78, 2)], [(76, 1), (74, .5), (73, .5), (71, 2)],
-        [(69, 1), (74, 1), (78, 1), (81, 1)], [(79, 1.5), (78, .5), (76, 2)]]
+# hooks: (midi or None, beats); they use the notes D E F# A B, which sit on every chord above
+HERO = [(74, 1.5), (76, .5), (78, 1), (81, 1), (83, 1.5), (81, .5), (78, 2),
+        (81, 1.5), (78, .5), (76, 1), (74, 1), (76, 3), (None, 1)]
+DRIVE = [(83, .75), (81, .75), (78, .5), (81, 1), (83, .5), (86, .5), (83, .75), (81, .75), (78, .5), (76, 1), (74, 1),
+         (83, .75), (81, .75), (78, .5), (81, 1), (83, .5), (86, .5), (88, .75), (86, .75), (83, .5), (81, 2)]
+NATURE = [(78, 2), (81, 1), (83, 1), (86, 3), (83, 1), (81, 2), (78, 1), (76, 1), (78, 4)]
+MARCH1 = [(74, 1), (78, 1), (81, 1.5), (78, .5), (83, 2), (81, 1), (78, 1), (76, 1), (78, 1), (81, 1), (83, 1), (81, 3), (None, 1)]
+MARCH2 = [(86, 1), (83, 1), (81, 1.5), (78, .5), (79, 2), (78, 1), (76, 1), (74, 1), (76, 1), (78, 1), (81, 1), (74, 3), (None, 1)]
 
-# ================================================================ DAWN
-B1 = 60 / 84; BAR1 = 4 * B1
-def dawn(t0, t1, level, prog=("Bm", "G", "D", "A"), groove=0, hook=False, arp=True):
-    t = t0; i = 0
-    while t < t1 - .01:
-        ch = prog[i % 4]; d = min(BAR1, t1 - t)
-        add(t, saw_stack(CH[ch], round(BAR1 + 1.2, 3), 2200, .9, 1.2), (-.3, .3)[i % 2], .55 * level, rev=.6)
-        add(t, sub(ROOT[ch] + 12, round(BAR1 * .95, 3)), 0, .32 * level * (groove > 0))
-        if arp:
-            for j, m in enumerate(arp_notes(ch)):
-                if t + j * B1 / 2 < t1: add(t + j * B1 / 2, piano(m + 12), (-.25, .25)[j % 2], .16 * level, rev=.45)
-        if hook and t + BAR1 <= t1 + .01:
-            tm = t
-            for m, b in HOOK[i % 4]:
-                add(tm, piano(m), .1, .3 * level, rev=.5); add(tm, piano(m - 12), .1, .12 * level, rev=.5); tm += b * B1
-        if groove:
-            for b in range(4):
-                tb = t + b * B1
-                if tb >= t1: break
-                if b in (0, 2) or groove > 1: add(tb, drum("kick"), 0, .55 * level)
-                if b in ((2,) if groove == 1 else (1, 3)): add(tb, drum("clap"), .05, .32 * level, rev=.3)
-                for h in range(2): add(tb + h * B1 / 2, drum("hat" if h else "shaker"), .3, .2 * level)
-        t += BAR1; i += 1
 
-# 0:00-0:18  3D opening: wide pads and sparse piano, riser into the reveal of Jog
-add(0, saw_stack(CH["Bm"], 9.5, 1600, 3.0, 2.5), -.2, .5, rev=.8)
-add(8.5, saw_stack(CH["G"], 10.0, 1900, 2.5, 2.0), .2, .5, rev=.8)
-for k, m in enumerate([78, 81, 83, 86, 85, 81, 78, 76]):
-    add(2.0 + k * 1.45, piano(m), (-.4, .4)[k % 2], .18, rev=.7)
-add(9.0, riser(3.8), 0, .3, rev=.3); add(12.8, impact(), 0, .5, rev=.4); add(12.8, drum("crash"), .2, .3, rev=.4)
-add(12.8, saw_stack(CH["D"], 6.0, 2400, .3, 2.0), 0, .55, rev=.7)
-# 0:18-0:45  nature and the great names: piano arpeggios, soft pulse
-add(16.8, whoosh(1.4), 0, .5)
-dawn(18.0, 27.0, .8, groove=0)
-add(27.2, whoosh(), -.3, .4); add(27.2, impact(2.5), 0, .25)
-dawn(27.0, 45.5, .9, groove=1)
-add(41.3, whoosh(), .3, .4)
-add(43.0, riser(2.5), 0, .3); add(45.5, impact(), 0, .5, rev=.3); add(45.5, drum("crash"), 0, .3, rev=.3)
-# 0:45.5-0:57.6  the constituency on the 3D map: a wide pad and choir, a rising pluck as the eight segments rise,
-# a taiko hit and a rising piano note as each segment lights up (every 0.4 s, in time with the map), one big hit
-# when all eight are lit, and a riser into the flash that brings in B Y Raghavendra
-def mf(f): return 45.5 + (f - 1) / 30          # map frame -> film time (render/map starts at MAP_AT, 30 fps)
-add(45.5, saw_stack(CH["Bm"], 5.4, 1500, 1.2, 2.0), -.15, .5, rev=.8)
-add(45.5, choir(CH["Bm"], 5.2), 0, .3, rev=.9); add(45.5, sub(ROOT["Bm"] + 12, 5.0), 0, .25)
-for i in range(8):        # the segments rise one by one
-    add(mf(6 + 6 * i), pluck((71, 74, 78, 81, 83, 86, 88, 90)[i]), -.5 + i / 7, .14, rev=.5)
+def play(notes, t0, sp, inst="piano", g=.3, oct_=0, pan=.1, rev=.45):
+    t = t0
+    for m, b in notes:
+        if m is not None:
+            m += oct_
+            if inst == "piano": add(t, piano(m), pan, g, rev=rev); add(t, piano(m - 12), pan, g * .35, rev=rev)
+            elif inst == "lead": add(t, lead(m, round(min(1.3, b * sp * 1.05), 3)), pan, g * 2.8, rev=rev)
+            elif inst == "bell": add(t, bell(m), pan, g, rev=rev)
+            elif inst == "brass": add(t, brass((m,), round(max(.2, b * sp * .95), 3)), pan, g, rev=rev)
+        t += b * sp
+
+
+# ---------------------------------------------------------------- patterns
+HAT_V = (.24, .1, .16, .1, .22, .1, .16, .12, .24, .1, .16, .1, .22, .1, .18, .14)
+OST = (0, 0, 12, 0, 7, 0, 12, 7, 0, 0, 12, 0, 7, 12, 7, 0)       # spiccato ostinato, sixteenths
+OST_ACC = {0, 3, 6, 8, 11, 14}                                    # accents in 3-3-2
+TABLA = {0: "ge", 2: "na", 3: "tin", 6: "na", 7: "ge", 8: "tin", 10: "na", 11: "tin", 13: "ge", 14: "na", 15: "tin"}
+DAGGA = (0, 3, 6, 10, 12); TILLI = (2, 4, 7, 8, 11, 14, 15)       # a bhangra-style dhol bar, sixteenths
+
+
+def kick(t, g=.8, pump=True):
+    add(t, drum("kick"), 0, g)
+    if pump: KICKS.append(t)
+
+
+def four(t, sp, g=.8, clap=.6, n=4, pump=True):
+    """Four-on-the-floor with claps on 2 and 4."""
+    for q in range(n):
+        kick(t + q * sp, g, pump)
+        if q % 2: add(t + q * sp, drum("clap"), .05, clap, rev=.25); add(t + q * sp, drum("snare"), -.05, clap * .3, rev=.2)
+
+
+def hats(t, sp, g=1.0, open_=True, n=16):
+    for h in range(n): add(t + h * sp / 4, drum("hat"), .3, HAT_V[h % 16] * g * 1.25)
+    if open_:
+        for q in range(n // 4): add(t + (q + .5) * sp, drum("ohat"), -.2, .25 * g)
+
+
+def bass_off(t, ch, sp, g=1.0, n=4):
+    """Offbeat bass eighths with the sub an octave below (on the pumped bus)."""
+    r = ROOT[ch]
+    for q in range(n):
+        add(t + (q + .5) * sp, sub(r + 12, round(sp / 2 * .92, 4)), 0, .3 * g, bus="pump")
+        add(t + (q + .5) * sp, sub(r, round(sp / 2 * .92, 4)), 0, .14 * g, bus="pump")
+
+
+def chord_bar(t, ch, sp, g=.5, bars=1.0, cut=3000, bus="pump", rev=.35):
+    add(t, saw_stack(CH[ch], round(4 * sp * bars + .12, 3), cut, .015, .12, 5, .013), 0, g * 1.15, bus=bus, rev=rev)
+
+
+def arp16(t, ch, sp, g=.08, oct_=12, n=16):
+    nt = arp_notes(ch)
+    for j in range(n): add(t + j * sp / 4, pluck(nt[j % 8] + oct_), (-.4, .4)[j % 2], g * 1.5 * (1 if j % 4 == 0 else .75), rev=.3)
+
+
+def ostinato(t, ch, sp, g=.14, n=16):
+    r = ROOT[ch] + 12
+    for j in range(n): add(t + j * sp / 4, spic(r + OST[j % 16]), (-.3, .3)[j % 2], g * 1.25 * (1 if j % 16 in OST_ACC else .55), rev=.2)
+
+
+def tabla_bar(t, sp, g=1.0):
+    for j, k in TABLA.items():
+        add(t + j * sp / 4, tabla(k), -.1 if k == "ge" else .25, {"ge": .34, "na": .3, "tin": .18}[k] * g * .63, rev=.15)
+
+
+def dhol_bar(t, sp, g=1.0):
+    for j in DAGGA: add(t + j * sp / 4, dhol("dagga"), -.15, .2 * g)
+    for j in TILLI: add(t + j * sp / 4, dhol("tilli"), .2, (.15 if j % 4 else .2) * g)
+
+
+def roll(t1, beats, sp, g0=.05, g1=.42, kind="snare"):
+    """A snare build that ends just before t1: eighths, then sixteenths, then thirty-seconds, louder and louder."""
+    n = int(round(beats * 8)); t0 = t1 - beats * sp
+    for k in range(n):
+        u = k / n; step = 4 if u < .45 else 2 if u < .8 else 1
+        if k % step == 0: add(t0 + k * sp / 8, drum(kind), (k % 2 - .5) * .15, g0 + (g1 - g0) * u ** 1.7, rev=.22)
+
+
+def toms(t1, sp, n=8, g=.45):
+    """A sixteenth-note tom fill from high to low, ending just before t1."""
+    for j in range(n):
+        add(t1 - (n - j) * sp / 4, tom((196, 165, 131, 98)[min(3, j * 4 // n)]), (.35, -.35)[j % 2], g * .6 * (.75 + .35 * j / n), rev=.25)
+
+
+def swell_to(t, d=1.5, g=.28): add(t - d, swell(d), 0, g, rev=.3)
+
+
+def hit(t, g=.5, big=False):
+    add(t, impact(4.0 if big else 3.0), 0, g, rev=.4); add(t, drum("crash"), .15, .3, rev=.35)
+
+
+def crash(t, g=.26, pan=.2): add(t, drum("crash"), pan, g, rev=.3)
+
+
+# ================================================================ PULSE
+# 0:00-0:18  the 3D opening: a ticking pulse, braams and strings build for seven bars; the drop lands on Jog Falls
+sp = BT.spb("open"); Ob = lambda n: BT.beat("open", n); DROP = Ob(28)
+for j in range(56): add(j * sp / 2, drum("tick"), (.25, -.25)[j % 2], .04 + .09 * j / 56)
+for b0, b1, ch, br in ((0, 3, "Bm", (35, 42, 47)), (3, 5, "G", (31, 38, 43)), (5, 6, "Em", (28, 35, 40)), (6, 7, "F#", (30, 37, 42))):
+    d = (b1 - b0) * 4 * sp
+    add(Ob(4 * b0), braam(br, round(min(4.0, d + .8), 2)), 0, .3 + .03 * b0, rev=.6)
+    add(Ob(4 * b0), saw_stack(CH[ch], round(d + .6, 2), 900 + 120 * b0, min(1.5, d / 3), .5), (-.2, .2)[b0 % 2], .34, rev=.8)
+for b, ch in zip(range(1, 7), ("Bm", "Bm", "G", "G", "Em", "F#")):
+    ostinato(Ob(4 * b), ch, sp, .07 + .02 * b)
+    for j in ((0, 6, 10) if b < 5 else (0, 3, 6, 10, 12, 14)) if b >= 3 else ():
+        add(Ob(4 * b) + j * sp / 4, tom(98 if j % 4 == 0 else 131), (-.2, .2)[j % 2], .6 * (.2 + .04 * (b - 3)), rev=.3)
+for q in range(16, 28): kick(Ob(q), .3 + .025 * (q - 16), pump=False)
+roll(DROP, 8, sp, .04, .4); add(Ob(20), riser(DROP - Ob(20)), 0, .32); swell_to(DROP, 1.4, .3)
+# the drop on Jog Falls (12.8): two bars of groove with the hero theme on piano
+hit(DROP, .6, big=True); add(DROP, braam((35, 42, 47), 3.5), 0, .42, rev=.5)
+for b, ch in enumerate(("Bm", "G")):
+    tb = Ob(28 + 4 * b)
+    chord_bar(tb, ch, sp, .45); four(tb, sp); hats(tb, sp); bass_off(tb, ch, sp); ostinato(tb, ch, sp, .13); arp16(tb, ch, sp, .07)
+four(Ob(36), sp, n=2); chord_bar(Ob(36), "D", sp, .42, bars=.5); bass_off(Ob(36), "D", sp, n=2); hats(Ob(36), sp, n=8)
+play(HERO[:7], DROP, sp, "piano", .28); play(HERO[:7], DROP, sp, "bell", .06, 12)
+# 16.9-18.0 into the Malenadu montage: a swell and a tom fill on the next section's beat
+nsp = BT.spb("nature"); add(16.95, whoosh(1.1), 0, .3); swell_to(18.0, 1.0, .22); toms(18.0, nsp, 6, .38)
+
+# 0:18-0:45.5  Malenadu and the great names: tabla and a four-on-the-floor pulse, bansuri, then the hero theme
+Nb = lambda n: BT.beat("nature", n); sp = nsp
+hit(18.0, .45)
+NPROG = ("Bm", "G", "D", "A") * 3 + ("Bm",)
+for b in range(13):
+    tb = Nb(4 * b); ch = NPROG[b]; full = b >= 4
+    chord_bar(tb, ch, sp, .42 if full else .3, cut=3000 if full else 2000)
+    bass_off(tb, ch, sp, 1.0 if full else .8); tabla_bar(tb, sp, .9 if full else 1.0)
+    four(tb, sp, .78 if full else .6, .56 if full else 0)
+    hats(tb, sp, 1.0 if full else .55, open_=full)
+    if full: arp16(tb, ch, sp, .07)
+    if b >= 8: ostinato(tb, ch, sp, .12)
+flute(NATURE, 18.0, sp, gain=.13)                                         # bars 0-3
+play(HERO, Nb(16), sp, "piano", .26); play(HERO, Nb(16), sp, "bell", .05, 12)   # bars 4-7
+flute(NATURE, Nb(32), sp, gain=.14)                                       # bars 8-11
+crash(Nb(8)); swell_to(Nb(14), .9, .16); crash(Nb(14), .18); crash(Nb(21)); crash(Nb(42))   # the cuts
+# the steel works (bar 13): a heavy hit, then two bars of build into the map
+VISL = Nb(52)
+add(VISL, impact(3.0), 0, .5, rev=.4); crash(VISL, .3, 0); add(VISL, braam((31, 38, 43), 3.6), 0, .4, rev=.5)
+chord_bar(VISL, "G", sp, .4, cut=1800); chord_bar(Nb(56), "F#", sp, .42, cut=2400)
+ostinato(VISL, "G", sp, .14); ostinato(Nb(56), "F#", sp, .16)
+bass_off(VISL, "G", sp); bass_off(Nb(56), "F#", sp)
+for q in range(52, 56): kick(Nb(q), .75)
+for q in range(8): kick(Nb(56 + q / 2), .55 + .03 * q)
+roll(45.5, 8, sp); add(VISL + .1, riser(45.5 - VISL - .1), 0, .35); swell_to(45.5, 1.6, .3)
+
+# 0:45.5-0:57.6  the constituency on the 3D map (150 bpm): pads and choir over a sixteenth-note pulse; a rising
+# pluck as the eight segments rise, a taiko and a piano note as each lights up (on the beat, every 0.4 s), big hits
+# for the seven segments in Shivamogga district, for Byndoor and when all eight are lit, then a build into the flash
+Mb = lambda n: BT.beat("map", n); sp = BT.spb("map")
+def mf(f): return 45.5 + (f - 1) / 30          # map frame -> film time (the map starts at MAP_AT, 30 fps)
+hit(45.5, .55, big=True); add(45.5, braam((35, 42, 47), 3.5), 0, .38, rev=.6)
+add(45.5, saw_stack(CH["Bm"], 5.4, 1500, 1.0, 1.5), -.15, .42, rev=.8)
+add(45.5, choir(CH["Bm"], 5.2), 0, .3, rev=.9); add(45.5, sub(47, 5.0), 0, .22)
+for i in range(8): add(mf(6 + 6 * i), pluck((71, 74, 78, 81, 83, 86, 88, 90)[i]), -.5 + i / 7, .13, rev=.5)
 add(46.1, whoosh(1.0), 0, .25); add(47.5, whoosh(1.2), -.2, .3)       # the title writes on, then glides to the corner
-for k in range(10):       # a quiet shaker pulse builds towards the sweep
-    add(46.9 + k * B1 / 2, drum("shaker"), .3, .06 + .012 * k)
-add(50.4, saw_stack(CH["G"], 3.6, 1900, .8, 1.5), .15, .5, rev=.8)
-add(50.4, choir(CH["G"], 3.5), 0, .35, rev=.9); add(50.4, sub(ROOT["G"] + 12, 3.4), 0, .3)
+for j in range(int((55.47 - Mb(2)) / (sp / 4))):                     # the pulse
+    tj = Mb(2) + j * sp / 4; add(tj, drum("hat"), .3, (.11 if j % 4 == 0 else .055) + .00025 * j)
+for j in range(int((55.47 - Mb(2)) / (sp / 2))):                     # low strings in eighths
+    tj = Mb(2) + j * sp / 2; r = 47 if tj < Mb(13) else 43 if tj < 53.8 else 50 if tj < 54.65 else 45
+    add(tj, spic(r + (12 if j % 4 == 2 else 0)), (-.25, .25)[j % 2], .1 + .03 * (tj > Mb(13)), rev=.2)
+for q in range(5, 13): kick(Mb(q), .36 + .025 * (q - 5), pump=False)
+for q in range(13, 21):
+    kick(Mb(q), .62, pump=False); add(Mb(q) + sp / 2, sub(43, round(sp / 2 * .9, 3)), 0, .22)
+add(Mb(13), saw_stack(CH["G"], 3.4, 1900, .5, 1.2), .15, .45, rev=.8)
+add(Mb(13), choir(CH["G"], 3.3), 0, .33, rev=.9); add(Mb(13), sub(43, 3.2), 0, .2)
 for i in range(8):        # each segment lights up
     tf = mf(150 + 12 * i + 3)
     add(tf, drum("taiko" if i % 2 == 0 else "taiko_hi"), (-.3, .3)[i % 2], .35 + .04 * i, rev=.35)
     add(tf, piano((74, 76, 78, 81, 83, 86, 88, 90)[i]), 0, .16 + .015 * i, rev=.5)
-add(53.8, impact(2.5), 0, .35, rev=.4)          # seven segments in Shivamogga district
-add(53.8, saw_stack(CH["D"], 3.2, 2200, .3, 1.5), 0, .45, rev=.7)
-add(53.8, choir(CH["D"], 3.0), 0, .35, rev=.9); add(53.8, sub(ROOT["D"] + 12, 2.8), 0, .3)
-add(54.65, drum("taiko"), .2, .4, rev=.3)        # and Byndoor in Udupi district
-add(54.65, saw_stack(CH["A"], 1.4, 2200, .2, 1.0), .1, .35, rev=.7)
-add(55.47, impact(4.0), 0, .55, rev=.5); add(55.47, drum("crash"), 0, .3, rev=.4)   # all eight lit
-add(55.47, saw_stack(CH["D"] + (74,), 2.6, 2600, .05, 1.6), 0, .55, rev=.8)
-add(55.47, choir(CH["D"], 2.4), 0, .45, rev=.9)
-add(55.6, riser(2.0), 0, .35)
-add(57.6, impact(), 0, .5, rev=.4); add(57.6, drum("crash"), 0, .3, rev=.3)
-# 0:57.6-1:18  B Y Raghavendra: beat and hook
-dawn(57.6, 78.0, 1.0, groove=1, hook=True)
-add(74.6, riser(3.4), 0, .35)
+add(53.8, impact(2.5), 0, .38, rev=.4); crash(53.8, .22)               # seven segments in Shivamogga district
+add(53.8, saw_stack(CH["D"], 3.2, 2200, .2, 1.5), 0, .45, rev=.7)
+add(53.8, choir(CH["D"], 3.0), 0, .35, rev=.9); add(53.8, sub(50, 2.8), 0, .25)
+add(54.65, drum("taiko"), .2, .45, rev=.3); add(54.65, brass(CH["A"], .5), 0, .25, rev=.4)   # and Byndoor in Udupi district
+add(54.65, saw_stack(CH["A"], 1.4, 2200, .1, 1.0), .1, .35, rev=.7)
+add(55.47, impact(4.0), 0, .55, rev=.5); crash(55.47, .3, 0)          # all eight lit
+add(55.47, saw_stack(CH["D"] + (74,), 2.4, 2600, .05, 1.4), 0, .5, rev=.8); add(55.47, brass(CH["D"], .7), 0, .3, rev=.5)
+add(55.47, choir(CH["D"], 2.3), 0, .42, rev=.9)
+roll(57.6, 5, sp, .05, .42); add(55.6, riser(2.0), 0, .36); swell_to(57.6, 1.2, .26)
 
-# ================================================================ RESOLVE
-B2 = 60 / 90; BAR2 = 4 * B2
-def resolve(t0, t1, level, full=False):
-    prog = ("D", "A", "Bm", "G"); t = t0; i = 0
-    while t < t1 - .01:
-        ch = prog[(i // 2) % 4]
-        if i % 2 == 0:
-            add(t, saw_stack(tuple(m - 12 for m in CH[ch]) + CH[ch][:1], round(2 * BAR2 + 1.4, 3), 3200, .5, 1.2, 4, .008, .004), 0, .5 * level, rev=.5)
-            add(t, choir(CH[ch], round(2 * BAR2 + 1.4, 3)), 0, .5 * level, rev=.8)
-            add(t, sub(ROOT[ch] + 12, round(2 * BAR2 * .97, 3)), 0, .3 * level)
-        for j in range(8):  # string ostinato
-            tj = t + j * B2 / 2
-            if tj < t1: add(tj, stab(CH[ch][0] - 12 + (7 if j % 4 == 3 else 0)), (-.35, .35)[j % 2], .17 * level, rev=.3)
-        for j, kind in [(0, "taiko"), (3, "taiko_hi"), (4, "taiko"), (6, "taiko_hi"), (7, "taiko_hi")]:
-            tj = t + j * B2 / 2
-            if tj < t1: add(tj, drum(kind), (-.2, .2)[j % 2], (.55 if kind == "taiko" else .35) * level, rev=.35)
-        if full:
-            for b in range(4):
-                add(t + b * B2, drum("kick"), 0, .45 * level)
-                if b in (1, 3): add(t + b * B2, drum("snare"), .05, .4 * level, rev=.4)
-        t += BAR2; i += 1
+# 0:57.6-1:18  B. Y. Raghavendra: the window opens on a hit; each akshara (letter) of the name drops in on a
+# sixteenth-note tom; the groove and the hero theme come in with the light sweep, and grow with the bio
+Ib = lambda n: BT.beat("intro", n); sp = BT.spb("intro")
+hit(57.6, .6, big=True); add(57.6, braam((38, 45, 50), 3.0), 0, .4, rev=.6)
+for k, m in enumerate((86, 90, 93)): add(57.6 + .08 * k, bell(m), 0, .07, rev=.7)     # the window's bright edges
+add(57.6, saw_stack(CH["Bm"], round(8 * sp + .3, 3), 1300, .4, .5), 0, .32, rev=.7)
+ostinato(Ib(0), "Bm", sp, .11); ostinato(Ib(4), "Bm", sp, .13)
+for j in range(16): add(Ib(j / 2), drum("tick"), .25, .05 + .002 * j)
+add(Ib(1) - .35, whoosh(.9), 0, .22)                                  # ಬಿ. ವೈ. tracks in
+for k in range(11):       # Kannada aksharas fall on eighths, English letters on sixteenths: both land on these toms
+    tk = Ib(4 + k / 4)
+    add(tk, tom((98, 104, 110, 123, 131, 147, 156, 165, 185, 196, 220)[k]), -.3 + .06 * k, .65 * (.2 + .025 * k + (.07 if k % 2 == 0 else 0)), rev=.3)
+    if k % 2 == 0: add(tk, bell((86, 88, 90, 93, 95, 98)[k // 2]), 0, .06, rev=.5)
+add(Ib(4), riser(4 * sp), 0, .28); swell_to(Ib(8), 1.2, .28)
+IPROG = {2: "D", 3: "A", 4: "Bm", 5: "G", 6: "D", 7: "A", 8: "Bm", 9: "G"}
+for b in range(2, 10):    # the light sweep (bar 2) brings in the groove
+    tb = Ib(4 * b); ch = IPROG[b]
+    chord_bar(tb, ch, sp, .45); bass_off(tb, ch, sp); hats(tb, sp, open_=b >= 3); four(tb, sp)
+    ostinato(tb, ch, sp, .1)
+    if b >= 6: arp16(tb, ch, sp, .07)
+    if b >= 7: dhol_bar(tb, sp, .8)
+hit(Ib(8), .45); add(Ib(8), bell(98), 0, .07, rev=.6)
+toms(Ib(12), sp, 4, .32); crash(Ib(12), .22); add(Ib(12) + .35 - .6, whoosh(1.2), 0, .35)   # the photo card turns
+play(HERO, Ib(12), sp, "piano", .26); play(HERO, Ib(12), sp, "brass", .09, -12)              # bars 3-6
+crash(Ib(28), .3); flute(NATURE, Ib(28), sp, gain=.13)                                        # the temple: bars 7-10
+crash(Ib(38), .24)                                                                            # the party meeting
+# bar 10: build into the march
+chord_bar(Ib(40), "A", sp, .42, cut=2000); ostinato(Ib(40), "A", sp, .14, 14)
+for q in range(7): kick(Ib(40 + q / 2), .55 + .04 * q)
+roll(78.0, 4, sp); add(Ib(40), riser(78.0 - Ib(40)), 0, .36); swell_to(78.0, 1.4, .3)
 
-# 1:18-1:38  RSS: resolve and devotion
-add(78.0, impact(), 0, .55, rev=.4); add(78.0, drum("crash"), 0, .3, rev=.3)
-resolve(78.0, 98.0, .95)
-flute([(62, 2), (66, 2), (69, 2), (71, 2), (74, 4), (71, 2), (69, 2), (66, 4)], 80.7, B2, gain=.12)
-flute([(69, 2), (71, 2), (74, 2), (76, 2), (74, 4), (71, 2), (69, 2), (74, 6)], 89.6, B2, gain=.12)
-add(95.5, riser(2.5), 0, .3)
+# ================================================================ MARCH
+# 1:18-1:38  the RSS: a march at 120 bpm
+Rb = lambda n: BT.beat("rss", n); sp = BT.spb("rss")
+hit(78.0, .55, big=True); add(78.0, drum("taiko"), 0, .5, rev=.35)
+RPROG = ("D", "A", "Bm", "G", "D", "A", "Bm", "G", "Em", "A")
+SN_A = (1, 0, .45, .45, .9, 0, .45, 0, 1, .45, .45, .45, .9, 0, .7, .7)
+SN_B = (1, 0, .45, .45, .9, 0, .45, 0, 1, 0, .9, 0, .55, .6, .7, .8)
+for b in range(10):
+    tb = Rb(4 * b); ch = RPROG[b]
+    for q in (0, 2): kick(Rb(4 * b + q), .7, pump=False)
+    add(tb, drum("taiko"), -.1, .38, rev=.3); add(tb + 3 * sp, drum("taiko_hi"), .1, .2, rev=.3)
+    if b < 9:
+        for j, v in enumerate(SN_B if b % 4 == 3 or b == 8 else SN_A):
+            if v: add(tb + j * sp / 4, drum("snare"), (.1, -.1)[j % 2], .3 * v, rev=.2)
+    for q in range(4): add(tb + (q + .5) * sp, drum("hat"), .3, .1)
+    add(tb, brass(CH[ch], .42), 0, .34, rev=.4); add(tb + 2.5 * sp, brass(CH[ch], .3), 0, .2, rev=.4)
+    add(tb, saw_stack(tuple(m - 12 for m in CH[ch]) + CH[ch][:1], round(4 * sp + .4, 3), 2600, .08, .35, 4, .008, .004), 0, .32, rev=.5)
+    if b >= 4: add(tb, choir(CH[ch], round(4 * sp + .5, 3)), 0, .34, rev=.8)
+    add(tb, sub(ROOT[ch] + 12, .9), 0, .3); add(tb + 2 * sp, sub(ROOT[ch] + 19, .9), 0, .25)    # the root, then the fifth
+for t_ in (Rb(10), Rb(20), Rb(30)): crash(t_, .28)                     # the cuts
+flute(MARCH1, Rb(8), sp, gain=.14); flute(MARCH2, Rb(24), sp, gain=.14)
+roll(98.0, 4, sp, .06, .45); add(Rb(32), riser(98.0 - Rb(32)), 0, .35); swell_to(98.0, 1.5, .3)
 
-# 1:38-2:08  the journey continues, building to "Raganna"
-add(98.0, impact(), 0, .45, rev=.4)
-dawn(98.0, 118.0, 1.0, groove=1, hook=True)
-dawn(118.0, 123.8, 1.05, groove=2, hook=False)
-add(120.8, riser(3.0), 0, .4)
-# 2:03.8  ನಮ್ಮ ‘ರಾಗಣ್ಣ’: the hit lands on the flash; ನಮ್ಮ and each akshara of ‘ರಾಗಣ್ಣ’ land on one piano note
-add(123.8, impact(4.0), 0, .65, rev=.5); add(123.8, drum("crash"), 0, .35, rev=.4)
-add(123.8, saw_stack(CH["D"] + (74,), 4.8, 3000, .05, 2.5), 0, .7, rev=.8)
-add(123.8, choir(CH["D"], 4.6), 0, .5, rev=.8)
-for k, m in enumerate([74, 78, 81, 86]): add(124.0 + k * .45, piano(m), 0, .28, rev=.6)
-add(125.4, drum("taiko"), 0, .3, rev=.4)
-add(125.2, riser(2.8), 0, .4)
+# ================================================================ PULSE
+# 1:38-2:03.8  the journey: a driving hybrid groove, the hero theme, a crash on each cut, building to ನಮ್ಮ ‘ರಾಗಣ್ಣ’
+Jb = lambda n: BT.beat("journey", n); sp = BT.spb("journey")
+hit(98.0, .55, big=True); add(98.0, braam((35, 42, 47), 3.0), 0, .38, rev=.5)
+JPROG = P1 * 3 + ("G", "A")
+for b in range(14):
+    tb = Jb(4 * b); ch = JPROG[b]; n16 = 12 if b == 13 else 16
+    if b < 12:
+        for q in (0, 1.5, 2): kick(Jb(4 * b + q), .75, pump=False)
+        for q in (1, 3): add(Jb(4 * b + q), drum("snare"), .05, .44, rev=.3); add(Jb(4 * b + q), drum("clap"), -.05, .22, rev=.2)
+        for h in range(8): add(tb + h * sp / 2, drum("ohat" if h % 2 else "hat"), .3, .1 if h % 2 else .16)
+    elif b == 12:
+        for q in range(4): kick(Jb(48 + q), .7, pump=False)
+    else:
+        for q in range(6): kick(Jb(52 + q / 2), .6 + .05 * q, pump=False)
+    ostinato(tb, ch, sp, .13, n16)
+    for e in range(n16 // 2): add(tb + e * sp / 2, sub(ROOT[ch] + 12 + (12 if e % 4 == 3 else 0), round(sp / 2 * .85, 4)), 0, .25)
+    add(tb, saw_stack(CH[ch], round(4 * sp * n16 / 16 + .1, 3), 2400, .05, .15, 5, .011), 0, .34, rev=.5)
+    if 2 <= b < 12 and b % 2 == 0: arp16(tb, ch, sp, .06, n=32)
+play(HERO, Jb(8), sp, "piano", .26)                                    # bars 2-5
+flute(HERO, Jb(24), sp, gain=.13)                                       # bars 6-9 (the hard times: Covid)
+play(HERO, Jb(40), sp, "piano", .28); play(HERO, Jb(40), sp, "brass", .1, -12)    # bars 10-13
+for t_ in (Jb(22), Jb(30), Jb(36), Jb(44)): crash(t_, .27)            # the cuts
+roll(Jb(55), 7, sp, .05, .44); add(Jb(48), riser(123.8 - Jb(48)), 0, .4); swell_to(123.8, 1.5, .32)
 
-# ================================================================ RISE
-BEAT = 0.5625; BAR = 4 * BEAT        # 106.67 bpm: one chapter = 22.5 s = 10 bars
-FHOOK = [[(78, .5), (81, .5), (83, 1), (81, .5), (78, .5), (76, 1)], [(74, .5), (76, .5), (78, 1), (76, 2)],
-         [(78, .5), (81, .5), (83, .5), (86, .5), (83, 1), (81, 1)], [(78, 1), (76, .5), (74, .5), (76, 2)]]
-kicks = []
+# 2:03.8  ನಮ್ಮ ‘ರಾಗಣ್ಣ’: the hit on the flash; ನಮ್ಮ and each akshara of ‘ರಾಗಣ್ಣ’ land on a piano note and a taiko;
+# the burst of light on a stab; then a build into the chapters
+R0 = 123.8
+hit(R0, .7, big=True); add(R0, braam((38, 45, 50), 4.0), 0, .5, rev=.6)
+add(R0, saw_stack(CH["D"] + (74,), 4.8, 3000, .05, 2.5), 0, .55, rev=.8)
+add(R0, choir(CH["D"], 4.6), 0, .5, rev=.8); add(R0, sub(38, 2.0), 0, .28)
+for k, m in enumerate((74, 78, 81, 86)):
+    tk = BT.beat("raganna", 1 + k)
+    add(tk, piano(m), 0, .3, rev=.6); add(tk, bell(m + 12), 0, .08, rev=.6)
+    add(tk, drum("taiko" if k % 2 == 0 else "taiko_hi"), (-.2, .2)[k % 2], .3 + .05 * k, rev=.3)
+TB = BT.beat("raganna", 5)
+crash(TB, .3, 0); kick(TB, .8, pump=False); add(TB, brass(CH["D"], .6), 0, .36, rev=.4); add(TB, drum("clap"), 0, .4, rev=.3)
+csp = BT.spb("chapters")
+for q in range(4): kick(128.0 - (4 - q) * csp, .6 + .05 * q, pump=False)
+roll(128.0, 4, csp); add(TB, riser(128.0 - TB), 0, .38); swell_to(128.0, 1.4, .3)
+
+# ================================================================ DRIVE
+# 2:08-5:08  eight development chapters of 12 bars at 128 bpm: bars 0-1 build under the title card, bars 2-11 drop
 for c in range(8):
-    T = 128.0 + 22.5 * c
-    add(T, impact(), 0, .55, rev=.35); add(T, drum("crash"), (-.2, .2)[c % 2], .32, rev=.3)
-    # bars 0-1: title card, breathing space with filtered chords
-    add(T, saw_stack(CH["Bm"], round(2 * BAR + .5, 3), 1200, .2, .4), 0, .45, rev=.6)
-    for j in range(16):
-        add(T + j * BEAT / 2, pluck(arp_notes("Bm")[j % 8] + 12), (-.3, .3)[j % 2], .09 + .05 * j / 16, rev=.4)
-    add(T + BAR, riser(BAR), 0, .28)
-    # bars 2-9: the drop
-    for b in range(8):
-        tb = T + (2 + b) * BAR; ch = ("Bm", "G", "D", "A")[b // 2]
-        if b % 2 == 0:
-            add(tb, saw_stack(CH[ch], round(2 * BAR, 3), 3000, .02, .1, 5, .013), 0, .55, bus="pump", rev=.35)
-        for q in range(8):   # bass: offbeat eighths, octave pop
-            add(tb + q * BEAT / 2, sub(ROOT[ch] + 12 + (12 if q % 4 == 3 else 0), round(BEAT / 2 * .9, 3)), 0, .3 if q % 2 else .18, bus="pump")
-        for q in range(4):
-            tq = tb + q * BEAT; kicks.append(tq)
-            add(tq, drum("kick"), 0, .8)
-            if q in (1, 3): add(tq, drum("clap"), .05, .45, rev=.25)
-            add(tq + BEAT / 2, drum("ohat"), .25, .3)
-            for h in range(4): add(tq + h * BEAT / 4, drum("hat"), .35, (.22 if h % 2 else .14))
-        if c >= 2 or b >= 4:
-            for j in range(16):   # sixteenth-note pluck arpeggio
-                add(tb + j * BEAT / 4, pluck(arp_notes(ch)[j % 8] + 12), (-.4, .4)[j % 2], .1, rev=.3)
-        if (c % 2 == 1 or c >= 4) and b >= 4:
-            if b % 2 == 0:
-                hk = FHOOK[(b - 4) // 2 * 2 % 4] + FHOOK[((b - 4) // 2 * 2 + 1) % 4]
-                flute(hk, tb, BEAT, gain=.13)
-    # last bar: snare build into the next chapter
-    for j in range(8): add(T + 9 * BAR + 2 * BEAT + j * BEAT / 4, drum("snare"), 0, .12 + .04 * j)
-    add(T + 9 * BAR, riser(BAR), 0, .25)
+    cb = lambda n, b=0, c=c: BT.chapter(c, n, b); T = cb(0); prog = P1 if c % 2 == 0 else P2; sp = csp
+    # bars 0-1: the title card
+    hit(T, .48); add(T, braam(tuple(ROOT[prog[0]] + i for i in (0, 7, 12)), 3.0), 0, .3, rev=.5)
+    add(T, saw_stack(CH[prog[0]], round(4 * sp + .1, 3), 1200, .05, .3), 0, .36, rev=.6)
+    add(cb(1), saw_stack(CH[prog[1]], round(4 * sp + .1, 3), 1700, .05, .3), 0, .38, rev=.6)
+    for b in (0, 1):
+        arp16(cb(b), prog[b], sp, .05 + .02 * b)
+        for q in (1, 3): add(cb(b, q), drum("clap"), .05, .3 + .06 * b, rev=.35)
+    add(cb(0, 1) - .3, whoosh(.8), 0, .2); add(cb(0, 1), bell(86 if c % 2 == 0 else 88), 0, .07, rev=.6)   # the title builds
+    for q in range(4): kick(cb(1, q), .5 + .06 * q)
+    roll(cb(2), 4, sp, .04, .38); add(cb(1), riser(4 * sp), 0, .32); swell_to(cb(2), 1.2, .26)
+    # bars 2-11: the drop
+    for b in range(2, 12):
+        tb = cb(b); ch = prog[(b - 2) % 4]; half = c == 4 and b < 6
+        chord_bar(tb, ch, sp, .5); bass_off(tb, ch, sp)
+        if half:     # chapter 5 opens in half time: kick on 1 and the and of 3, a big snare on 3
+            kick(tb, .82); kick(cb(b, 2.5), .7)
+            add(cb(b, 2), drum("snare"), 0, .5, rev=.5); add(cb(b, 2), drum("clap"), .05, .35, rev=.4)
+        else:
+            four(tb, sp, .82, n=2 if b == 11 else 4)
+        hats(tb, sp, open_=b != 11)
+        if c >= 1 or b >= 4: arp16(tb, ch, sp, .075)
+        if c in (1, 2, 5, 6, 7) and b >= 4: dhol_bar(tb, sp, .8)
+        if c in (2, 5) and b < 6:
+            for q in range(4): add(cb(b, q + .5), brass(CH[ch], .2), 0, .16, rev=.3)
+        if c in (3, 6, 7): add(tb, choir(CH[ch], round(4 * sp + .4, 3)), 0, .22, rev=.8)
+    toms(cb(12), sp, 8, .42); add(cb(11, 2), riser(2 * sp), 0, .28)    # into the next chapter
+    # the hook
+    if c == 2: flute(NATURE, cb(2), sp, gain=.12)
+    if c == 6: play(HERO, cb(2), sp, "lead", .12, 12)
+    if c % 2 == 0: play(DRIVE, cb(6), sp, "lead", .15)
+    else: flute(DRIVE, cb(6), sp, gain=.14)
+    if c == 4: play(DRIVE, cb(6), sp, "piano", .14)
+    if c >= 6: play(DRIVE, cb(6), sp, "lead" if c % 2 else "bell", .1 if c % 2 else .06, -12 if c % 2 else 12)
+    # a crash on every photo cut
+    for bb in BT.CUTS[BT.PHOTOS[c]]:
+        crash(cb(bb), .27, (-.2, .2)[bb % 2])
+        if bb > 2: swell_to(cb(bb), .8, .12)
 
+# ================================================================ MARCH (closing)
+# 5:08-5:23  the montage, one photo every two beats; 5:23 the final card
+Cb = lambda n: BT.beat("closing", n); sp = BT.spb("closing")
+hit(308.0, .6, big=True); add(308.0, braam((38, 45, 50), 3.0), 0, .4, rev=.5)
+CPROG = ("D", "A", "Bm", "G", "D", "A", "G", "A")
+for b in range(8):
+    tb = Cb(4 * b); ch = CPROG[b]; nq = 4 if b < 7 else 2
+    four(tb, sp, .8, n=nq); hats(tb, sp, n=4 * nq); bass_off(tb, ch, sp, n=nq)
+    chord_bar(tb, ch, sp, .42, bars=nq / 4); ostinato(tb, ch, sp, .1, 4 * nq)
+    add(tb, drum("taiko"), -.1, .34, rev=.3); add(tb, brass(CH[ch], .45), 0, .3, rev=.4)
+    add(tb, choir(CH[ch], round(nq * sp + .5, 3)), 0, .34, rev=.8)
+    if b >= 2: dhol_bar(tb, sp, .7)
+for i in range(15): add(308.0 + i, drum("taiko_hi"), (-.25, .25)[i % 2], .18, rev=.3)   # each cut of the montage
+for t_ in (312.0, 316.0, 320.0): crash(t_, .26)
+play(HERO, Cb(4), sp, "piano", .26); play(HERO, Cb(4), sp, "brass", .12, -12)
+flute(MARCH1[:4], Cb(20), sp, gain=.12)
+roll(323.0, 4, sp, .06, .45); add(321.0, riser(2.0), 0, .4); swell_to(323.0, 1.5, .32)
+# 5:23-5:33  the final card: one big chord and the theme on the piano
+F0 = 323.0
+hit(F0, .7, big=True); add(F0, braam((38, 45, 50), 5.0), 0, .42, rev=.7)
+add(F0, saw_stack(CH["D"] + (74, 78), 10.0, 2600, .05, 4.0), 0, .6, rev=.9)
+add(F0, choir(CH["D"], 9.8), 0, .5, rev=.9); add(F0, sub(38, 6.0), 0, .26)
+FIN = [(74, 1), (78, 1), (81, 2), (79, 1), (78, 1), (74, 2), (86, 4)]
+tm = F0 + .5
+for m, b in FIN: add(tm, piano(m), 0, .3, rev=.7); add(tm, bell(m + 12), 0, .05, rev=.7); tm += b * .5
+
+# ---------------------------------------------------------------- sidechain, reverb and master
 pump = np.ones(N)
-for k in kicks:
-    i = int(k * SR); m = min(N, i + int(BEAT * SR)); u = np.arange(m - i) / SR
+for k in KICKS:
+    i = int(round(k * SLOW * SR)); m = min(N, i + int(.45 * SR)); u = np.arange(m - i) / SR
     pump[i:m] = np.minimum(pump[i:m], 1 - .65 * np.exp(-u / .09))
 BUS["dry"] += BUS["pump"] * pump[:, None]; BUS["rev"] += BUS["pump"] * pump[:, None] * .3
-
-# ================================================================ RESOLVE (closing)
-# 5:08-5:33  closing: the montage, then the final card
-add(308.0, impact(), 0, .6, rev=.4); add(308.0, drum("crash"), 0, .35, rev=.3)
-resolve(308.0, 323.0, 1.0, full=True)
-tm = 313.4
-for m, b in sum(HOOK, []):
-    if tm > 322.5: break
-    add(tm, piano(m), .1, .3, rev=.5); tm += b * B2
-add(320.4, riser(2.6), 0, .4)
-add(323.0, impact(5.0), 0, .7, rev=.6); add(323.0, drum("crash"), 0, .4, rev=.5)
-add(323.0, saw_stack(CH["D"] + (74, 78), 10.0, 2600, .05, 4.0), 0, .7, rev=.9)
-add(323.0, choir(CH["D"], 9.8), 0, .55, rev=.9)
-add(323.0, sub(38, 6.0), 0, .3)
-FIN = [(74, 1), (78, 1), (81, 2), (79, 1), (78, 1), (74, 2), (86, 4)]
-for k, (m, b) in enumerate(FIN):
-    add(323.6 + sum(x[1] for x in FIN[:k]) * .55, piano(m), 0, .3, rev=.7)
-
-# ---------------------------------------------------------------- reverb and master
-ir_t = tt(2.8); irs = []
+ir_t = tt(2.6); irs = []
 for _ in range(2):
-    ir = rng.standard_normal(len(ir_t)) * np.exp(-ir_t / .7); ir = lp(ir, 6000); ir[:int(.02 * SR)] *= np.linspace(0, 1, int(.02 * SR))
+    ir = rng.standard_normal(len(ir_t)) * np.exp(-ir_t / .6); ir = lp(ir, 6000); ir[:int(.02 * SR)] *= np.linspace(0, 1, int(.02 * SR))
     irs.append(ir / np.sqrt((ir ** 2).sum()) * .35)
 wet = np.stack([fftconvolve(BUS["rev"][:, c], irs[c])[:N] for c in range(2)], 1)
 mix = BUS["dry"] + wet
-# gentle bus compression and limiting
-env = np.convolve(np.abs(mix).mean(1), np.ones(2205) / 2205, "same")
+mix[:, 0] = hp(mix[:, 0], 28); mix[:, 1] = hp(mix[:, 1], 28)           # nothing below hearing
+env = np.convolve(np.abs(mix).mean(1), np.ones(2205) / 2205, "same")    # gentle bus compression
 g = 1 / (1 + np.maximum(env / (np.percentile(env, 90) + 1e-9) - 1, 0) * .5)
 mix *= g[:, None]
 t = np.arange(N) / SR
-mix *= (np.clip(t / .3, 0, 1) * np.clip((DUR - t) / 2.0, 0, 1))[:, None]
+mix *= (np.clip(t / .05, 0, 1) * np.clip((DUR - t) / 2.0, 0, 1))[:, None]
 mix = np.tanh(mix / np.abs(mix).max() * 1.6) / np.tanh(1.6) * .89
 with wave.open(V + "music.wav", "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)

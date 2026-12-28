@@ -5,18 +5,20 @@ make_share.sh then makes the smaller copies and the zip files for sharing."""
 import os, sys, bpy
 
 V = os.path.dirname(os.path.abspath(__file__)) + "/"
+sys.path.insert(0, V); import beats
+NF = round(333 * 30 * beats.SLOW)     # 12488 frames (6:56), as compose.TOTAL
 EN = "--lang" in sys.argv and sys.argv[sys.argv.index("--lang") + 1] == "en"
 FR = V + ("frames_en/" if EN else "frames/")
 files = sorted(f for f in os.listdir(FR) if f.endswith(".jpg"))
 import sys
 TEST = "--test" in sys.argv
-if TEST: files = files[:9990]
-else: assert len(files) == 9990, f"expected 9990 frames, found {len(files)}"
+if TEST: files = files[:NF]
+else: assert len(files) == NF, f"expected {NF} frames, found {len(files)}"
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1920, 1080, 100
-sc.render.fps = 30; sc.frame_start, sc.frame_end = 1, 9990
+sc.render.fps = 30; sc.frame_start, sc.frame_end = 1, NF
 ed = sc.sequence_editor_create()
 
 img = ed.strips.new_image("film", FR + files[0], 1, 1 if not TEST else 1, fit_method="ORIGINAL")

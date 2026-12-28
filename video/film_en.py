@@ -33,9 +33,8 @@ EN = {
     "ಎರಡು ಜಿಲ್ಲೆಗಳ ಎಂಟು ವಿಧಾನಸಭಾ ಕ್ಷೇತ್ರಗಳು ಸೇರಿ": "Eight assembly segments across two districts make up",
     "ಒಂದು ಲೋಕಸಭಾ ಕ್ಷೇತ್ರ": "one Lok Sabha constituency",
     # "from and for the land of this prosperous Malenadu"
-    "ಈ ಸಮೃದ್ಧ ಮಲೆನಾಡಿನ": "From and for the land",
-    "ನೆಲದಿಂದ,": "of this prosperous",
-    "ಈ ನೆಲಕ್ಕಾಗಿ": "Malenadu",
+    "ಈ ಸಮೃದ್ಧ ಮಲೆನಾಡಿನ ನೆಲದಿಂದ,": "From and for the land of",
+    "ಈ ನೆಲಕ್ಕಾಗಿ": "this prosperous Malenadu",
     # four Lok Sabha terms (website: "15th, 16th, 17th & 18th Lok Sabha")
     "15ನೇ": "15th", "16ನೇ": "16th", "17ನೇ": "17th", "18ನೇ ಲೋಕಸಭೆ": "18th Lok Sabha",
     # journey
@@ -119,4 +118,4 @@ EN = {
     "ಕೆರೆಗಳಿಗೆ": "tanks",
     "ಕೋಟಿ": "crore",
 }
-EN.update({"ಮಲೆನಾಡು": "MALENADU", "ರಾಘವೇಂದ್ರ": "RAGHAVENDRA", "ಬಿ. ವೈ.": "B. Y."})
+EN.update({"ಮಲೆನಾಡು": "MALENADU", "ರಾಘವೇಂದ್ರ": "Raghavendra", "ಬಿ. ವೈ.": "B. Y."})

@@ -7,7 +7,7 @@ import compose as c
 out = []
 def keep(t0, t1, lo, hi, shift=0.0):
     t0, t1 = max(t0, lo), min(t1, hi)
-    if t1 > t0: out.append([int((t0 + shift) * c.FPS), min(c.TOTAL - 1, int((t1 + shift) * c.FPS) + 1)])
+    if t1 > t0: out.append([int((t0 + shift) * c.FPS * c.SLOW), min(c.TOTAL - 1, int((t1 + shift) * c.FPS * c.SLOW) + 1)])
 for lst, part in ((c.overlays, "main"), (c.intro_parts[1], "intro"), (c.rss_parts[1], "rss")):
     for o in lst:
         if isinstance(o, c.Lotus3D): t0, t1 = o.t0, o.t1

@@ -111,18 +111,29 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
   - **Kuppalli photo:** the printed watermark was cropped off; the photographer keeps the on-screen credit "ಚಿತ್ರ: ಗೌತಮ್ ಅಪ್ಪಿ". The Sir M. Visvesvaraya portrait was cropped above a printed caption that gave a wrong birth year (1860).
   - **Music** re-timed to 5:33, with a new passage for the map: a taiko hit and a rising note as each segment lights up, one big hit when all eight are lit.
   - **Proofreading:** "2009ಕ್ಕೂ ಮೊದಲು 8–10 ರೈಲುಗಳು" (the website says *before* 2009), "100 ಹಾಸಿಗೆಗಳ", "7 ಏತ ನೀರಾವರಿ ಯೋಜನೆಗಳು", "ಸುಮಾರು ₹8,846 ಕೋಟಿ" (the website says *about*), "ಕಾಡೆಮ್ಮೆ ಸಫಾರಿ" and "ರಾ.ಹೆ.-766ಸಿ" (the website's Kannada), "ಸ್ಥಳೀಯವಾಗಿ ವಿತರಿಸಿದ ಪಾಸ್‌ಪೋರ್ಟ್‌ಗಳು" (the website: *passports issued locally*), and the initials written the same way everywhere ("ಬಿ. ಎಸ್.", "ಬಿ. ವೈ.").
+- **Round 4:**
+  - **Name reveal (0:58):** redesigned so that nothing covers his name. He steps out of a lit window frame (his photo is cut out with its own matte; the area outside the window is the same photo, dimmed and blurred), with a rim light, rays behind him and his shadow on the frame. Beside him, "ಬಿ. ವೈ." tracks in and ರಾಘವೇಂದ್ರ drops in akshara by akshara in gold (letter by letter in English), then a light sweep with a lens flare runs through it. On the next bar the frame turns over to the Lok Sabha photo and the name moves up above the lotus and his details.
+  - **Music:** the slow score was replaced by a fast one (120 to 150 bpm instead of 84 to 107): *Pulse*, *March* and *Drive*, built on a tempo map (`beats.py`) that the picture follows, so the cuts, titles and hits land on the beat.
+  - **More effects:** five new transitions (a lotus opening with a gold rim, a glowing burn-through, spin zoom, colour split, a slit of light); titles that build akshara by akshara with a light sweep and flare (Kuvempu, "ಒಂದು ಲೋಕಸಭಾ ಕ್ಷೇತ್ರ", "ಸಂಕಷ್ಟದಲ್ಲಿ ಜನರ ಜೊತೆ" and every chapter title); light rays behind the chapter lotus; a flare when each counter lands; a slight push of the picture on the bar lines; in each chapter the photos change on bar lines and the facts arrive on beats.
+- **Round 5:**
+  - **His introduction (0:58), made official:** his portrait is a framed print on the right of a dark stage, over the constituency map from the shot before, out of focus and dimmed. On the hit a thin gold border draws round the frame and the photo fades up as a light passes over it. On the left the 3D lotus blooms, "ಬಿ. ವೈ." rises word by word and ರಾಘವೇಂದ್ರ rises akshara by akshara on the drum roll (letter by letter in English), in white; on the groove a saffron rule draws under it and "ಈ ಸಮೃದ್ಧ ಮಲೆನಾಡಿನ ನೆಲದಿಂದ, ಈ ನೆಲಕ್ಕಾಗಿ" writes on. The print then turns over in 3D to him speaking in the Lok Sabha and his details build: MP for Shivamogga, born 16 August 1973 in Shikaripura, the 15th to 18th Lok Sabha. There is no cut-out, rays, lens flare or gold shine.
+  - **No quick zooms:** the push of the picture on the bar lines is gone, and so are the transitions that zoomed in and out (zoom blur, spin zoom, colour split, stretch, push-through, and the zoom inside the light flash), along with the whip pan, the burn-through and the cube turn, whose camera pulled back. Cuts now use a dissolve, a slide with a gold seam, a diagonal wipe, a 3D page turn, the lotus opening, an iris, a slit of light or a dip through warm light. Photo prints turn gently into place without overshooting or stretching; titles rise softly into place instead of popping in, with no lens flare; counters roll up without popping. The closing montage uses dissolves, slides and wipes, with slower moves.
 
-## The film as built (5:33)
+- **Round 6 (film now 6:56):**
+  - **Slower pace:** the whole film plays 1.25 times slower: every shot stays on screen longer, and every transition, title, counter and camera move takes longer. The score slows with it (about 104 bpm in place of 130): the same tunes and instruments, made again at the new tempo, so the cuts still land on the beat. The Blender sequences (the 3D opening, the map and the lotus) were not rendered again; frames that fall between two rendered frames are blended from both, and the map labels follow the same in-between positions.
+  - **Tourism chapter:** the gaur and the lioness both face left, where the facts panel and the Kodachadri–Kollur route are drawn, so their faces were hidden. Their photos are now framed prints on the right, as in the other chapters, with both faces in the clear.
+
+## The film as built (6:56)
 
 | Time | Section |
 |---|---|
-| 0:00–0:45 | Opening: 3D ಶಿವಮೊಗ್ಗ and Jog Falls, Malenadu, Kuvempu, Sir M. Visvesvaraya and the VISL gate |
-| 0:45–0:58 | The Shivamogga Lok Sabha constituency on the 3D map |
-| 0:58–1:18 | B. Y. Raghavendra: portrait, the Malenadu line, name card with the pencil-sketch lotus, his father's path |
-| 1:18–1:38 | RSS section |
-| 1:38–2:08 | 2009–2024 timeline and the 2024 vote, seva, ನಮ್ಮ ‘ರಾಗಣ್ಣ’ |
-| 2:08–5:08 | Eight development chapters, 22.5 s each |
-| 5:08–5:33 | Montage and thanks |
+| 0:00–0:57 | Opening: 3D ಶಿವಮೊಗ್ಗ and Jog Falls, Malenadu, Kuvempu, Sir M. Visvesvaraya and the VISL gate |
+| 0:57–1:12 | The Shivamogga Lok Sabha constituency on the 3D map |
+| 1:12–1:38 | B. Y. Raghavendra: portrait, the Malenadu line, name card with the pencil-sketch lotus, his father's path |
+| 1:38–2:03 | RSS section |
+| 2:03–2:40 | 2009–2024 timeline and the 2024 vote, seva, ನಮ್ಮ ‘ರಾಗಣ್ಣ’ |
+| 2:40–6:25 | Eight development chapters, about 28 s each |
+| 6:25–6:56 | Montage and thanks |
 
 ## Data check (every figure in the film, checked against the website before the final render)
 
