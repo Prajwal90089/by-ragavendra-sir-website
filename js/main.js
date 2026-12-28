@@ -787,3 +787,18 @@
     });
   });
 })();
+
+// Parliament videos: the cover plays the video in place
+(function () {
+  document.querySelectorAll('[data-pv]').forEach(function (m) {
+    var b = m.querySelector('.pv__cover'); if (!b) return;
+    b.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + m.dataset.pv + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+      f.title = b.getAttribute('aria-label').replace(/^Play: /, '');
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      m.classList.add('is-playing'); m.appendChild(f); b.remove();
+    });
+  });
+})();
