@@ -3250,3 +3250,25 @@ html.lang-kn .hero .eyebrow { font-size: 1rem; }
   .feed__explore { flex: none; }
   .feed__explore::after { width: 160px; height: 160px; right: -50px; top: -50px; }
 }
+
+/* Gallery on phones (v3): one screen tall; the middle row (RAF, B.S.Y with Amit Shah) is left out */
+@media (max-width: 640px) {
+  .gal { height: 100svh; min-height: 560px; max-height: 920px; padding: calc(64px + 1.1rem) 0 1.4rem; box-sizing: border-box; }
+  .gal > .container { height: 100%; display: flex; flex-direction: column; }
+  .gal__head { flex: none; margin-bottom: .9rem; }
+  .gal__head h2 { font-size: 2rem; }
+  .gal .gal__grid { flex: 1 1 auto; min-height: 0; grid-template-rows: 1.25fr 1fr .8fr; grid-auto-rows: 0; gap: .8rem .6rem; }
+  .gal .g-c, .gal .g-e { display: none; }
+  .gal .gal__item { min-height: 0; }
+  .gal .gal__item .gal__btn { height: 100%; display: flex; flex-direction: column; }
+  .gal .g-feat .gal__btn, .gal .g-d .gal__btn { aspect-ratio: auto; display: block; overflow: hidden; border-radius: 16px; background: var(--paper-2); color: #fff; }
+  .gal .gal__item .gal__btn picture, .gal .gal__item .gal__btn img { flex: 1 1 auto; min-height: 0; height: 100%; aspect-ratio: auto !important; }
+  .gal .g-a .gal__btn picture, .gal .g-b .gal__btn picture { height: auto; }
+  .gal .g-a .gal__cap, .gal .g-b .gal__cap { flex: none; padding-top: .45rem; font-size: .8rem; }
+  .gal .g-a .gal__cap > span, .gal .g-b .gal__cap > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* last photo: caption over the image, like the featured one */
+  .gal .g-d .gal__btn::after { display: block; }
+  .gal .g-d .gal__cap { position: absolute; padding: .8rem .95rem; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.45); font-size: .85rem; }
+  .gal .g-d .gal__cap small { color: #ffab5e; }
+  .gal .g-feat .gal__cap { padding: .9rem 1rem; font-size: 1.05rem; }
+}
