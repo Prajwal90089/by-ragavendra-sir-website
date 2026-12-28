@@ -27,7 +27,7 @@
       textWrap.style.clipPath = `inset(-20% 0 -20% ${cut}%)`;
     };
     apply(0);
-    const DELAY = 2000, DUR = 1250;
+    const DELAY = 1250, DUR = 850;
     setTimeout(() => {
       const t0 = performance.now();
       const step = now => {
@@ -39,8 +39,8 @@
     }, DELAY);
   }
 
-  const INTRO_REVEAL = 4050; // panels start opening: the site is revealed
-  const INTRO_END = 5100;    // intro fully gone
+  const INTRO_REVEAL = 2600; // panels start opening: the site is revealed
+  const INTRO_END = 3450;    // intro fully gone
 
   // Inner pages (no intro): reveal straight away
   if (!intro) { root.classList.add('is-ready', 'is-inner'); }
