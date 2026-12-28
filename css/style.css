@@ -3095,3 +3095,4 @@ a.pp-seg:hover { border-color: var(--saffron); color: var(--saffron-deep); }
   .pp__side { order: 6; }
 }
 @media (max-width: 700px) { .pp__filters--top { width: auto; } }
+@media (max-width: 700px) { .pp__filters--top { width: 100vw; max-width: none; box-sizing: border-box; flex-wrap: nowrap; } }
