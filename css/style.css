@@ -3100,3 +3100,16 @@ a.pp-seg:hover { border-color: var(--saffron); color: var(--saffron-deep); }
 /* Hero summary: justified on every screen size */
 .hero__summary { text-align: justify; text-justify: inter-word; hyphens: manual; text-wrap: wrap; }
 @media (max-width: 700px) { .hero__summary { hyphens: auto; -webkit-hyphens: auto; } }
+
+/* Kannada hero: same layout as English, buttons side by side, eyebrow at the same visual size */
+html.lang-kn .hero .eyebrow { font-size: .95rem; }
+html.lang-kn .hero__actions { flex-wrap: nowrap; }
+html.lang-kn .hero__actions .btn { white-space: nowrap; }
+@media (max-width: 700px) {
+  html.lang-kn .hero__actions { gap: .6rem; }
+  html.lang-kn .hero__actions .btn { flex: 0 1 auto; min-width: 0; padding-left: 1.1em; padding-right: 1.1em; font-size: .86rem; }
+}
+
+/* Explore map: the map itself is the filter, no row of segment names under it */
+.lsx__chips, .lsx .lsx__chips { display: none !important; }
+html.lang-kn .hero .eyebrow { font-size: 1rem; }
