@@ -297,7 +297,17 @@
       filter = b.dataset.f;
       filtersEl.querySelectorAll('.pp-filter').forEach(function (x) { var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on); });
       applyFilter();
+      if (phone.matches) { tab('list'); filtersEl.scrollTo({ left: b.offsetLeft - filtersEl.offsetLeft - 24, behavior: 'smooth' }); }
     });
+    // phones: the area filters sit above the tabs, always in view; larger screens keep them in the episode rail
+    var filtersHome = filtersEl.parentNode, filtersNext = filtersEl.nextSibling, tabsEl = root.querySelector('.pp__tabs');
+    var placeFilters = function () {
+      if (phone.matches && tabsEl) tabsEl.parentNode.insertBefore(filtersEl, tabsEl);
+      else filtersHome.insertBefore(filtersEl, filtersNext);
+      filtersEl.classList.toggle('pp__filters--top', phone.matches);
+    };
+    placeFilters();
+    if (phone.addEventListener) phone.addEventListener('change', placeFilters); else phone.addListener(placeFilters);
   }
 
   var nextBtn = root.querySelector('[data-pp-next]');
