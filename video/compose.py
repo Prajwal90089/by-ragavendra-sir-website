@@ -1246,7 +1246,7 @@ CHAPTERS = [
     ("ರಸ್ತೆ ಮತ್ತು ಸೇತುವೆಗಳು", [("card", "sigandur"), ("card", "gadkari"), ("fill", "jogreview")],
      (0, 2.25, lambda v: f"{v:.2f} ಕಿ.ಮೀ.", "ಸಿಗಂದೂರು ಕೇಬಲ್ ಸೇತುವೆ"),
      ["₹423.15 ಕೋಟಿ  ·  14 ಜುಲೈ 2025", "15 ಪ್ರಮುಖ ಕಾಮಗಾರಿಗಳು  ·  ಸುಮಾರು ₹8,846 ಕೋಟಿ"], ("ss", bridge)),
-    ("ವಿಮಾನ ನಿಲ್ದಾಣ ಮತ್ತು ರೈಲು", [("fill", "air1"), ("card", "pmvisit"), ("fill", "vande"), ("card", "kumsi")],
+    ("ವಿಮಾನ ನಿಲ್ದಾಣ ಮತ್ತು ರೈಲು", [("fill", "air1"), ("card", "pmvisit"), ("fill", "trains"), ("card", "kumsi")],
      (8, 28, lambda v: f"{int(round(v))} ರೈಲುಗಳು", "2009ಕ್ಕೂ ಮೊದಲು 8–10 ರೈಲುಗಳು"),
      ["ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು ವಿಮಾನ ನಿಲ್ದಾಣ · 3.2 ಕಿ.ಮೀ. ರನ್‌ವೇ", "27 ಫೆಬ್ರವರಿ 2023 · ಪ್ರಧಾನ ಮಂತ್ರಿಗಳಿಂದ ಉದ್ಘಾಟನೆ", "ಅರಸಾಳು: ಮಾಲ್ಗುಡಿ ಮ್ಯೂಸಿಯಂ"], ("ss", plane)),
     ("ಸ್ಮಾರ್ಟ್ ಸಿಟಿ ಶಿವಮೊಗ್ಗ", [("card", "smartcity"), ("card", "station"), ("fill", "review")],
@@ -1316,7 +1316,7 @@ for k, (title, pics, big, lines, anim) in enumerate(CHAPTERS):
 
 # 5:08-5:23 (film time)  closing montage, one photo per second
 L(Sweep(275.0, 1.0))
-MONT = ["sigandur", "air1", "pmvisit", "loksabha", "vande", "dam", "medcol", "portrait3", "u-jog", "kumsi", "raf2", "stage1", "schoolwalk", "rally", "greet1"]
+MONT = ["sigandur", "air1", "pmvisit", "loksabha", "trains", "dam", "medcol", "portrait3", "u-jog", "kumsi", "raf2", "stage1", "schoolwalk", "rally", "greet1"]
 MONT_TR = ("dissolve", "slide", "dissolve", "wipe")
 for i, n in enumerate(MONT):
     a = 274.85 + i
