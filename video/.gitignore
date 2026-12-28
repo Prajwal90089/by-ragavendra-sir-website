@@ -2,3 +2,6 @@ render/
 frames/
 *.wav
 *.blend1
+render
+__pycache__/
+edit_test.mp4
