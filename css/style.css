@@ -3272,3 +3272,27 @@ html.lang-kn .hero .eyebrow { font-size: 1rem; }
   .gal .g-d .gal__cap small { color: #ffab5e; }
   .gal .g-feat .gal__cap { padding: .9rem 1rem; font-size: 1.05rem; }
 }
+
+/* Press & Media news cards: not shown on phones */
+@media (max-width: 640px) { .media__grid { display: none !important; } }
+.news__img img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Social explore cards on phones: compact rows, side by side */
+@media (max-width: 640px) {
+  .feed__side { flex-direction: row; gap: .7rem; }
+  .feed__explore { flex: 1 1 0; padding: 1.1rem 1rem 1rem; gap: .35rem; border-radius: 18px; }
+  .feed__explore::after { width: 120px; height: 120px; right: -45px; top: -45px; }
+  .feed__explore .feed__ic { width: 40px; height: 40px; border-radius: 12px; margin-bottom: .25rem; }
+  .feed__explore .feed__ic svg { width: 20px; height: 20px; }
+  .feed__ex-eyebrow { font-size: .6rem; letter-spacing: .1em; }
+  .feed__explore strong { font-size: 1.05rem; line-height: 1.2; }
+  .feed__ex-text { display: none; }
+  .feed__ex-btn { margin-top: .6rem; width: 100%; justify-content: center; padding: .65rem .6rem; font-size: .8rem; }
+  .feed__ex-btn .x-long { display: none; }
+}
+.feed__ex-btn .ex-short { display: none; }
+@media (max-width: 640px) {
+  .feed__ex-btn .ex-long { display: none; }
+  .feed__ex-btn .ex-short { display: inline; white-space: nowrap; }
+  .feed__ex-btn { font-size: .85rem; }
+}
