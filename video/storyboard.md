@@ -39,7 +39,7 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
 | # | Time | Title (Kannada) | Key figure on screen | Animation | Photos | Source |
 |---|---|---|---|---|---|---|
 | 1 | 1:35–1:57 | **ರಸ್ತೆ ಮತ್ತು ಸೇತುವೆಗಳು** | **2.25 ಕಿ.ಮೀ.** ಸಿಗಂದೂರು ಕೇಬಲ್ ಸೇತುವೆ · ₹423.15 ಕೋಟಿ · 14 ಜುಲೈ 2025 <br> 15 ಪ್ರಮುಖ ಕಾಮಗಾರಿಗಳು · ಸುಮಾರು ₹8,846 ಕೋಟಿ | Bridge cables draw themselves as gold lines over the photo; a counter rolls up to 2.25. | Sigandur bridge; NH visit; Jog-road works | [Constituency report] |
-| 2 | 1:57–2:20 | **ವಿಮಾನ ನಿಲ್ದಾಣ ಮತ್ತು ರೈಲು** | ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು ವಿಮಾನ ನಿಲ್ದಾಣ · **3.2 ಕಿ.ಮೀ.** ರನ್‌ವೇ <br> ಶಿವಮೊಗ್ಗದಲ್ಲಿ **28 ರೈಲುಗಳು** (2009ಕ್ಕೂ ಮೊದಲು 8–10) <br> ಅರಸಾಳು: ಮಾಲ್ಗುಡಿ ಮ್ಯೂಸಿಯಂ | A small aircraft line takes off across the frame; train counter 8 → 28. | Airport terminal and exterior; a railway yard full of trains (sent for the film); Malgudi museum* | [Shivamogga and Tirthahalli reports] |
+| 2 | 1:57–2:20 | **ವಿಮಾನ ನಿಲ್ದಾಣ ಮತ್ತು ರೈಲು** | **ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು ವಿಮಾನ ನಿಲ್ದಾಣ**, ಸೋಗಾನೆ · ₹449 ಕೋಟಿ · ರಾಜ್ಯದ ಎರಡನೇ ಅತಿ ಉದ್ದದ ರನ್‌ವೇ (**3.2 ಕಿ.ಮೀ.**) · 27 ಫೆಬ್ರವರಿ 2023 ಉದ್ಘಾಟನೆ · 31 ಆಗಸ್ಟ್ 2023 ಮೊದಲ ವಾಣಿಜ್ಯ ವಿಮಾನ <br> ಶಿವಮೊಗ್ಗದಲ್ಲಿ **28 ರೈಲುಗಳು** (2009ಕ್ಕೂ ಮೊದಲು 8–10) <br> **ಮಾಲ್ಗುಡಿ ಮ್ಯೂಸಿಯಂ**, ಅರಸಾಳು ರೈಲು ನಿಲ್ದಾಣ: ಮಾಲ್ಗುಡಿ ಡೇಸ್ ಚಿತ್ರೀಕರಣಗೊಂಡ ನಿಲ್ದಾಣ · ಆಗಸ್ಟ್ 2020 | The facts panel changes with the photos: over the airport, its name in large gold while a small aircraft line takes off; over the railway yard, a train counter 8 → 28; then the Malgudi Museum. | Airport terminal; the Prime Minister's visit; a railway yard full of trains (sent for the film); the Malgudi Museum at Arasalu (Drive folder "Malgudi") | [Shivamogga and Tirthahalli reports] |
 | 3 | 2:20–2:42 | **ಸ್ಮಾರ್ಟ್ ಸಿಟಿ ಶಿವಮೊಗ್ಗ** | **73 ಯೋಜನೆಗಳು** · ಸುಮಾರು ₹990 ಕೋಟಿ | 73 tiles assemble into a city grid. | Smart City works* | [Shivamogga report] |
 | 4 | 2:42–3:05 | **ರೈತರಿಗೆ ನೀರಾವರಿ** | **500ಕ್ಕೂ ಹೆಚ್ಚು ಕೆರೆಗಳಿಗೆ** ನೀರು · 7 ಏತ ನೀರಾವರಿ ಯೋಜನೆಗಳು · ₹1,403.71 ಕೋಟಿ | A blue line of water runs along a pipeline and fills tank dots one by one. | Dam at dusk; irrigation works* | [Constituency report] |
 | 5 | 3:05–3:27 | **ಶಿಕ್ಷಣ, ಆರೋಗ್ಯ, ಕ್ರೀಡೆ** | 787 ಎಕರೆ ಕೃಷಿ-ತೋಟಗಾರಿಕೆ ವಿಶ್ವವಿದ್ಯಾಲಯ <br> 100 ಹಾಸಿಗೆಗಳ ಇಎಸ್‌ಐ ಆಸ್ಪತ್ರೆ <br> **2,04,578** ಜನರಿಗೆ ಆಯುಷ್ಮಾನ್ ಉಚಿತ ಚಿಕಿತ್ಸೆ | Three icons (book, cross, ball) light up in turn; the counter rolls to 2,04,578. | Medical college aerial; with students; sports* | [Constituency and Shivamogga reports] |
@@ -124,6 +124,10 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
   - **Rail photo:** in chapter 2, beside "28 ರೈಲುಗಳು", and in the closing montage, the Vande Bharat photo was replaced by the photo of a railway yard full of trains that was sent for the film. The copy sent is small (800×448), so it was enlarged two times with the EDSR super-resolution network in OpenCV, which sharpens edges without adding detail; a four-times enlargement was tried and not used, because it garbled a coach number. Nothing else in the photo was changed.
   - **Tourism chapter:** the gaur and the lioness both face left, where the facts panel and the Kodachadri–Kollur route are drawn, so their faces were hidden. Their photos are now framed prints on the right, as in the other chapters, with both faces in the clear.
 
+- **Round 7:**
+  - **Airport:** chapter 2 showed the airport photos under the "28 ರೈಲುಗಳು" headline, so the airport did not stand out. The chapter's facts panel now changes with its photos. Over the airport photos: "ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು" with "ವಿಮಾನ ನಿಲ್ದಾಣ" large in gold, then the website's facts (Sogane, ₹449 crore; the State's second longest runway, 3.2 km; opened by the Prime Minister on 27 February 2023; first commercial flight on 31 August 2023). Then "28 ರೈಲುಗಳು" over the railway yard, then the Malgudi Museum. The print of the Prime Minister's visit sits further right, clear of the panel.
+  - **Malgudi Museum:** the chapter now shows the museum at Arasalu: B. Y. Raghavendra at the "Museum Malgudi" sign, a photo from the Drive folder "Malgudi" (`img/museum.jpg`, the original file). It takes the place of the Kumsi station photo, which is still in the closing montage. Facts from the Tirthahalli report: the station where Malgudi Days was filmed, opened as a museum in August 2020.
+
 ## The film as built (6:56)
 
 | Time | Section |
@@ -149,7 +153,9 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
 | 1970 Shri B. S. Yediyurappa Karyavah of the Sangh's Shikaripura unit · 2008 B. Y. Raghavendra joins the Sangh | Sangathan page |
 | 1.74 lakh Ayushman Bharat cards | Pragati Patra |
 | Sigandur bridge 2.25 km, ₹423.15 crore, opened 14 July 2025 · 15 major road and bridge works, about ₹8,846 crore | Pragati Patra, Constituency report |
-| 28 trains, 8–10 before 2009 · Rashtrakavi Kuvempu Airport, 3.2 km runway, opened by the Prime Minister on 27 February 2023 · Arasalu Malgudi Museum | Shivamogga and Tirthahalli reports |
+| Rashtrakavi Kuvempu Airport at Sogane: ₹449 crore, 3.2 km runway (second longest in Karnataka), opened by the Prime Minister on 27 February 2023, first commercial flight on 31 August 2023 | Development and Shivamogga reports |
+| 28 trains, 8–10 before 2009 | Constituency report |
+| Malgudi Museum at Arasalu station, where Malgudi Days was filmed; opened in August 2020 | Tirthahalli report |
 | Smart City: 73 projects, about ₹990 crore | Shivamogga report |
 | 500+ tanks, 7 lift irrigation projects, ₹1,403.71 crore | Development report |
 | 2,04,578 people treated free under Ayushman Bharat · 787-acre agricultural and horticultural university · 100-bed ESI hospital · Khelo India indoor stadiums, ₹3.5 crore | Constituency report, Pragati Patra |

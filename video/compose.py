@@ -1246,9 +1246,13 @@ CHAPTERS = [
     ("ರಸ್ತೆ ಮತ್ತು ಸೇತುವೆಗಳು", [("card", "sigandur"), ("card", "gadkari"), ("fill", "jogreview")],
      (0, 2.25, lambda v: f"{v:.2f} ಕಿ.ಮೀ.", "ಸಿಗಂದೂರು ಕೇಬಲ್ ಸೇತುವೆ"),
      ["₹423.15 ಕೋಟಿ  ·  14 ಜುಲೈ 2025", "15 ಪ್ರಮುಖ ಕಾಮಗಾರಿಗಳು  ·  ಸುಮಾರು ₹8,846 ಕೋಟಿ"], ("ss", bridge)),
-    ("ವಿಮಾನ ನಿಲ್ದಾಣ ಮತ್ತು ರೈಲು", [("fill", "air1"), ("card", "pmvisit"), ("fill", "trains"), ("card", "kumsi")],
-     (8, 28, lambda v: f"{int(round(v))} ರೈಲುಗಳು", "2009ಕ್ಕೂ ಮೊದಲು 8–10 ರೈಲುಗಳು"),
-     ["ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು ವಿಮಾನ ನಿಲ್ದಾಣ · 3.2 ಕಿ.ಮೀ. ರನ್‌ವೇ", "27 ಫೆಬ್ರವರಿ 2023 · ಪ್ರಧಾನ ಮಂತ್ರಿಗಳಿಂದ ಉದ್ಘಾಟನೆ", "ಅರಸಾಳು: ಮಾಲ್ಗುಡಿ ಮ್ಯೂಸಿಯಂ"], ("ss", plane)),
+    # chapter 2 shows three places, so its facts panel changes with the photos: (from bar, to bar, headline, lines)
+    ("ವಿಮಾನ ನಿಲ್ದಾಣ ಮತ್ತು ರೈಲು", [("fill", "air1"), ("card", "pmvisit"), ("fill", "trains"), ("card", "museum")],
+     [(2, 8, ("place", "ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು", "ವಿಮಾನ ನಿಲ್ದಾಣ", 116, "ಸೋಗಾನೆ · ₹449 ಕೋಟಿ ವೆಚ್ಚ"),
+       ["ರಾಜ್ಯದ ಎರಡನೇ ಅತಿ ಉದ್ದದ ರನ್‌ವೇ · 3.2 ಕಿ.ಮೀ.", "27 ಫೆಬ್ರವರಿ 2023 · ಪ್ರಧಾನ ಮಂತ್ರಿಗಳಿಂದ ಉದ್ಘಾಟನೆ", "31 ಆಗಸ್ಟ್ 2023 · ಮೊದಲ ವಾಣಿಜ್ಯ ವಿಮಾನ"]),
+      (8, 10, ("count", 8, 28, lambda v: f"{int(round(v))} ರೈಲುಗಳು", "2009ಕ್ಕೂ ಮೊದಲು 8–10 ರೈಲುಗಳು"), []),
+      (10, 12, ("place", "ಅರಸಾಳು ರೈಲು ನಿಲ್ದಾಣ", "ಮಾಲ್ಗುಡಿ ಮ್ಯೂಸಿಯಂ", 88, "ಮಾಲ್ಗುಡಿ ಡೇಸ್ ಚಿತ್ರೀಕರಣಗೊಂಡ ನಿಲ್ದಾಣ"), ["ಆಗಸ್ಟ್ 2020ರಲ್ಲಿ ಉದ್ಘಾಟನೆ"])],
+     [], ("ss", plane)),
     ("ಸ್ಮಾರ್ಟ್ ಸಿಟಿ ಶಿವಮೊಗ್ಗ", [("card", "smartcity"), ("card", "station"), ("fill", "review")],
      (0, 73, lambda v: f"{int(round(v))} ಯೋಜನೆಗಳು", "ಸ್ಮಾರ್ಟ್ ಸಿಟಿ ಕಾಮಗಾರಿಗಳು"),
      ["ಸುಮಾರು ₹990 ಕೋಟಿ"], ("ss", grid)),
@@ -1270,7 +1274,9 @@ CHAPTERS = [
 ]
 
 # the gaur and the lioness face left: their prints sit further right and drift less, clear of the route labels and the panel
-CARD_AT = {"gaur": (1390, 520, 920, 760, (-12, -8)), "lioness": (1390, 520, 920, 760, (-12, -8))}
+# the inauguration photo and the museum photo have people at their left edge: their prints sit right of the facts panel
+CARD_AT = {"gaur": (1390, 520, 920, 760, (-12, -8)), "lioness": (1390, 520, 920, 760, (-12, -8)),
+           "pmvisit": (1470, 520, 780, 700, (-10, -6)), "museum": (1460, 520, 800, 700, (-10, -6))}
 assert tuple(len(c[1]) for c in CHAPTERS) == BT.PHOTOS     # music.py puts a crash on each photo cut
 for k, (title, pics, big, lines, anim) in enumerate(CHAPTERS):
     T = BT.chapter(k, 0) - SH; t_end = T + 22.5
@@ -1299,19 +1305,36 @@ for k, (title, pics, big, lines, anim) in enumerate(CHAPTERS):
         else:
             cx_, cy_, mw_, mh_, dr_ = CARD_AT.get(n, (1330, 520, 1000, 780, (-30, -10)))
             S(Collage(n, a, b, [Item(n, a, cx_, cy_, mw_, mh_, (-2, 2, -1)[i % 3], dr_)], bgdim=.6))
-    # facts panel on the left
+    # facts panel on the left: one for the whole chapter, or (chapter 2) one for each place, opening afresh on its photos
     O(Grad("left", CB(2) - .5, t_end))
-    _py = 560 if anim[1] is not services else 610
-    _pw = max([820] + [text_img([(ln, "sans", 36, CREAM)]).width + 40 for ln in lines] + [text_img([(big[3], "sansb", 44, CREAM)]).width + 40])
-    O(Glass((80, _py - 50, 80 + _pw, _py + (250 + 54 * len(lines) + 20 if lines else 240)), CB(2) - .1, t_end))
-    O(Text([(f"{k + 1:02d}  ·  {title}", "sansb", 30, GOLD)], CB(2) - .3, t_end, 120, 70))
-    v0, v1, fmt, cap = big
-    py = 560 if anim[1] is not services else 610
-    O(big_counter(v0, v1, fmt, CB(2, 1), t_end, 120, py, cap))
-    for j, ln in enumerate(lines):
-        O(Text([(ln, "sans", 36, CREAM)], CB(3, 2 * j), t_end, 120, py + 250 + j * 54))
-    if anim[0] == "ss": O(Fn(ss_layer(anim[1], (120, 150, 1100, 450)), CB(2, 2), t_end))
-    else: O(Fn(anim[1], CB(2, 2), t_end))
+    panels = big if isinstance(big, list) else [(2, 12, ("count",) + tuple(big), lines)]
+    for pi, (b0, b1, head, lns) in enumerate(panels):
+        p0, p1 = CB(b0) - .1, (t_end if b1 >= 12 else CB(b1) - .15)
+        if head[0] == "count":     # a big gold number rolling up, its caption, then the facts
+            _, v0, v1, fmt, cap = head
+            py = 560 if anim[1] is not services else 610
+            _pw = max([820] + [text_img([(ln, "sans", 36, CREAM)]).width + 40 for ln in lns] + [text_img([(cap, "sansb", 44, CREAM)]).width + 40])
+            O(Glass((80, py - 50, 80 + _pw, py + (250 + 54 * len(lns) + 20 if lns else 240)), p0, p1))
+            if pi == 0: O(Text([(f"{k + 1:02d}  ·  {title}", "sansb", 30, GOLD)], CB(2) - .3, t_end, 120, 70))
+            O(big_counter(v0, v1, fmt, CB(b0, 1), p1, 120, py, cap))
+            for j, ln in enumerate(lns):
+                O(Text([(ln, "sans", 36, CREAM)], CB(b0 + 1, 2 * j), p1, 120, py + 250 + j * 54))
+        else:                      # a place: its name in a small line, what it is large in gold (built letter by letter), then the facts
+            _, kick, name, nz, cap = head
+            hy = 536; cy = hy + round(nz * 1.45) + 12; ly = cy + 72
+            _pw = max([820, text_img([(name, "serif", nz, GOLD)]).width + 40, text_img([(cap, "sansb", 44, CREAM)]).width + 40]
+                      + [text_img([(ln, "sans", 36, CREAM)]).width + 40 for ln in lns])
+            O(Glass((80, 425, 80 + _pw, ly + 54 * len(lns) + 30), p0, p1))
+            if pi == 0: O(Text([(f"{k + 1:02d}  ·  {title}", "sansb", 30, GOLD)], CB(2) - .3, t_end, 120, 70))
+            O(Text([(kick, "serif2", 52, CREAM)], CB(b0) + .05, p1, 120, 470))
+            O(Kinetic(name, "serif", nz, GOLD, CB(b0) + .25, p1, 120, hy, "tl"))
+            q = 1.5 if b1 - b0 > 2 else 1.0          # a short panel (two bars) brings its facts in sooner
+            O(Text([(cap, "sansb", 44, CREAM)], CB(b0, q), p1, 120, cy))
+            for j, ln in enumerate(lns):
+                O(Text([(ln, "sans", 36, CREAM)], CB(b0, 2 * q + q * j), p1, 120, ly + j * 54))
+    a_end = t_end if len(panels) == 1 else CB(panels[0][1]) - .15      # chapter 2: the plane flies over the airport only
+    if anim[0] == "ss": O(Fn(ss_layer(anim[1], (120, 150, 1100, 450)), CB(2, 2), a_end))
+    else: O(Fn(anim[1], CB(2, 2), a_end))
     T = t_end
 
 # 5:08-5:23 (film time)  closing montage, one photo per second
