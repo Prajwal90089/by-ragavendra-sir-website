@@ -695,9 +695,10 @@ def render_t(t, shots, overlays, lights):
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    a = int(sys.argv[1]) if len(sys.argv) > 1 else 0
-    b = int(sys.argv[2]) if len(sys.argv) > 2 else TOTAL - 1
-    step = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+    a = int([x for x in sys.argv[1:] if not x.startswith("--")][0]) if len(sys.argv) > 1 else 0
+    b = int([x for x in sys.argv[1:] if not x.startswith("--")][1]) if len(sys.argv) > 2 else TOTAL - 1
+    args = [x for x in sys.argv[1:] if not x.startswith("--")]
+    step = int(args[2]) if len(args) > 2 else 1
     for f in range(a, b + 1, step):
         p = OUT + "%05d.jpg" % f
         if os.path.exists(p) and "--force" not in sys.argv: continue
