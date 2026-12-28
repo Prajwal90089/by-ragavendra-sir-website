@@ -3242,3 +3242,11 @@ html.lang-kn .hero .eyebrow { font-size: 1rem; }
   .feed__side { flex-direction: column; }
   .feed__main .feed__box { height: 520px; }
 }
+/* phones and tablets: explore cards take their natural height */
+@media (max-width: 900px) {
+  .feed__explore { flex: 1 1 auto; min-height: 0; }
+}
+@media (max-width: 640px) {
+  .feed__explore { flex: none; }
+  .feed__explore::after { width: 160px; height: 160px; right: -50px; top: -50px; }
+}
