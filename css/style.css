@@ -3149,3 +3149,31 @@ html.lang-kn .hero .eyebrow { font-size: 1rem; }
   .pv__play { width: 50px; height: 50px; }
   .pv__body { padding: 1.2rem 1.2rem 1.3rem; }
 }
+
+/* Parliament video: one featured speech with its banner on the cover */
+.pv__feature { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 3.5rem); align-items: center; }
+.pv__feature .pv__media { aspect-ratio: 16 / 10; border-radius: 26px; overflow: hidden; box-shadow: 0 50px 90px -55px rgba(60,35,15,.6); }
+.pv__shade { background: linear-gradient(180deg, rgba(10,6,3,.5) 0%, rgba(10,6,3,0) 26%, rgba(10,6,3,.15) 45%, rgba(10,6,3,.9) 100%); }
+.pv__banner { position: absolute; left: clamp(1.2rem, 3vw, 2rem); right: clamp(1.2rem, 3vw, 2rem); bottom: clamp(1.3rem, 3vw, 2rem); display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; }
+.pv__banner .pv__when { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: #ffd2a8; font-weight: 600; }
+.pv__title { font: 600 clamp(1.5rem, 3vw, 2.5rem)/1.12 var(--serif); color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
+.pv__ktitle { font-size: clamp(.8rem, 1.2vw, .95rem); line-height: 1.5; color: rgba(255,255,255,.85); max-width: 36em; }
+.pv__go { display: inline-flex; align-items: center; gap: .7rem; margin-top: .8rem; padding: .35rem 1.2rem .35rem .35rem; border-radius: 999px; background: var(--saffron); color: #fff; font: 600 .95rem var(--sans); box-shadow: 0 14px 30px -12px rgba(229,115,27,.8); transition: transform .4s var(--ease), background .3s; }
+.pv__go .pv__play { width: 42px; height: 42px; box-shadow: none; }
+.pv__go .pv__play svg { width: 18px; height: 18px; }
+.pv__cover:hover .pv__go, .pv__cover:focus-visible .pv__go { transform: translateY(-2px); background: var(--saffron-deep); }
+.pv__cover:hover .pv__go .pv__play { transform: none; background: #fff; color: var(--saffron); }
+.pv__text h2 { font: 600 clamp(2rem, 3.6vw, 3rem)/1.1 var(--serif); margin: .4rem 0 1rem; color: var(--ink); }
+.pv__text > p:not(.eyebrow):not(.pv__chan) { color: var(--ink-soft); line-height: 1.75; margin: 0 0 .9rem; }
+.pv__actions { margin-top: 1.6rem; }
+.pv__more { display: inline-flex; align-items: center; gap: .55rem; }
+.pv__chan { margin-top: .9rem; font-size: .85rem; color: var(--ink-soft); }
+@media (max-width: 1000px) {
+  .pv__feature { grid-template-columns: 1fr; }
+  .pv__feature .pv__media { aspect-ratio: 16 / 11; border-radius: 20px; }
+}
+@media (max-width: 560px) {
+  .pv__feature .pv__media { aspect-ratio: 4 / 4.2; }
+  .pv__ktitle { display: none; }
+}
+.pv__feature .pv__media.is-playing { aspect-ratio: 16 / 9; }
