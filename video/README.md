@@ -1,6 +1,6 @@
 # Shivamogga film: development and the work of Shri B. Y. Raghavendra
 
-A 5-minute film (1920×1080, 30 fps). The storyboard, Kannada text and the source of every figure are in `storyboard.md`.
+A 5 min 20 s film (1920×1080, 30 fps). The storyboard, Kannada text and the source of every figure are in `storyboard.md`.
 Every figure comes from the website's reports.
 
 ## How it is made

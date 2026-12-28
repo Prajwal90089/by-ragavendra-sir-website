@@ -6,7 +6,9 @@ import numpy as np
 from scipy.signal import fftconvolve, butter, sosfilt
 
 V = os.path.dirname(os.path.abspath(__file__)) + "/"
-SR = 44100; DUR = 300.0; N = int(SR * DUR)
+SR = 44100; DUR = 320.0; N = int(SR * DUR)
+INS_AT, INS = 65.0, 20.0     # RSS section inserted at 1:05; the score written below is in pre-insert time
+SHIFT = [True]
 rng = np.random.default_rng(7)
 SA = 146.83                                   # Sa = D3
 DEG = {"S": 0, "R": 2, "G": 4, "P": 7, "D": 9}
@@ -19,6 +21,7 @@ def hz(tok):
 
 
 def add(buf, t, sig, pan=0.0, gain=1.0):
+    if SHIFT[0] and t >= INS_AT: t += INS
     i = int(t * SR)
     if i >= N: return
     sig = sig[: N - i] * gain
@@ -42,12 +45,14 @@ def tanpura_note(f, dur=3.6):
     return s * np.exp(-t / 1.6) * np.minimum(1, t / 0.02)
 
 TP = {k: [tanpura_note(f) for _ in range(3)] for k, f in (("P", SA * 2 ** (-5 / 12)), ("S", SA), ("S,", SA / 2))}
-lvl_tp = [(0, 0), (2, .9), (275, .9), (290, 1.1), (299, .6), (300, 0)]
+SHIFT[0] = False
+lvl_tp = [(0, 0), (2, .9), (295, .9), (310, 1.1), (319, .6), (320, 0)]
 t = 0.0; cyc = ["P", "S", "S", "S,"]; i = 0
 while t < DUR:
     k = cyc[i % 4]; g = float(env_level(t, lvl_tp)) * 0.055
     add(None, t, TP[k][i % 3], pan=(-.4, .2, .4, -.1)[i % 4], gain=g)
     t += 1.15; i += 1
+SHIFT[0] = True
 
 # ---------------------------------------------------------------- flute
 def flute(notes, t0, beat, gain=.16, pan=-.15, octave=1):
@@ -172,6 +177,21 @@ for t0, ch in ((45, ["S", "G", "P"]), (55, ["D,", "S", "G"]), (65, ["P,", "S", "
 flute("G:2 P:2 D:2 S':4 D:2 P:2 G:4", 86.0, B, gain=.12)   # rises into "Raganna"
 bell(90.6, .14)
 swell(95.0, 2.5, .08)
+
+
+# RSS section 1:05-1:25 (film time): stately march rhythm, flute in Mohana, written in film time
+SHIFT[0] = False
+A = INS_AT
+bell(A + .05, .12)
+pad(["S", "P", "S'"], A, 10.5, gain=.03); pad(["S", "G", "P"], A + 10, 10.5, gain=.03)
+t = A + 1.0; i = 0; mb = 60 / 96
+while t < A + 19.5:
+    k = ("dhim", "ki", "tha", "ki")[i % 4]
+    add(None, t, DR[k], pan=-.1, gain=.2 if i % 4 == 0 else .13); t += mb; i += 1
+flute("S:2 G:2 P:2 D:2 S':4 D:2 P:2 G:4 R:2 S:4", A + 2.0, mb, gain=.13)
+flute("P:2 D:2 S':2 R':2 S':4 D:2 P:2 D:2 S':6", A + 11.0, mb, gain=.13)
+swell(A + 20.0, 2.0, .07)
+SHIFT[0] = True
 
 # Development 95-275: rhythm and brighter flute, a bell at every chapter
 for k in range(8):

@@ -164,4 +164,5 @@ if "--still" in sys.argv:
         sc.frame_set(f); sc.render.filepath = OUT + f"still_{f:04d}.png"; bpy.ops.render.render(write_still=True)
 else:
     if "--start" in sys.argv: sc.frame_start = int(sys.argv[sys.argv.index("--start")+1])
+    if "--pct" in sys.argv: sc.render.resolution_percentage = int(sys.argv[sys.argv.index("--pct")+1])
     bpy.ops.render.render(animation=True)

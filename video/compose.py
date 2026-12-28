@@ -11,7 +11,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 V = os.path.dirname(os.path.abspath(__file__)) + "/"
 W, H, FPS = 1920, 1080, 30
-TOTAL = 300 * FPS
+TOTAL = 320 * FPS
+INS_AT, INS = 65.0, 20.0     # RSS section inserted at 1:05 (film time), 20 s long
 OUT = V + "frames/"
 
 GOLD = (242, 179, 61); SAFFRON = (229, 115, 27); CREAM = (250, 242, 228); WHITE = (255, 255, 255)
@@ -93,9 +94,14 @@ def alpha_mul(im, a):
 
 
 # ------------------------------------------------------------------ shots
+TR_CYCLE = ["zoom", "slide", "wipe", "fade", "zoom", "wipe", "slide"]
+_tr_i = [0]
 class Shot:
     xf = 0.6
-    def __init__(self, t0, t1, xf=0.6): self.t0, self.t1, self.xf = t0, t1, xf
+    def __init__(self, t0, t1, xf=0.6, tr=None):
+        self.t0, self.t1, self.xf = t0, t1, xf
+        if tr is None: tr = TR_CYCLE[_tr_i[0] % len(TR_CYCLE)]; _tr_i[0] += 1
+        self.tr = tr
     def u(self, t): return clamp((t - self.t0) / (self.t1 - self.t0))
 
 
@@ -140,7 +146,9 @@ class Opening(Shot):
     """Frames rendered by Blender (opening.py)."""
     def render(self, t):
         f = V + "render/opening/%04d.png" % min(540, int(round(t * FPS)) + 1)
-        return Image.open(f).convert("RGB") if os.path.exists(f) else Image.new("RGB", (W, H))
+        if not os.path.exists(f): return Image.new("RGB", (W, H))
+        im = Image.open(f).convert("RGB")
+        return im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)
 
 
 # ------------------------------------------------------------------ overlays
@@ -165,6 +173,7 @@ def text_img(lines, align="left", gap=14):
 class Text:
     def __init__(self, lines, t0, t1, x, y, align="left", anim="rise", anchor="tl", gap=14):
         self.img = text_img(lines, align, gap); self.t0, self.t1, self.anim = t0, t1, anim
+        self.bar = align == "left" and lines[0][2] <= 60
         w, h = self.img.size
         self.x = x - 30 if anchor[1] == "l" else x - w // 2 if anchor[1] == "c" else x - w + 30
         self.y = y - 30 if anchor[0] == "t" else y - h // 2 if anchor[0] == "c" else y - h + 30
@@ -180,6 +189,9 @@ class Text:
             arr = np.array(im); arr[..., 3] = (arr[..., 3] * ramp[None, :]).astype(np.uint8)
             im = Image.fromarray(arr); a = clamp((self.t1 - t) / .5)
         img.alpha_composite(alpha_mul(im, a), (self.x, self.y + dy))
+        if self.anim == "rise" and self.bar:
+            hh = round((im.height - 60) * eio((t - self.t0 - .15) / .7))
+            if hh > 2: ImageDraw.Draw(img).rectangle((self.x + 6, self.y + 34, self.x + 12, self.y + 34 + hh), fill=SAFFRON + (int(255 * a),))
 
 
 @functools.lru_cache(None)
@@ -302,12 +314,22 @@ def big_counter(v0, v1, fmt, t0, t1, x, y, caption, dur=2.2):
     cap = text_img([(caption, "sansb", 44, CREAM)])
     @functools.lru_cache(64)
     def num(s): return text_img([(s, "serif", 128, GOLD)])
+    @functools.lru_cache(4)
+    def glow(s_):
+        g = num(s_).copy(); r, gg, b, al = g.split()
+        al = al.filter(ImageFilter.GaussianBlur(16)); return Image.merge("RGBA", (r, gg, b, al))
     def fn(img, lt, D):
-        a = clamp(lt / .5) * clamp((D - lt) / .5)
+        a = clamp(lt / .35) * clamp((D - lt) / .5)
         v = lerp(v0, v1, 1 - (1 - clamp(lt / dur)) ** 3)
-        im = num(fmt(v)); dy = round(30 * (1 - eio(lt / .8)))
-        img.alpha_composite(alpha_mul(im, a), (x - 30, y - 30 + dy))
-        if lt > .5: img.alpha_composite(alpha_mul(cap, clamp((lt - .5) / .6) * a), (x - 30, y + 150))
+        im = num(fmt(v))
+        sc = lerp(.55, 1.0, eio(lt / .45)) + .08 * math.sin(math.pi * clamp(lt / .7))
+        if abs(sc - 1) > .005: im = im.resize((max(1, round(im.width * sc)), max(1, round(im.height * sc))), Image.BILINEAR)
+        x_, y_ = x - 30 - round((im.width - num(fmt(v)).width) * 0), y - 30 + round((num(fmt(v)).height - im.height) / 2)
+        g = clamp(1 - abs(lt - dur - .25) / .45)
+        if g > 0:
+            gi = glow(fmt(v1)); img.alpha_composite(alpha_mul(gi, g * a), (x - 30, y - 30))
+        img.alpha_composite(alpha_mul(im, a), (x_, y_))
+        if lt > .5: img.alpha_composite(alpha_mul(cap, clamp((lt - .5) / .6) * a), (x - 30 + round(40 * (1 - eio((lt - .5) / .7))), y + 150))
     return Fn(fn, t0, t1)
 
 
@@ -317,6 +339,29 @@ def gold_line(x, y, w, t0, t1, th=4):
         if L > 2: ImageDraw.Draw(img).rectangle((x, y, x + L, y + th), fill=GOLD + (int(255 * a),))
     return Fn(fn, t0, t1)
 
+
+
+@functools.lru_cache(None)
+def outline_num(sx):
+    f_ = font("serif", 520); d0 = ImageDraw.Draw(Image.new("L", (1, 1))); b = d0.textbbox((0, 0), sx, font=f_)
+    im = Image.new("RGBA", (b[2] - b[0] + 40, b[3] - b[1] + 40), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((20 - b[0], 20 - b[1]), sx, font=f_, fill=(0, 0, 0, 0), stroke_width=4, stroke_fill=GOLD + (255,))
+    return im
+
+def big_number(sx):
+    def fn(img, lt, D):
+        im = outline_num(sx); e = eio(lt / 2.6); sc = lerp(1.5, 1.0, e)
+        im = im.resize((round(im.width * sc), round(im.height * sc)), Image.BILINEAR)
+        a = .32 * clamp(lt / .6) * clamp((D - lt) / .5)
+        img.alpha_composite(alpha_mul(im, a), (round(W / 2 - im.width / 2), round(H / 2 - im.height / 2)))
+    return fn
+
+def centre_lines(y, w):
+    def fn(img, lt, D):
+        a = int(255 * clamp((D - lt) / .5)); L_ = w / 2 * eio(lt / .9)
+        d = ImageDraw.Draw(img); d.rectangle((W / 2 - L_, y, W / 2 + L_, y + 3), fill=GOLD + (a,))
+        r = 7 * clamp(lt / .5); d.ellipse((W / 2 - r, y + 1.5 - r, W / 2 + r, y + 1.5 + r), fill=SAFFRON + (a,))
+    return fn
 
 def ss_layer(fn, box, scale=2):
     """Draw anti-aliased vector graphics: fn(draw, local_t, D, s) on a 2x tile, pasted at box."""
@@ -387,7 +432,8 @@ O(Text([("ತಂದೆ ಶ್ರೀ ಬಿ. ಎಸ್. ಯಡಿಯೂರಪ್�
 O(Text([("1993  ·  ಕುವೆಂಪು ವಿಶ್ವವಿದ್ಯಾಲಯ ಸೆನೆಟ್", "sans", 40, GOLD)], 57.6, 65.2, 120, 960, anchor="bl"))
 O(Text([("2007  ·  ಶಿಕಾರಿಪುರ ಪುರಸಭೆ", "sans", 40, GOLD)], 59.4, 65.2, 120, 1020, anchor="bl"))
 
-S(Fill("stage1", 65.0, 75.4, (1.0, 1.1), (.5, .5), (.5, .4), dim=.55))
+L(Sweep(65.0, 1.0))
+S(Fill("stage1", 65.0, 75.4, (1.0, 1.1), (.5, .5), (.5, .4), dim=.55, xf=0))
 TL = [(2009, "ಮೊದಲ ಬಾರಿಗೆ ಲೋಕಸಭೆಗೆ"), (2014, "ಶಿಕಾರಿಪುರ ಶಾಸಕ"), (2018, ""), (2019, ""), (2024, "ನಾಲ್ಕನೇ ಬಾರಿ ಸಂಸದ")]
 tl_labels = [(text_img([(str(y), "serif", 56, GOLD)]), text_img([(s, "sans", 32, CREAM)]) if s else None) for y, s in TL]
 def timeline(img, lt, D):
@@ -520,16 +566,17 @@ for k, (title, pics, big, lines, anim) in enumerate(CHAPTERS):
     first = pics[0][1]
     S(Fill(first, T - .3, T + 3.4, (1.1, 1.16), (.5, .5), (.5, .5), blur=40, dim=.55, xf=.6))
     L(Sweep(T + .1, 1.0))
+    O(Fn(big_number(f"{k + 1:02d}"), T - .2, T + 3.2))
     O(Sprite(lotus(110), T + .1, T + 3.2, W // 2, 340))
     O(Text([(f"{k + 1:02d}  /  08", "sansb", 38, GOLD)], T + .2, T + 3.2, W // 2, 420, "center", "rise", "tc"))
     O(Text([(title, "serif", 104, WHITE)], T + .4, T + 3.2, W // 2, 540, "center", "wipe", "cc"))
-    O(gold_line(W // 2 - 200, 640, 400, T + .8, T + 3.2))
+    O(Fn(centre_lines(640, 520), T + .6, T + 3.2))
     # photos
     t0 = T + 3.0; seg = (t_end - t0) / len(pics)
     for i, (mode, n) in enumerate(pics):
         a, b = t0 + i * seg, t0 + (i + 1) * seg + .5
         if mode == "fill":
-            S(Fill(n, a, b, (1.0, 1.12), (.6 if i % 2 else .4, .5), (.4 if i % 2 else .6, .45), focus=.35))
+            S(Fill(n, a, b, (1.0, 1.18), (.65 if i % 2 else .35, .5), (.35 if i % 2 else .65, .45), focus=.35, xf=.8))
         else:
             S(Collage(n, a, b, [Item(n, a, 1250, 520, 1050, 800, (-2, 2, -1)[i % 3], (-30, -10))], bgdim=.6))
     # facts panel on the left
@@ -565,14 +612,77 @@ O(gold_line(1044, 720, 420, 292.6, 300))
 O(Text([("ನಿಮ್ಮ ಸೇವೆಯಲ್ಲಿ — ಬಿ. ವೈ. ರಾಘವೇಂದ್ರ", "sansb", 42, CREAM)], 293.2, 300, 1040, 750))
 
 
+# 1:05-1:25 (film time)  Rashtriya Swayamsevak Sangh: Sankalp and Nishtha  [website: RSS section]
+L(Dust(0, 300, n=28, seed=21, k=.28))
+main = (shots, overlays, lights)
+shots, overlays, lights = [], [], []
+S, O, L = shots.append, overlays.append, lights.append
+A = INS_AT
+S(Fill("rss-01-path-sanchalan", A, A + 5.4, (1.0, 1.12), (.4, .5), (.6, .45), focus=.4, xf=0))
+S(Fill("rss-02-shakha-seated", A + 5.0, A + 10.4, (1.04, 1.14), (.6, .5), (.4, .5), focus=.4))
+S(Fill("rss-03-path-sanchalan-march", A + 10.0, A + 15.4, (1.0, 1.12), (.5, .55), (.5, .4), focus=.4))
+S(Fill("rss-04-path-sanchalan-procession", A + 15.0, A + 20.0, (1.02, 1.14), (.4, .5), (.6, .5), focus=.4))
+L(Sweep(A, 1.0)); L(Sweep(A + INS, 1.0)); L(Dust(A, A + 20, n=30, seed=4, k=.35)); L(Leak(A, A + 20, .18, .35))
+O(Grad("left", A + .2, A + 19.8))
+O(Text([("ರಾಷ್ಟ್ರೀಯ ಸ್ವಯಂಸೇವಕ ಸಂಘ", "sansb", 40, GOLD)], A + .4, A + 10.0, 120, 300))
+O(Text([("ಸಂಕಲ್ಪ ಮತ್ತು", "serif2", 70, WHITE), ("ನಿಷ್ಠೆ", "serif", 140, WHITE)], A + .8, A + 10.0, 120, 370, anim="wipe", gap=0))
+O(gold_line(124, 720, 380, A + 1.6, A + 10.0))
+VAL = ["ಸಂಕಲ್ಪ", "ನಿಷ್ಠೆ", "ಸಮಯಪಾಲನೆ"]
+def values(d, lt, D, s):
+    for i, w in enumerate(VAL):
+        on = lt > .3 + i * .8; x = (0 + i * 200) * s; wd = (180 if i < 2 else 230) * s
+        if i == 2: x = 400 * s
+        d.rounded_rectangle((x, 10 * s, x + wd, 80 * s), 35 * s, fill=(SAFFRON + (255,)) if on else (0, 0, 0, 90), outline=GOLD + (255,), width=3 * s)
+        d.text((x + wd / 2, 45 * s), w, font=font("sansb", 32 * s), fill=WHITE, anchor="mm")
+O(Fn(ss_layer(values, (120, 760, 780, 860)), A + 5.2, A + 10.0))
+O(Text([("ಪ್ರತಿ ಕೆಲಸದಲ್ಲಿ ಸಂಕಲ್ಪ, ಪ್ರತಿ ಕರ್ತವ್ಯದಲ್ಲಿ ನಿಷ್ಠೆ.", "sans", 36, CREAM)], A + 6.4, A + 10.0, 120, 880))
+O(Text([("1970", "serif", 110, GOLD)], A + 10.4, A + 15.2, 120, 380, anim="wipe"))
+O(Text([("ಯೌವನದಿಂದಲೇ ಸ್ವಯಂಸೇವಕರಾಗಿದ್ದ ತಂದೆ", "sans", 40, CREAM), ("ಶ್ರೀ ಬಿ.ಎಸ್. ಯಡಿಯೂರಪ್ಪ ಅವರು", "serif2", 56, WHITE), ("ಸಂಘದ ಶಿಕಾರಿಪುರ ಘಟಕದ ಕಾರ್ಯವಾಹರಾಗಿ ನೇಮಕ", "sans", 40, CREAM)], A + 11.0, A + 15.2, 120, 560))
+O(Text([("2008", "serif", 110, GOLD)], A + 15.4, A + 19.8, 120, 380, anim="wipe"))
+O(Text([("ಬಿ.ವೈ. ರಾಘವೇಂದ್ರ ಅವರು ಸಂಘವನ್ನು ಸೇರಿ,", "serif2", 56, WHITE), ("ಅದರ ಸಂಕಲ್ಪವನ್ನು ಸ್ವೀಕರಿಸಿ", "sans", 40, CREAM), ("ನಿಷ್ಠೆಯಿಂದ ಮುಂದುವರಿಸುತ್ತಿದ್ದಾರೆ", "sans", 40, CREAM)], A + 16.0, A + 19.8, 120, 560))
+rss_parts = (shots, overlays, lights)
+shots, overlays, lights = main
+
+
+
+def scale_center(im, z):
+    vw, vh = W / z, H / z; x0, y0 = (W - vw) / 2, (H - vh) / 2
+    return im.transform((W, H), Image.AFFINE, (vw / W, 0, x0, 0, vh / H, y0), Image.BILINEAR)
+
+
+@functools.lru_cache(None)
+def diag():
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32); return (x + .55 * y) / (W + .55 * H)
+
+
+def transition(prev, new, a, kind):
+    if kind == "zoom":       # push through: old grows and fades, new settles from slightly larger
+        e = eio(a); return Image.blend(scale_center(prev, 1 + .14 * e), scale_center(new, 1.14 - .14 * e), smooth(a))
+    if kind == "slide":      # parallax push with a gold seam
+        e = eio(a); out = Image.new("RGB", (W, H)); xn = round(W * (1 - e))
+        out.paste(prev, (round(-W * .35 * e), 0)); out.paste(new, (xn, 0))
+        ImageDraw.Draw(out).rectangle((xn - 3, 0, xn + 3, H), fill=GOLD); return out
+    if kind == "wipe":       # diagonal reveal with a glowing edge
+        e = eio(a); d = diag(); edge = -.08 + 1.16 * e
+        m = np.clip((edge - d) / .05, 0, 1)[..., None]
+        out = np.asarray(prev, np.float32) * (1 - m) + np.asarray(new, np.float32) * m
+        out += np.exp(-((d - edge) / .012) ** 2)[..., None] * np.array((255, 190, 90), np.float32) * .8
+        return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+    return Image.blend(prev, new, smooth(a))
+
 def render(f):
     t = f / FPS
+    if INS_AT <= t < INS_AT + INS: return render_t(t, *rss_parts)
+    return render_t(t if t < INS_AT else t - INS, shots, overlays, lights)
+
+
+def render_t(t, shots, overlays, lights):
     act = [s for s in shots if s.t0 <= t < s.t1]
     act.sort(key=lambda s: s.t0)
     img = act[0].render(t) if act else Image.new("RGB", (W, H))
     for s in act[1:]:
-        a = smooth((t - s.t0) / s.xf) if s.xf > 0 else 1
-        img = Image.blend(img, s.render(t), a) if a < 1 else s.render(t)
+        a = clamp((t - s.t0) / s.xf) if s.xf > 0 else 1
+        img = transition(img, s.render(t), a, s.tr) if a < 1 else s.render(t)
     arr = np.asarray(img, np.float32) * vignette()
     for l in lights: l.light(arr, t)
     if t > 298.6: arr *= clamp((300 - t) / 1.4)   # fade to black

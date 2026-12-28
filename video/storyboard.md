@@ -93,3 +93,6 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
 - **BJP lotus:** a drawn lotus appears beside his name (0:45), by the 2024 vote count, on every chapter title card and on the closing card. Added line: "ಶಿವಮೊಗ್ಗ ಲೋಕಸಭಾ ಕ್ಷೇತ್ರದ ಸಂಸದರು".
 - **More portraits:** the Lok Sabha speech and the meeting portrait are in the closing montage.
 - The rocky coast photo is used only in the nature montage, without a place name.
+- **RSS section (1:05–1:25, film now 5:20):** "ರಾಷ್ಟ್ರೀಯ ಸ್ವಯಂಸೇವಕ ಸಂಘ · ಸಂಕಲ್ಪ ಮತ್ತು ನಿಷ್ಠೆ"; the values ಸಂಕಲ್ಪ · ನಿಷ್ಠೆ · ಸಮಯಪಾಲನೆ; 1970: his father Shri B.S. Yediyurappa appointed Karyavah of the Sangh's Shikaripura unit; 2008: B.Y. Raghavendra joins the Sangh. Text and photos from the website's RSS section (its Kannada wording used as is). Facebook, Instagram and X could not be reached from the build machine; a web search found no further facts to add.
+- **Livelier animation:** zoom-through, parallax slide and diagonal-wipe transitions, counters that pop and glow, accent bars on text, a large chapter number behind each chapter title, golden dust throughout.
+- The last 290 frames of the 3D opening were rendered at 1280×720 and upscaled, to finish within the time limit.
