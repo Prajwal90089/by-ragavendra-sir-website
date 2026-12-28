@@ -11,20 +11,23 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 V = os.path.dirname(os.path.abspath(__file__)) + "/"
 W, H, FPS = 1920, 1080, 30
-TOTAL = 320 * FPS
-INS_AT, INS = 65.0, 20.0     # RSS section inserted at 1:05 (film time), 20 s long
+TOTAL = 333 * FPS
+MAP_AT = 45.5                # 0:45.5-1:18  the constituency on the 3D map, then B Y Raghavendra (film time)
+INS_AT, INS = 78.0, 20.0     # 1:18-1:38  RSS section (film time), 20 s long
+SH = INS_AT + INS - 65.0     # after the RSS section, film time t shows the main timeline at t - SH
 OUT = V + "frames/"
 
 GOLD = (242, 179, 61); SAFFRON = (229, 115, 27); CREAM = (250, 242, 228); WHITE = (255, 255, 255)
-FONTS = {"serif": "NotoSerifKannada-ExtraBold.ttf", "serif2": "NotoSerifKannada-SemiBold.ttf",
-         "sans": "NotoSansKannada-Medium.ttf", "sansb": "NotoSansKannada-Bold.ttf"}
+KN_FONTS = {"serif": "NotoSerifKannada-ExtraBold.ttf", "serif2": "NotoSerifKannada-SemiBold.ttf",
+            "sans": "NotoSansKannada-Medium.ttf", "sansb": "NotoSansKannada-Bold.ttf"}
+FONTS = dict(KN_FONTS, **{"kn" + k: v for k, v in KN_FONTS.items()})   # "kn..." keys stay Kannada in both films
 
 
 import re
 LANG = os.environ.get("FILM_LANG", "kn")          # kn (Kannada) or en (English)
 if LANG == "en":
-    FONTS = {"serif": "NotoSerif-ExtraBold.ttf", "serif2": "NotoSerif-SemiBold.ttf",
-             "sans": "NotoSans-Medium.ttf", "sansb": "NotoSans-Bold.ttf"}
+    FONTS = dict({"serif": "NotoSerif-ExtraBold.ttf", "serif2": "NotoSerif-SemiBold.ttf",
+                  "sans": "NotoSans-Medium.ttf", "sansb": "NotoSans-Bold.ttf"}, **{"kn" + k: v for k, v in KN_FONTS.items()})
     OUT = V + "frames_en/"
     from film_en import EN
 KN_RE = re.compile("[\u0C80-\u0CFF]")
@@ -217,7 +220,7 @@ class Opening(Shot):
 # ------------------------------------------------------------------ overlays
 def text_img(lines, align="left", gap=14):
     """lines: [(text, fontkey, size, color)] -> RGBA block with a soft shadow."""
-    lines = [(K(s), k, z, c) for s, k, z, c in lines]
+    lines = [(s if k.startswith("kn") else K(s), k, z, c) for s, k, z, c in lines]   # "kn" fonts: kept in Kannada
     d0 = ImageDraw.Draw(Image.new("L", (1, 1)))
     boxes = [d0.textbbox((0, 0), s, font=font(k, z)) for s, k, z, c in lines]
     ws = [b[2] - b[0] for b in boxes]; hs = [round(z * 1.45) for s, k, z, c in lines]
@@ -233,6 +236,19 @@ def text_img(lines, align="left", gap=14):
     sh = sh.filter(ImageFilter.GaussianBlur(9))
     out = Image.new("RGBA", (bw, bh), (0, 0, 0, 0)); out.paste(Image.new("RGBA", (bw, bh), (0, 0, 0, 210)), (0, 0), sh)
     out.alpha_composite(txt); out.info["bands"] = bands; return out
+
+
+def wipe_img(im, e):
+    """Write-on: letters appear left to right behind a soft edge while a warm light sweeps through them."""
+    if e >= 1: return im
+    w = im.width; edge = -0.25 * w + 1.5 * w * e
+    ramp = np.clip((edge - np.arange(w)) / (0.25 * w), 0, 1)
+    arr = np.array(im); arr[..., 3] = (arr[..., 3] * ramp[None, :]).astype(np.uint8)
+    if e < .98:
+        sh = np.exp(-((np.arange(w, dtype=np.float32) - edge) / 45) ** 2) * math.sin(math.pi * e) * .75
+        rgb = arr[..., :3].astype(np.float32); rgb += (np.array((255, 236, 190), np.float32) - rgb) * sh[None, :, None]
+        arr[..., :3] = rgb.astype(np.uint8)
+    return Image.fromarray(arr)
 
 
 class Text:
@@ -265,15 +281,7 @@ class Text:
                 if hh > 2: ImageDraw.Draw(img).rectangle((self.x + 6, self.y + 34, self.x + 12, self.y + 34 + hh), fill=SAFFRON + (int(255 * fade),))
             return
         elif self.anim == "wipe":
-            e = eio((t - self.t0) / 1.4); w = im.width
-            edge = -0.25 * w + 1.5 * w * e
-            ramp = np.clip((edge - np.arange(w)) / (0.25 * w), 0, 1)
-            arr = np.array(im); arr[..., 3] = (arr[..., 3] * ramp[None, :]).astype(np.uint8)
-            if e < .98:   # a warm light sweeps through the letters as they write on
-                sh = np.exp(-((np.arange(w, dtype=np.float32) - edge) / 45) ** 2) * math.sin(math.pi * e) * .75
-                rgb = arr[..., :3].astype(np.float32); rgb += (np.array((255, 236, 190), np.float32) - rgb) * sh[None, :, None]
-                arr[..., :3] = rgb.astype(np.uint8)
-            im = Image.fromarray(arr); a = clamp((self.t1 - t) / .5)
+            im = wipe_img(im, eio((t - self.t0) / 1.4)); a = clamp((self.t1 - t) / .5)
         img.alpha_composite(alpha_mul(im, a), (self.x, self.y + dy))
 
 
@@ -538,14 +546,14 @@ def gold_line(x, y, w, t0, t1, th=2):
     return Fn(fn, t0, t1)
 
 
-def word_row(words, size=46, step=.8):
+def word_row(words, size=46, step=.8, idx=True):
     """Editorial row of words: small gold index numbers, hairline dividers, a saffron underline gliding word to word."""
     def fn(d, lt, D, s):
         f_, fi = font("serif2", size * s), font("sansb", 19 * s); x = 0; spans = []
         for i, w in enumerate(words):
             w = K(w); tw = d.textlength(w, font=f_); e = eio(clamp((lt - .15 - i * .35) / .7)); dy = 22 * s * (1 - e)
             if e > 0:
-                d.text((x, 8 * s + dy), f"{i + 1:02d}", font=fi, fill=GOLD + (int(255 * e),))
+                if idx: d.text((x, 8 * s + dy), f"{i + 1:02d}", font=fi, fill=GOLD + (int(255 * e),))
                 d.text((x, 34 * s + dy), w, font=f_, fill=WHITE + (int(255 * e),))
                 if i < len(words) - 1: d.line((x + tw + 34 * s, 16 * s, x + tw + 34 * s, (34 + size * 1.5) * s), fill=GOLD + (int(110 * e),), width=s)
             spans.append((x, tw)); x += tw + 68 * s
@@ -591,6 +599,222 @@ def ss_layer(fn, box, scale=2):
     return go
 
 
+
+# ------------------------------------------------------------------ the 3D map of the constituency (map3d.py)
+MAPN = 360
+def map_frame(t): return max(1, min(MAPN, int(round((t - MAP_AT) * FPS)) + 1))
+
+
+class MapShot(Shot):
+    """Frames rendered by Blender (map3d.py): the eight assembly segments rise, are lit one by one and counted."""
+    def render(self, t):
+        p = V + "render/map/%04d.png" % map_frame(t)
+        if not os.path.exists(p): return Image.new("RGB", (W, H))
+        return Image.open(p).convert("RGB")
+
+
+@functools.lru_cache(None)
+def map_anchors():
+    """Screen position of each segment's label point for every map frame (written by map3d.py)."""
+    try:
+        import json; return json.load(open(V + "render/map/anchors.json"))
+    except Exception: return {}
+
+
+SEG_KN = [("bhadravati", "ಭದ್ರಾವತಿ", -1), ("shivamogga", "ಶಿವಮೊಗ್ಗ", 1), ("rural", "ಶಿವಮೊಗ್ಗ ಗ್ರಾಮಾಂತರ", -1),
+          ("tirthahalli", "ತೀರ್ಥಹಳ್ಳಿ", -1), ("shikaripura", "ಶಿಕಾರಿಪುರ", -1), ("sagar", "ಸಾಗರ", -1),
+          ("sorab", "ಸೊರಬ", -1), ("byndoor", "ಬೈಂದೂರು", -1)]          # -1: name above its point, 1: below
+SW_FR = sorted(150 + 12 * i for i in range(8))                       # map frames at which the saffron sweep lights each segment
+
+
+@functools.lru_cache(None)
+def seg_tag(s, hot, k=1.0):
+    im = text_img([(s, "sansb", 31, WHITE if hot else CREAM)])
+    return im if k == 1.0 else im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+
+
+def map_labels(img, lt, D):
+    """Each segment's name pops up when its block has risen, and turns gold while it is lit."""
+    A_ = map_anchors().get(str(map_frame(MAP_AT + lt)))
+    if not A_: return
+    fade = clamp((D - lt) / .5); d = ImageDraw.Draw(img)
+    for j, (n, s, side) in enumerate(SEG_KN):     # Bhadravati first (the steel town we came from), the rest once the title has moved
+        x, y, rise, hot = A_[n]; a = clamp((rise - .6) / .3) * fade * clamp((lt - (.8 if j == 0 else 3.0 + .12 * j)) / .4)
+        a *= 1 - clamp((lt - 10.2) / .4) * clamp((y - 760) / 80)      # keep the bottom clear for the closing caption
+        if a <= 0 or not (-300 < x < W + 300 and -200 < y < H + 200): continue
+        hot = round(hot * 8) / 8
+        y1 = y + side * (28 + 12 * hot)
+        col = tuple(round(lerp(c0, c1, hot)) for c0, c1 in zip(CREAM, WHITE))
+        d.line((x, y, x, y1), fill=col + (int(220 * a),), width=2)
+        r = 5 + 3 * hot; d.ellipse((x - r, y - r, x + r, y + r), fill=(SAFFRON if hot > .5 else col) + (int(255 * a),))
+        k = round(1 + .14 * hot, 2)
+        for hh, al in ((0, a * (1 - hot)), (1, a * hot)):
+            if al < .02: continue
+            tg = seg_tag(s, hh, k)
+            ty = y1 - (30 + 46) * k + 2 if side < 0 else y1 - 30 * k + 4
+            comp(img, alpha_mul(tg, al), x - tg.width / 2, ty)
+
+
+@functools.lru_cache(None)
+def dist_tag(s): return text_img([(s, "serif2", 46, WHITE)])
+
+
+def district_labels(img, lt, D):
+    """The two districts are named while they are lit: Shivamogga (seven segments) and Udupi (Byndoor)."""
+    f = map_frame(MAP_AT + lt); A_ = map_anchors().get(str(f))
+    if not A_: return
+    for key, s, f0, f1, dy in (("dist7", "ಶಿವಮೊಗ್ಗ ಜಿಲ್ಲೆ", 250, 300, -255), ("udupi", "ಉಡುಪಿ ಜಿಲ್ಲೆ", 274, 306, 75)):
+        a = clamp((f - f0) / 9) * clamp((f1 - f) / 9)
+        if a <= 0: continue
+        x, y = A_[key]; tg = dist_tag(s); e = eio(clamp((f - f0) / 14))
+        ty = y + dy - tg.height / 2 + 24 * (1 - e) * (1 if dy < 0 else -1)
+        comp(img, alpha_mul(tg, a), x - tg.width / 2, ty)
+        L_ = int((tg.width - 60) * e)
+        if L_ > 2: comp(img, alpha_mul(hair(tg.width - 60, 2).crop((0, 0, L_, 2)), a), x - tg.width / 2 + 30, ty + tg.height - 22)
+
+
+@functools.lru_cache(None)
+def map_title_img(): return text_img([("ಶಿವಮೊಗ್ಗ", "serif", 170, WHITE), ("ಲೋಕಸಭಾ ಕ್ಷೇತ್ರ", "serif2", 84, GOLD)], gap=0)
+
+
+def map_title(img, lt, D):
+    """The title writes on large in the middle, then glides to the top-left corner as the camera pulls back."""
+    im = map_title_img(); a = clamp((D - lt) / .5)
+    mv = eio(clamp((lt - 2.1) / 1.1)); s = lerp(1.05, 1.0, eio(lt / 1.8)) * lerp(1.0, .5, mv)
+    im2 = wipe_img(im, eio(lt / 1.4))
+    if abs(s - 1) > .002: im2 = im2.resize((max(1, round(im2.width * s)), max(1, round(im2.height * s))), Image.LANCZOS)
+    x = lerp(W / 2 - im2.width / 2, 96, mv); y = lerp(330 - im2.height / 2, 48, mv)
+    comp(img, alpha_mul(im2, a), x, y)
+    if mv > .6:
+        L_ = int(330 * eio((mv - .6) / .4))
+        if L_ > 2: comp(img, alpha_mul(hair(330, 2).crop((0, 0, L_, 2)), a), 112, round(y + im2.height - 6))
+
+
+@functools.lru_cache(None)
+def count_img(k): return text_img([(str(k), "serif", 150, GOLD)])
+
+
+def map_count(t0):
+    """Big gold count, 1 to 8, ticking up as the saffron sweep lights each segment (coast to Bhadravati)."""
+    cap = text_img([("ವಿಧಾನಸಭಾ ಕ್ಷೇತ್ರಗಳು", "sansb", 42, CREAM)])
+    def fn(img, lt, D):
+        f = (t0 + lt - MAP_AT) * FPS + 1; k = sum(1 for q in SW_FR if f >= q + 3)
+        a = clamp(lt / .4) * clamp((D - lt) / .5)
+        im = count_img(k); sc = 1.0
+        if k: sc = 1 + .32 * (1 - eio(clamp((f - SW_FR[k - 1] - 3) / FPS / .35)))
+        if sc > 1.001: im = im.resize((round(im.width * sc), round(im.height * sc)), Image.BILINEAR)
+        base = count_img(k)
+        comp(img, alpha_mul(im, a), 92 - (im.width - base.width) / 2, 268 - (im.height - base.height) / 2)
+        comp(img, alpha_mul(cap, a * clamp((lt - .3) / .5)), 92 + base.width - 40 + round(30 * (1 - eio(clamp((lt - .3) / .7)))), 362)
+    return fn
+
+
+class Parallax(Fill):
+    """The person in front and the crowd behind as two layers (person cut out with the matte in img/mattes/).
+    The person holds still while the background pulls back, dims and softens, then comes in again (a 'dolly zoom').
+    The photo's content is not changed: both layers are the same photo, only scaled, dimmed and softened."""
+    def __init__(self, name, t0, t1, z, out_t, in_t, k=.9, dim=.45, blur=3.0, focus=.5, xf=.6, tr=None):
+        super().__init__(name, t0, t1, z, (.5, .5), (.5, .5), focus, 0, xf, 0, tr); self.roll = (0, 0)
+        self.out_t, self.in_t, self.k, self.dimk, self.blurk = out_t, in_t, k, dim, blur
+    def amount(self, t):
+        (a0, a1), (b0, b1) = self.out_t, self.in_t
+        return clamp(eio((t - a0) / (a1 - a0)) - eio((t - b0) / (b1 - b0)))
+    def zs(self, t): return lerp(self.a[1][0], self.a[1][1], eio(self.u(t)))
+    @functools.lru_cache(None)
+    def src(self):   # the photo on the working canvas, gently sharpened after upscaling
+        return cover(self.a[0], CW, CH, self.a[4]).filter(ImageFilter.UnsharpMask(2.4, 70, 2))
+    @functools.lru_cache(None)
+    def centre(self):   # the person's centre on the canvas
+        m = np.asarray(cover("m:" + self.a[0], CW, CH, self.a[4]).getchannel(0).resize((CW // 8, CH // 8)), np.float32)
+        ys, xs = np.mgrid[0:CH // 8, 0:CW // 8]; return (m * xs).sum() / m.sum() * 8, (m * ys).sum() / m.sum() * 8
+    def affine(self, z, k=1.0):
+        """screen -> canvas for a centred view at zoom z, scaled by k about the person's centre."""
+        sc = CW / z / W; x0, y0 = (CW - CW / z) / 2, (CH - CH / z) / 2
+        if k >= .9999: return (sc, 0, x0, 0, sc, y0)
+        cx, cy = ((c - o) / sc for c, o in zip(self.centre(), (x0, y0)))
+        return (sc / k, 0, sc * cx * (1 - 1 / k) + x0, 0, sc / k, sc * cy * (1 - 1 / k) + y0)
+    def matte(self, t):
+        return cover("m:" + self.a[0], CW, CH, self.a[4]).transform((W, H), Image.AFFINE, self.affine(self.zs(t)), Image.BILINEAR).getchannel(0)
+    def render(self, t):
+        zs, amt = self.zs(t), self.amount(t)
+        bg = self.src().transform((W, H), Image.AFFINE, self.affine(zs, 1 - (1 - self.k) * amt), Image.BILINEAR)
+        if amt > .01:   # rack focus and dim, stronger at the top where the words sit
+            if self.blurk * amt > .3: bg = bg.filter(ImageFilter.GaussianBlur(self.blurk * amt))
+            k = (self.dimk * amt * np.linspace(1.0, .55, H, dtype=np.float32))[:, None, None]
+            bg = Image.fromarray((np.asarray(bg, np.float32) * (1 - k) + np.float32([8, 10, 12]) * k).astype(np.uint8))
+        bg.paste(self.src().transform((W, H), Image.AFFINE, self.affine(zs), Image.BILINEAR), (0, 0), self.matte(t))
+        return bg
+
+
+class Raganna:
+    """ನಮ್ಮ ‘ರಾಗಣ್ಣ’ in Kannada in both films. ನಮ್ಮ slides out from behind him in gold; ‘ರಾಗಣ್ಣ’ lands one akshara
+    per piano note (big, blurred, then sharp), glows and a light runs through it; at the end the words stretch
+    out and slide away behind him. He stays in front: the parallax shot's matte is pasted back over the words."""
+    def __init__(self, shot, t0, beats, t1, x, y):
+        self.sh, self.t0, self.beats, self.t1, self.x, self.y = shot, t0, beats, t1, x, y
+        self.top = text_img([("ನಮ್ಮ", "knserif2", 118, GOLD)])
+        self.word = text_img([("‘ರಾಗಣ್ಣ’", "knserif", 228, WHITE)])
+        f_ = font("knserif", 228); cuts = [0] + [30 + round(f_.getlength(p)) for p in ("‘ರಾ", "‘ರಾಗ")] + [self.word.width]
+        self.slices = [(self.word.crop((a, 0, b, self.word.height)), a) for a, b in zip(cuts, cuts[1:])]
+        r, g, b, al = self.word.split(); gl = Image.merge("RGBA", (*[Image.new("L", self.word.size, v) for v in GOLD], al))
+        self.glow = gl.resize((gl.width // 4, gl.height // 4)).filter(ImageFilter.GaussianBlur(7)).resize(gl.size, Image.BILINEAR)
+    def draw(self, img, t):
+        if not (self.t0 <= t < self.t1): return
+        subj = img.copy(); layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        eo = eio(clamp((t - (self.t1 - .65)) / .65))                        # exit: stretch out and slide behind him
+        wx, wy = self.x, self.y - self.word.height // 2
+        # ನಮ್ಮ: out from behind his head, to the left edge of the word
+        e = clamp((t - self.t0) / .75); eb = 1 + 2.2 * (e - 1) ** 3 + 1.2 * (e - 1) ** 2
+        if e > 0: comp(layer, alpha_mul(self.top, clamp(e * 3)), round(lerp(wx - 560, wx + 6, eb)), wy - self.top.height + 78)
+        # ‘ರಾಗಣ್ಣ’: one akshara per beat
+        for (im, ox), tb in zip(self.slices, self.beats):
+            e = clamp((t - tb) / .42)
+            if e <= 0: continue
+            eb = 1 + 2.2 * (e - 1) ** 3 + 1.2 * (e - 1) ** 2; sc = lerp(1.9, 1.0, eb); bl = 1 + 7 * (1 - e) ** 2
+            p = im
+            if bl > 1.05: p = p.resize((max(1, round(p.width / bl)), max(1, round(p.height / bl))), Image.BILINEAR)
+            p = p.resize((max(1, round(im.width * sc)), max(1, round(im.height * sc))), Image.BILINEAR)
+            cx, cy = wx + ox + im.width / 2, wy + im.height / 2 - 26 * (1 - eb)
+            comp(layer, alpha_mul(p, clamp(e * 2.5)), cx - p.width / 2, cy - p.height / 2)
+        g = clamp(1 - abs(t - self.beats[-1] - .55) / .5)                     # glow once the word is complete
+        if g > 0: comp(layer, alpha_mul(self.glow, .9 * g), wx, wy)
+        la = np.asarray(layer, np.float32).copy()
+        sw = clamp((t - self.beats[-1] - .5) / .8)                             # a warm light runs through the letters
+        if 0 < sw < 1:
+            c = lerp(wx - 100, wx + self.word.width + 100, eio(sw))
+            k = np.exp(-((np.arange(W, dtype=np.float32) - c) / 60) ** 2)[None, :, None] * .85 * math.sin(math.pi * sw)
+            la[..., :3] += (255 - la[..., :3]) * k
+        if eo > 0:   # stretch out sideways, slide left behind him, fade
+            L_ = Image.fromarray(np.clip(la, 0, 255).astype(np.uint8), "RGBA"); sx = 1 + .45 * eo
+            L_ = L_.transform((W, H), Image.AFFINE, (1 / sx, 0, wx - wx / sx + 520 * eo / sx, 0, 1, 0), Image.BILINEAR)
+            la = np.asarray(L_, np.float32).copy(); la[..., 3] *= 1 - eo
+        m = self.sh.matte(t)
+        sm = m.resize((W // 4, H // 4), Image.BILINEAR).transform((W // 4, H // 4), Image.AFFINE, (1, 0, -8, 0, 1, -6)).filter(ImageFilter.GaussianBlur(6))
+        la[..., :3] *= 1 - .55 * np.asarray(sm.resize((W, H), Image.BILINEAR), np.float32)[..., None] / 255
+        img.alpha_composite(Image.fromarray(np.clip(la, 0, 255).astype(np.uint8), "RGBA"))
+        img.paste(subj, (0, 0), m)
+
+
+class Burst:
+    """Gold sparks bursting outwards from a point and drifting down (additive light)."""
+    def __init__(self, t0, x, y, n=46, seed=7, k=.9, dur=1.9):
+        rng = np.random.default_rng(seed); self.t0, self.t1, self.x, self.y, self.k, self.dur = t0, t0 + dur, x, y, k, dur
+        self.p = [(rng.uniform(0, 2 * math.pi), rng.uniform(220, 820), int(rng.uniform(6, 18)), rng.uniform(.5, 1.0)) for _ in range(n)]
+    def light(self, a, t):
+        if not (self.t0 <= t < self.t1): return
+        u = (t - self.t0) / self.dur
+        for ang, sp, r, br in self.p:
+            dd = sp * (1 - (1 - u) ** 2.4)
+            add_light(a, self.x + math.cos(ang) * dd * 1.35, self.y + math.sin(ang) * dd * .75 + 140 * u * u, r, (255, 206, 120), self.k * br * (1 - u) ** 1.4)
+
+
+def settle(shots):
+    """Keep each shot on screen until the transition into the next one has finished."""
+    sh = sorted(shots, key=lambda s: s.t0)
+    for p, q in zip(sh, sh[1:]):
+        if q.t0 <= p.t1 + .5 and q.xf > 0: p.t1 = max(p.t1, q.t0 + q.xf + 1 / FPS)
+
+
 # ------------------------------------------------------------------ the film
 shots, overlays, lights = [], [], []
 S, O, L = shots.append, overlays.append, lights.append
@@ -627,34 +851,17 @@ O(Text([("ಚಿತ್ರ: ಗೌತಮ್ ಅಪ್ಪಿ", "sans", 20, CREAM)]
 
 # 0:37-0:45  Sir M. Visvesvaraya and the Bhadravati steel works
 S(Collage("u-visvesvaraya", 37.0, 41.6, [Item("u-visvesvaraya", 37.0, 620, 540, 640, 880, -2, (10, -15), (1.0, 1.05), (-100, 0))], bgdim=.6))
-S(Fill("visl", 41.2, 45.5, (1.0, 1.14), (.5, .6), (.5, .4)))
+visl = Fill("visl", 41.2, MAP_AT + .9, (1.0, 1.12), (.5, .5), (.5, .32)); S(visl)
 L(Sweep(41.3, 1.0)); L(Leak(37, 45.2, .18, .7))
 O(Grad("right", 37.4, 41.4))
 O(Text([("ಸರ್ ಎಂ.", "serif2", 60, GOLD), ("ವಿಶ್ವೇಶ್ವರಯ್ಯ", "serif", 104, WHITE)], 37.6, 41.4, 1060, 380, anim="wipe", gap=0))
 O(Grad("bottom", 41.4, 45.3))
 O(Text([("ಭದ್ರಾವತಿ ಉಕ್ಕಿನ ಕಾರ್ಖಾನೆ  ·  1923", "sansb", 50, GOLD), ("ನಾಡು ಕಟ್ಟಿದ ಮಹನೀಯರ ನೆಲ", "serif", 84, WHITE)], 41.6, 45.3, W // 2, 1020, "center", "rise", "bc"))
 
-# 0:45-1:35  The journey of "Raganna"
-L(Sweep(45.0, 1.0))
-p1 = Fill("portrait1", 44.8, 50.2, (1.0, 1.06), (.5, .2), (.5, .3), focus=.0, dim=.42, xf=.6); S(p1)
-S(Collage("portrait1", 49.6, 55.4, [Item("portrait1", 49.6, 600, 540, 640, 900, 0, (0, -20), (1.0, 1.06), (-80, 0))], bgdim=.65, tr="stretch"))
-O(Grad("bottom", 45.0, 50.0))
-O(Depth(p1, "ರಾಘವೇಂದ್ರ", "serif", 330, SAFFRON, 45.3, 50.0, 960, 400, alpha=.96, pop=.05))
-O(Text([("ಬಿ. ವೈ.", "serif", 96, WHITE)], 46.0, 50.0, 140, 120, anim="wipe"))
-O(Grad("right", 49.9, 55.2))
-O(Lotus3D(50.0, 55.2, 1250, 270, 250))
-O(Text([("ಬಿ. ವೈ. ರಾಘವೇಂದ್ರ", "serif", 100, WHITE)], 50.3, 55.2, 1020, 400, anim="wipe"))
-O(Text([("ಶಿವಮೊಗ್ಗ ಲೋಕಸಭಾ ಕ್ಷೇತ್ರದ ಸಂಸದರು", "sansb", 40, GOLD)], 51.8, 55.2, 1020, 670))
-O(gold_line(1024, 560, 420, 50.9, 55.2))
-O(Text([("ಜನನ: 16 ಆಗಸ್ಟ್ 1973, ಶಿಕಾರಿಪುರ", "sans", 44, CREAM)], 51.2, 55.2, 1020, 600))
+# 0:45.5-1:18 (film time): the 3D map and the introduction are built below as intro_parts
+sw_map = Sweep(MAP_AT, 1.0); L(sw_map)
 
-S(Fill("temple", 55.0, 60.4, (1.0, 1.1), (.5, .4), (.5, .5), focus=.3))
-S(Fill("partymeet", 60.0, 65.4, (1.02, 1.12), (.3, .5), (.5, .5), focus=.3))
-O(Grad("bottom", 55.4, 65.2))
-O(Text([("ತಂದೆ ಶ್ರೀ ಬಿ. ಎಸ್. ಯಡಿಯೂರಪ್ಪ ಅವರ ಹಾದಿಯಲ್ಲಿ", "serif2", 60, WHITE)], 55.8, 65.2, 120, 900, anim="wipe", anchor="bl"))
-O(Text([("1993  ·  ಕುವೆಂಪು ವಿಶ್ವವಿದ್ಯಾಲಯ ಸೆನೆಟ್", "sans", 40, GOLD)], 57.6, 65.2, 120, 960, anchor="bl"))
-O(Text([("2007  ·  ಶಿಕಾರಿಪುರ ಪುರಸಭೆ", "sans", 40, GOLD)], 59.4, 65.2, 120, 1020, anchor="bl"))
-
+# 1:38-2:08 (film time; main timeline 1:05-1:35)  The journey of "Raganna"
 L(Sweep(65.0, 1.0))
 S(Fill("stage1", 65.0, 75.4, (1.0, 1.1), (.5, .5), (.5, .4), dim=.55, xf=0))
 TL = [(2009, "ಮೊದಲ ಬಾರಿಗೆ ಲೋಕಸಭೆಗೆ"), (2014, "ಶಿಕಾರಿಪುರ ಶಾಸಕ"), (2018, ""), (2019, ""), (2024, "ನಾಲ್ಕನೇ ಬಾರಿ ಸಂಸದ")]
@@ -683,16 +890,17 @@ O(Grad("bottom", 75.4, 85.2))
 O(Text([("ಸಂಕಷ್ಟದಲ್ಲಿ ಜನರ ಜೊತೆ", "serif", 84, WHITE)], 75.8, 85.2, 120, 930, anim="wipe", anchor="bl"))
 O(Text([("1.74 ಲಕ್ಷ ಆಯುಷ್ಮಾನ್ ಕಾರ್ಡ್ ಉಚಿತ ವಿತರಣೆ", "sansb", 44, GOLD)], 77.4, 85.2, 120, 1010, anchor="bl"))
 
-S(Fill("greet1", 85.0, 90.4, (1.0, 1.1), (.5, .5), (.5, .4), focus=.4))
-g2 = Fill("greet2", 90.0, 95.6, (1.0, 1.14), (.5, .5), (.5, .45)); S(g2)
+S(Fill("greet1", 85.0, 91.2, (1.0, 1.1), (.5, .5), (.5, .4), focus=.4))
+# ನಮ್ಮ ‘ರಾಗಣ್ಣ’: a flash on the music hit, then the crowd pulls back and dims while he stays still, and comes in again
+g2 = Parallax("greet2", 90.5, 95.6, (1.2, 1.23), (91.0, 92.8), (93.9, 95.0), dim=.55, blur=5.0, xf=.6, tr="flash"); S(g2)
 L(Leak(85, 95.3, .26, .4)); L(Dust(85, 95.3, n=40, seed=5, k=.5))
 O(Grad("bottom", 85.4, 90.2))
 O(Text([("ಜನರ ಮನದಲ್ಲಿ ಒಬ್ಬರೇ…", "serif2", 70, WHITE)], 85.8, 90.2, W // 2, 1000, "center", "wipe", "bc"))
-O(Grad("all", 90.4, 95.3))
-O(Depth(g2, "‘ರಾಗಣ್ಣ’", "serif", 300, WHITE, 90.8, 95.4, 1330, 500, alpha=.97, maxw=1100))
-O(Text([("ನಮ್ಮ", "serif2", 84, GOLD)], 91.3, 95.3, 1330, 250, "center", "wipe", "bc"))
+L(Burst(92.75, 1370, 430, k=1.15))
+O(Raganna(g2, 91.0, (91.45, 91.9, 92.35), 95.1, 960, 430))      # Kannada in both films; ನಮ್ಮ and each akshara land on a piano note
+if LANG == "en": O(Text([("Our ‘Raganna’", "serif2", 52, CREAM)], 93.0, 94.9, 1360, 650, "center", "rise", "tc"))
 
-# 1:35-4:35  Eight development chapters, 22.5 s each
+# 2:08-5:08 (film time; main timeline 1:35-4:35)  Eight development chapters, 22.5 s each
 def bridge(d, lt, D, s):
     p = eio(lt / 3.0); px = 300 * s; top = 20 * s; deck = 230 * s
     d.line((px, deck + 30 * s, px, top), fill=GOLD + (255,), width=6 * s)
@@ -741,7 +949,7 @@ def waves(img, lt, D):
         pts = [(x, 1040 - j * 18 + 10 * math.sin(x / 90 + lt * 2 + j)) for x in range(0, int(W * p) + 1, 8)]
         if len(pts) > 1: d.line(pts, fill=col + (a,), width=3)
 
-SERV = ["ಆರ್‌ಎಎಫ್ 97ನೇ ಬೆಟಾಲಿಯನ್, ಭದ್ರಾವತಿ", "ಆಕಾಶವಾಣಿ ಭದ್ರಾವತಿ · 10 ಕಿ.ವ್ಯಾ. ಎಫ್‌ಎಂ", "ಭದ್ರಾವತಿಯಲ್ಲಿ 118 ಸಮುದಾಯ ಭವನ ಮಂಜೂರು", "ಸಂಸದರ ನಿಧಿಯಿಂದ 4 ಆಂಬ್ಯುಲೆನ್ಸ್"]
+SERV = ["ಆರ್‌ಎಎಫ್ 97ನೇ ಬೆಟಾಲಿಯನ್, ಭದ್ರಾವತಿ", "ಆಕಾಶವಾಣಿ ಭದ್ರಾವತಿ · 10 ಕಿ.ವ್ಯಾ. ಎಫ್‌ಎಂ", "ಕ್ಷೇತ್ರದಾದ್ಯಂತ 118 ಸಮುದಾಯ ಭವನಗಳು (63 ಪೂರ್ಣ)", "ಸಂಸದರ ನಿಧಿಯಿಂದ 4 ಆಂಬ್ಯುಲೆನ್ಸ್"]
 serv_img = [text_img([(s, "sansb", 34, WHITE)]) for s in SERV]
 serv_num = [text_img([(f"{i + 1:02d}", "serif", 40, GOLD)]) for i in range(len(SERV))]
 def services(img, lt, D):
@@ -757,29 +965,29 @@ def services(img, lt, D):
         if L > 2: comp(img, alpha_mul(hair(im.width + 40, 1).crop((0, 0, L, 1)), .8 * a), 120, y + 66)
 
 CHAPTERS = [
-    ("ರಸ್ತೆ ಮತ್ತು ಸೇತುವೆಗಳು", [("card", "sigandur"), ("fill", "gadkari"), ("fill", "jogreview")],
+    ("ರಸ್ತೆ ಮತ್ತು ಸೇತುವೆಗಳು", [("card", "sigandur"), ("card", "gadkari"), ("fill", "jogreview")],
      (0, 2.25, lambda v: f"{v:.2f} ಕಿ.ಮೀ.", "ಸಿಗಂದೂರು ಕೇಬಲ್ ಸೇತುವೆ"),
-     ["₹423.15 ಕೋಟಿ  ·  14 ಜುಲೈ 2025", "15 ಪ್ರಮುಖ ಕಾಮಗಾರಿಗಳು  ·  ₹8,846 ಕೋಟಿ"], ("ss", bridge)),
-    ("ವಿಮಾನ ನಿಲ್ದಾಣ ಮತ್ತು ರೈಲು", [("fill", "air1"), ("fill", "vande"), ("card", "malgudi")],
-     (8, 28, lambda v: f"{int(round(v))} ರೈಲುಗಳು", "2009ರಲ್ಲಿ 8–10 ರೈಲುಗಳು"),
-     ["ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು ವಿಮಾನ ನಿಲ್ದಾಣ · 3.2 ಕಿ.ಮೀ. ರನ್‌ವೇ", "ಅರಸಾಳು: ಮಾಲ್ಗುಡಿ ಮ್ಯೂಸಿಯಂ"], ("ss", plane)),
-    ("ಸ್ಮಾರ್ಟ್ ಸಿಟಿ ಶಿವಮೊಗ್ಗ", [("card", "smart"), ("fill", "station"), ("fill", "review")],
+     ["₹423.15 ಕೋಟಿ  ·  14 ಜುಲೈ 2025", "15 ಪ್ರಮುಖ ಕಾಮಗಾರಿಗಳು  ·  ಸುಮಾರು ₹8,846 ಕೋಟಿ"], ("ss", bridge)),
+    ("ವಿಮಾನ ನಿಲ್ದಾಣ ಮತ್ತು ರೈಲು", [("fill", "air1"), ("card", "pmvisit"), ("fill", "vande"), ("card", "kumsi")],
+     (8, 28, lambda v: f"{int(round(v))} ರೈಲುಗಳು", "2009ಕ್ಕೂ ಮೊದಲು 8–10 ರೈಲುಗಳು"),
+     ["ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು ವಿಮಾನ ನಿಲ್ದಾಣ · 3.2 ಕಿ.ಮೀ. ರನ್‌ವೇ", "27 ಫೆಬ್ರವರಿ 2023 · ಪ್ರಧಾನ ಮಂತ್ರಿಗಳಿಂದ ಉದ್ಘಾಟನೆ", "ಅರಸಾಳು: ಮಾಲ್ಗುಡಿ ಮ್ಯೂಸಿಯಂ"], ("ss", plane)),
+    ("ಸ್ಮಾರ್ಟ್ ಸಿಟಿ ಶಿವಮೊಗ್ಗ", [("card", "smartcity"), ("card", "station"), ("fill", "review")],
      (0, 73, lambda v: f"{int(round(v))} ಯೋಜನೆಗಳು", "ಸ್ಮಾರ್ಟ್ ಸಿಟಿ ಕಾಮಗಾರಿಗಳು"),
      ["ಸುಮಾರು ₹990 ಕೋಟಿ"], ("ss", grid)),
-    ("ರೈತರಿಗೆ ನೀರಾವರಿ", [("fill", "dam"), ("card", "irrig")],
+    ("ರೈತರಿಗೆ ನೀರಾವರಿ", [("fill", "dam"), ("card", "irrigsite"), ("card", "lamp")],
      (0, 500, lambda v: f"{int(round(v))}+ ಕೆರೆಗಳಿಗೆ", "ನೀರು ತುಂಬಿಸುವ ಯೋಜನೆ"),
-     ["7 ಏತ ನೀರಾವರಿ ಯೋಜನೆ  ·  ₹1,403.71 ಕೋಟಿ"], ("ss", water)),
-    ("ಶಿಕ್ಷಣ, ಆರೋಗ್ಯ, ಕ್ರೀಡೆ", [("fill", "medcol"), ("fill", "students"), ("card", "sports")],
+     ["7 ಏತ ನೀರಾವರಿ ಯೋಜನೆಗಳು  ·  ₹1,403.71 ಕೋಟಿ"], ("ss", water)),
+    ("ಶಿಕ್ಷಣ, ಆರೋಗ್ಯ, ಕ್ರೀಡೆ", [("fill", "medcol"), ("fill", "students"), ("card", "khelo")],
      (0, 204578, lambda v: inr(v), "ಜನರಿಗೆ ಆಯುಷ್ಮಾನ್ ಉಚಿತ ಚಿಕಿತ್ಸೆ"),
-     ["787 ಎಕರೆ ಕೃಷಿ-ತೋಟಗಾರಿಕೆ ವಿಶ್ವವಿದ್ಯಾಲಯ", "100 ಹಾಸಿಗೆಯ ಇಎಸ್‌ಐ ಆಸ್ಪತ್ರೆ"], ("ss", three)),
+     ["787 ಎಕರೆ ಕೃಷಿ-ತೋಟಗಾರಿಕೆ ವಿಶ್ವವಿದ್ಯಾಲಯ", "100 ಹಾಸಿಗೆಗಳ ಇಎಸ್‌ಐ ಆಸ್ಪತ್ರೆ", "ಖೇಲೋ ಇಂಡಿಯಾ ಒಳಾಂಗಣ ಕ್ರೀಡಾಂಗಣಗಳು · ₹3.5 ಕೋಟಿ"], ("ss", three)),
     ("ಪ್ರವಾಸೋದ್ಯಮ", [("fill", "jogplan"), ("fill", "gaur"), ("fill", "lioness")],
      (0, 81, lambda v: f"₹{int(round(v))} ಕೋಟಿ", "ಜೋಗ ಜಲಪಾತ ಅಭಿವೃದ್ಧಿ"),
-     ["ತ್ಯಾವರೆಕೊಪ್ಪ ಕಾಟಿ ಸಫಾರಿ", "ಕೊಡಚಾದ್ರಿ–ಕೊಲ್ಲೂರು 3.8 ಕಿ.ಮೀ. ಕೇಬಲ್ ಕಾರ್ (ಪ್ರಸ್ತಾವ)"], ("ss", route)),
-    ("ಬೈಂದೂರಿನ ಮೀನುಗಾರರಿಗೆ", [("card", "harbour1"), ("card", "harbour2"), ("card", "fishroad")],
+     ["ತ್ಯಾವರೆಕೊಪ್ಪ ಕಾಡೆಮ್ಮೆ ಸಫಾರಿ", "ಕೊಡಚಾದ್ರಿ–ಕೊಲ್ಲೂರು 3.8 ಕಿ.ಮೀ. ಕೇಬಲ್ ಕಾರ್ (ಪ್ರಸ್ತಾವ)"], ("ss", route)),
+    ("ಬೈಂದೂರಿನ ಮೀನುಗಾರರಿಗೆ", [("fill", "u-coast"), ("trio", ("harbour1", "harbour2", "fishroad"))],
      (0, 501, lambda v: f"₹{int(round(v))} ಕೋಟಿ", "ಬೈಂದೂರು ಕರಾವಳಿಯ ಬಂದರು ಯೋಜನೆಗಳು"),
-     ["ಗಂಗೊಳ್ಳಿ ಕರಾವಳಿ ಬರ್ತ್ (ಸಾಗರಮಾಲಾ)", "ಬೈಂದೂರು–ನಾಗೋಡಿ ಹೆದ್ದಾರಿ (NH-766C)"], ("full", waves)),
-    ("ಸಾರ್ವಜನಿಕ ಸೇವೆಗಳು", [("fill", "raf2"), ("fill", "akash"), ("fill", "covid3")],
-     (0, 50000, lambda v: inr(v) + "+", "ಪಾಸ್‌ಪೋರ್ಟ್ ಸೇವಾ ಕೇಂದ್ರದಿಂದ ಪಾಸ್‌ಪೋರ್ಟ್"),
+     ["ಗಂಗೊಳ್ಳಿ ಕರಾವಳಿ ಬರ್ತ್ (ಸಾಗರಮಾಲಾ)", "ಬೈಂದೂರು–ನಾಗೋಡಿ ಹೆದ್ದಾರಿ (ರಾ.ಹೆ.-766ಸಿ)"], ("full", waves)),
+    ("ಸಾರ್ವಜನಿಕ ಸೇವೆಗಳು", [("fill", "raf2"), ("card", "akash"), ("fill", "covid3")],
+     (0, 50000, lambda v: inr(v) + "+", "ಸ್ಥಳೀಯವಾಗಿ ವಿತರಿಸಿದ ಪಾಸ್‌ಪೋರ್ಟ್‌ಗಳು"),
      [], ("full", services)),
 ]
 
@@ -801,8 +1009,14 @@ for k, (title, pics, big, lines, anim) in enumerate(CHAPTERS):
         a, b = t0 + i * seg, t0 + (i + 1) * seg + .5
         if mode == "fill":
             S(Fill(n, a, b, (1.0, 1.18), (.65 if i % 2 else .35, .5), (.35 if i % 2 else .65, .45), focus=.35, xf=.8))
+        elif mode == "trio":   # small photos stay near their own size (sharp), laid out like prints
+            its = [Item(m_, a + .15 + j * .5, x, y, round(photo(m_).width * 1.1), round(photo(m_).height * 1.1), r, (-16, -8), (1.0, 1.03), (0, 60))
+                   for j, (m_, (x, y, r)) in enumerate(zip(n, ((1235, 330, -3), (1640, 565, 2), (1255, 800, -1))))]
+            S(Collage(n[0], a, b, its, bgdim=.6))
+        elif anim[1] is services:   # the services list fills the top left, so the print sits below it on the right
+            S(Collage(n, a, b, [Item(n, a, 1440, 760, 820, 470, (-2, 2, -1)[i % 3], (-30, -10))], bgdim=.6))
         else:
-            S(Collage(n, a, b, [Item(n, a, 1250, 520, 1050, 800, (-2, 2, -1)[i % 3], (-30, -10))], bgdim=.6))
+            S(Collage(n, a, b, [Item(n, a, 1330, 520, 1000, 780, (-2, 2, -1)[i % 3], (-30, -10))], bgdim=.6))
     # facts panel on the left
     O(Grad("left", T + 3.2, t_end))
     _py = 560 if anim[1] is not services else 610
@@ -818,18 +1032,18 @@ for k, (title, pics, big, lines, anim) in enumerate(CHAPTERS):
     else: O(Fn(anim[1], T + 4.4, t_end))
     T = t_end
 
-# 4:35-4:50  closing montage, one photo per second
+# 5:08-5:23 (film time)  closing montage, one photo per second
 L(Sweep(275.0, 1.0))
-MONT = ["sigandur", "air1", "loksabha", "vande", "dam", "medcol", "portrait3", "u-jog", "raf2", "harbour1", "stage1", "akash", "students", "greet1", "greet2"]
+MONT = ["sigandur", "air1", "pmvisit", "loksabha", "vande", "dam", "medcol", "portrait3", "u-jog", "kumsi", "raf2", "stage1", "schoolwalk", "rally", "greet1"]
 for i, n in enumerate(MONT):
     a = 275.0 + i
-    if n in ("sigandur", "harbour1", "loksabha", "portrait3"):
+    if n in ("sigandur", "loksabha", "portrait3"):
         S(Collage(n, a, a + 1.2, [Item(n, a, 960, 540, 1300, 900, 0, (0, -10), (1.0, 1.05), (0, 0))], xf=.3, tr=("whip", "flash", "zoomblur", "iris")[i % 4]))
     else:
         S(Fill(n, a, a + 1.2, (1.0, 1.1), (.45, .5), (.55, .5), focus=.35, xf=.3, tr=("whip", "flash", "zoomblur", "iris")[i % 4]))
 L(Leak(275, 290, .2, .5))
 
-# 4:50-5:00  final portrait and thanks
+# 5:23-5:33 (film time)  final portrait and thanks
 S(Collage("portrait2", 290.0, 300.0, [Item("portrait2", 290.0, 600, 540, 640, 900, 0, (0, -20), (1.0, 1.05), (-80, 0))], xf=.6, bgdim=.68))
 L(Sweep(290.1, 1.0)); L(Dust(290, 300, n=50, seed=11, k=.55))
 O(Grad("right", 290.4, 300))
@@ -839,7 +1053,7 @@ O(gold_line(1044, 720, 420, 292.6, 300))
 O(Text([("ನಿಮ್ಮ ಸೇವೆಯಲ್ಲಿ — ಬಿ. ವೈ. ರಾಘವೇಂದ್ರ", "sansb", 42, CREAM)], 293.2, 300, 1040, 750))
 
 
-# 1:05-1:25 (film time)  Rashtriya Swayamsevak Sangh: Sankalp and Nishtha  [website: RSS section]
+# 1:18-1:38 (film time)  Rashtriya Swayamsevak Sangh: Sankalp and Nishtha  [website: RSS section]
 L(Dust(0, 300, n=28, seed=21, k=.28))
 main = (shots, overlays, lights)
 shots, overlays, lights = [], [], []
@@ -860,11 +1074,58 @@ values = word_row(VAL, 44)
 O(Fn(ss_layer(values, (120, 735, 900, 880)), A + 5.2, A + 10.0))
 O(Text([("ಪ್ರತಿ ಕೆಲಸದಲ್ಲಿ ಸಂಕಲ್ಪ, ಪ್ರತಿ ಕರ್ತವ್ಯದಲ್ಲಿ ನಿಷ್ಠೆ.", "serif2", 36, CREAM)], A + 6.4, A + 10.0, 120, 895))
 O(Text([("1970", "serif", 110, GOLD)], A + 10.4, A + 15.2, 120, 380, anim="wipe"))
-O(Text([("ಯೌವನದಿಂದಲೇ ಸ್ವಯಂಸೇವಕರಾಗಿದ್ದ ತಂದೆ", "sans", 40, CREAM), ("ಶ್ರೀ ಬಿ.ಎಸ್. ಯಡಿಯೂರಪ್ಪ ಅವರು", "serif2", 56, WHITE), ("ಸಂಘದ ಶಿಕಾರಿಪುರ ಘಟಕದ ಕಾರ್ಯವಾಹರಾಗಿ ನೇಮಕ", "sans", 40, CREAM)], A + 11.0, A + 15.2, 120, 560))
+O(Text([("ಯೌವನದಿಂದಲೇ ಸ್ವಯಂಸೇವಕರಾಗಿದ್ದ ತಂದೆ", "sans", 40, CREAM), ("ಶ್ರೀ ಬಿ. ಎಸ್. ಯಡಿಯೂರಪ್ಪ ಅವರು", "serif2", 56, WHITE), ("ಸಂಘದ ಶಿಕಾರಿಪುರ ಘಟಕದ ಕಾರ್ಯವಾಹರಾಗಿ ನೇಮಕ", "sans", 40, CREAM)], A + 11.0, A + 15.2, 120, 560))
 O(Text([("2008", "serif", 110, GOLD)], A + 15.4, A + 19.8, 120, 380, anim="wipe"))
-O(Text([("ಬಿ.ವೈ. ರಾಘವೇಂದ್ರ ಅವರು ಸಂಘವನ್ನು ಸೇರಿ,", "serif2", 56, WHITE), ("ಅದರ ಸಂಕಲ್ಪವನ್ನು ಸ್ವೀಕರಿಸಿ", "sans", 40, CREAM), ("ನಿಷ್ಠೆಯಿಂದ ಮುಂದುವರಿಸುತ್ತಿದ್ದಾರೆ", "sans", 40, CREAM)], A + 16.0, A + 19.8, 120, 560))
+O(Text([("ಬಿ. ವೈ. ರಾಘವೇಂದ್ರ ಅವರು ಸಂಘವನ್ನು ಸೇರಿ,", "serif2", 56, WHITE), ("ಅದರ ಸಂಕಲ್ಪವನ್ನು ಸ್ವೀಕರಿಸಿ", "sans", 40, CREAM), ("ನಿಷ್ಠೆಯಿಂದ ಮುಂದುವರಿಸುತ್ತಿದ್ದಾರೆ", "sans", 40, CREAM)], A + 16.0, A + 19.8, 120, 560))
 rss_parts = (shots, overlays, lights)
+
+
+# 0:45.5-1:18 (film time)  Shivamogga Lok Sabha constituency on the 3D map, then B Y Raghavendra
+shots, overlays, lights = [], [], []
+S, O, L = shots.append, overlays.append, lights.append
+S(visl); L(sw_map)
+S(MapShot(MAP_AT, 57.9, xf=.9, tr="pullout"))           # the VISL photo shrinks onto Bhadravati on the map
+L(Dust(MAP_AT, INS_AT, n=28, seed=21, k=.28)); L(Dust(MAP_AT, 57.6, n=24, seed=13, k=.3))
+O(Fn(map_labels, MAP_AT, 57.55)); O(Fn(district_labels, MAP_AT, 57.55))   # gone before the flash brings in the portrait
+O(Fn(map_title, 46.1, 56.4))
+O(Fn(map_count(50.2), 50.2, 56.4))
+O(Text([("ಶಿವಮೊಗ್ಗ ಜಿಲ್ಲೆಯ ಏಳು", "sansb", 38, GOLD)], 53.9, 56.4, 112, 500))
+O(Text([("ಮತ್ತು ಉಡುಪಿ ಜಿಲ್ಲೆಯ ಬೈಂದೂರು", "sansb", 38, CREAM)], 54.6, 56.4, 112, 556))
+O(Grad("bottom", 55.7, 57.9))
+O(Text([("ಎರಡು ಜಿಲ್ಲೆಗಳ ಎಂಟು ವಿಧಾನಸಭಾ ಕ್ಷೇತ್ರಗಳು ಸೇರಿ", "sans", 40, CREAM)], 55.9, 57.6, W // 2, 905, "center", "rise", "bc"))
+O(Text([("ಒಂದು ಲೋಕಸಭಾ ಕ್ಷೇತ್ರ", "serif", 96, WHITE)], 56.2, 57.6, W // 2, 1045, "center", "wipe", "bc"))
+
+# B Y Raghavendra: his name behind him, "from this land, for this land"
+L(Sweep(57.6, 1.0)); L(Leak(57.6, 63.2, .2, .35))
+p1 = Fill("portrait1", 57.3, 63.4, (1.0, 1.07), (.5, .2), (.5, .3), focus=.0, dim=.42, xf=.6, tr="flash"); S(p1)
+O(Grad("bottom", 57.8, 63.2)); O(Grad("left", 59.3, 63.2))
+O(Depth(p1, "ರಾಘವೇಂದ್ರ", "serif", 330, SAFFRON, 57.8, 63.2, 960, 400, alpha=.96, pop=.05))
+O(Text([("ಬಿ. ವೈ.", "serif", 96, WHITE)], 58.4, 63.2, 140, 120, anim="wipe"))
+BIG = 80 if LANG == "kn" else 56      # "from this land, for this land": a stack on the dark left of the portrait
+O(Text([("ಈ ಸಮೃದ್ಧ ಮಲೆನಾಡಿನ", "serif2", 46, GOLD)], 59.6, 63.2, 100, 610))
+O(Text([("ನೆಲದಿಂದ,", "serif", BIG, WHITE), ("ಈ ನೆಲಕ್ಕಾಗಿ", "serif", BIG, WHITE)], 60.1, 63.2, 100, 686, anim="wipe", gap=0))
+
+# the card: pencil-sketch lotus, name, birth, MP, four Lok Sabha terms
+L(Sweep(63.0, 1.0))
+S(Collage("portrait1", 62.8, 69.6, [Item("portrait1", 62.8, 600, 540, 640, 900, 0, (0, -20), (1.0, 1.06), (-80, 0))], bgdim=.65, tr="stretch"))
+O(Grad("right", 63.1, 69.0))
+O(Lotus3D(63.2, 69.0, 1250, 262, 250))
+O(Text([("ಬಿ. ವೈ. ರಾಘವೇಂದ್ರ", "serif", 100, WHITE)], 63.5, 69.0, 1020, 400, anim="wipe"))
+O(gold_line(1024, 560, 420, 64.1, 69.0))
+O(Text([("ಜನನ: 16 ಆಗಸ್ಟ್ 1973, ಶಿಕಾರಿಪುರ", "sans", 44, CREAM)], 64.4, 69.0, 1020, 600))
+O(Text([("ಶಿವಮೊಗ್ಗ ಲೋಕಸಭಾ ಕ್ಷೇತ್ರದ ಸಂಸದರು", "sansb", 40, GOLD)], 65.0, 69.0, 1020, 670))
+O(Fn(ss_layer(word_row(["15ನೇ", "16ನೇ", "17ನೇ", "18ನೇ ಲೋಕಸಭೆ"], 40, .7, idx=False), (1020, 735, 1900, 865)), 65.6, 69.0))
+
+# in his father's footsteps
+S(Fill("temple", 68.6, 74.3, (1.0, 1.1), (.5, .4), (.5, .5), focus=.3))
+S(Fill("partymeet", 73.4, 78.4, (1.02, 1.12), (.3, .5), (.5, .5), focus=.3))
+O(Grad("bottom", 69.0, 78.0))
+O(Text([("ತಂದೆ ಶ್ರೀ ಬಿ. ಎಸ್. ಯಡಿಯೂರಪ್ಪ ಅವರ ಹಾದಿಯಲ್ಲಿ", "serif2", 60, WHITE)], 69.4, 78.0, 120, 900, anim="wipe", anchor="bl"))
+O(Text([("1993  ·  ಕುವೆಂಪು ವಿಶ್ವವಿದ್ಯಾಲಯ ಸೆನೆಟ್", "sans", 40, GOLD)], 71.2, 78.0, 120, 960, anchor="bl"))
+O(Text([("2007  ·  ಶಿಕಾರಿಪುರ ಪುರಸಭೆ", "sans", 40, GOLD)], 73.0, 78.0, 120, 1020, anchor="bl"))
+intro_parts = (shots, overlays, lights)
 shots, overlays, lights = main
+for _sh in (shots, rss_parts[0], intro_parts[0]): settle(_sh)
 
 
 
@@ -884,6 +1145,17 @@ def diag():
 
 
 def transition(prev, new, a, kind):
+    if kind == "pullout":    # the old shot shrinks into a framed print and drops onto the new one
+        e = eio(a); k = 1 - smooth((a - .72) / .28); out = new.copy()
+        if k <= 0: return out
+        sc = 1 - .84 * e; w, h = max(2, round(W * sc)), max(2, round(H * sc)); bd = round(12 * e)
+        card = Image.new("RGB", (w + 2 * bd, h + 2 * bd), (246, 238, 222)); card.paste(prev.resize((w, h), Image.BILINEAR), (bd, bd))
+        x0, y0 = round(W / 2 - card.width / 2), round(H / 2 + 60 * e - card.height / 2)
+        shd = Image.new("L", (W // 4, H // 4), 0)
+        ImageDraw.Draw(shd).rectangle(((x0 + 10) // 4, (y0 + 18) // 4, (x0 + card.width + 10) // 4, (y0 + card.height + 18) // 4), fill=int(170 * k * e))
+        out.paste((0, 0, 0), (0, 0), shd.filter(ImageFilter.GaussianBlur(4)).resize((W, H), Image.BILINEAR))
+        out.paste(card, (x0, y0), Image.new("L", card.size, int(255 * k)))
+        return out
     if kind == "zoom":       # push through: old grows and fades, new settles from slightly larger
         e = eio(a); return Image.blend(scale_center(prev, 1 + .14 * e), scale_center(new, 1.14 - .14 * e), smooth(a))
     if kind == "slide":      # parallax push with a gold seam
@@ -982,8 +1254,10 @@ def cube_turn(prev, new, e):
 
 def render(f):
     t = f / FPS
-    if INS_AT <= t < INS_AT + INS: return render_t(t, *rss_parts)
-    return render_t(t if t < INS_AT else t - INS, shots, overlays, lights)
+    if t < MAP_AT: return render_t(t, shots, overlays, lights)
+    if t < INS_AT: return render_t(t, *intro_parts)
+    if t < INS_AT + INS: return render_t(t, *rss_parts)
+    return render_t(t - SH, shots, overlays, lights)
 
 
 def render_t(t, shots, overlays, lights):

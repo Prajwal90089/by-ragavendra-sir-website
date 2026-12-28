@@ -10,13 +10,13 @@ FR = V + ("frames_en/" if EN else "frames/")
 files = sorted(f for f in os.listdir(FR) if f.endswith(".jpg"))
 import sys
 TEST = "--test" in sys.argv
-if TEST: files = files[:9600]
-else: assert len(files) == 9600, f"expected 9600 frames, found {len(files)}"
+if TEST: files = files[:9990]
+else: assert len(files) == 9990, f"expected 9990 frames, found {len(files)}"
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1920, 1080, 100
-sc.render.fps = 30; sc.frame_start, sc.frame_end = 1, 9600
+sc.render.fps = 30; sc.frame_start, sc.frame_end = 1, 9990
 ed = sc.sequence_editor_create()
 
 img = ed.strips.new_image("film", FR + files[0], 1, 1 if not TEST else 1, fit_method="ORIGINAL")

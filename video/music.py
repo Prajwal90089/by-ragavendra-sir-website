@@ -1,15 +1,17 @@
 """Original modern soundtrack for the film, synthesised from scratch (royalty-free). Three tracks:
-  DAWN    (0:00-1:05 and 1:25-1:55)  cinematic: piano, wide synth pads, a soft beat that builds, risers and impacts
-  RESOLVE (1:05-1:25 and 4:55-5:20)  anthem: taiko-style drums, string ostinato, choir and brass pads
-  RISE    (1:55-4:55)                upbeat electronic: four-on-the-floor kick, pumping chords, pluck arpeggio,
+  DAWN    (0:00-1:18 and 1:38-2:08)  cinematic: piano, wide synth pads, a soft beat that builds, risers and impacts;
+                                     over the 3D map (0:45-0:57) a wide pad and choir, with a taiko hit as each
+                                     assembly segment lights up
+  RESOLVE (1:18-1:38 and 5:08-5:33)  anthem: taiko-style drums, string ostinato, choir and brass pads
+  RISE    (2:08-5:08)                upbeat electronic: four-on-the-floor kick, pumping chords, pluck arpeggio,
                                      bansuri hook; each development chapter is exactly 10 bars (106.67 bpm)
-Writes music.wav (44.1 kHz stereo, 320 s). Times are film times and match compose.py."""
+Writes music.wav (44.1 kHz stereo, 333 s). Times are film times and match compose.py."""
 import os, math, functools, wave
 import numpy as np
 from scipy.signal import fftconvolve, butter, sosfilt
 
 V = os.path.dirname(os.path.abspath(__file__)) + "/"
-SR = 44100; DUR = 320.0; N = int(SR * DUR)
+SR = 44100; DUR = 333.0; N = int(SR * DUR)
 rng = np.random.default_rng(11)
 BUS = {k: np.zeros((N, 2)) for k in ("dry", "rev", "pump")}
 
@@ -218,12 +220,39 @@ add(12.8, saw_stack(CH["D"], 6.0, 2400, .3, 2.0), 0, .55, rev=.7)
 add(16.8, whoosh(1.4), 0, .5)
 dawn(18.0, 27.0, .8, groove=0)
 add(27.2, whoosh(), -.3, .4); add(27.2, impact(2.5), 0, .25)
-dawn(27.0, 45.0, .9, groove=1)
+dawn(27.0, 45.5, .9, groove=1)
 add(41.3, whoosh(), .3, .4)
-add(42.5, riser(2.5), 0, .3); add(45.0, impact(), 0, .5, rev=.3); add(45.0, drum("crash"), 0, .3, rev=.3)
-# 0:45-1:05  the journey: beat and hook
-dawn(45.0, 65.0, 1.0, groove=1, hook=True)
-add(61.6, riser(3.4), 0, .35)
+add(43.0, riser(2.5), 0, .3); add(45.5, impact(), 0, .5, rev=.3); add(45.5, drum("crash"), 0, .3, rev=.3)
+# 0:45.5-0:57.6  the constituency on the 3D map: a wide pad and choir, a rising pluck as the eight segments rise,
+# a taiko hit and a rising piano note as each segment lights up (every 0.4 s, in time with the map), one big hit
+# when all eight are lit, and a riser into the flash that brings in B Y Raghavendra
+def mf(f): return 45.5 + (f - 1) / 30          # map frame -> film time (render/map starts at MAP_AT, 30 fps)
+add(45.5, saw_stack(CH["Bm"], 5.4, 1500, 1.2, 2.0), -.15, .5, rev=.8)
+add(45.5, choir(CH["Bm"], 5.2), 0, .3, rev=.9); add(45.5, sub(ROOT["Bm"] + 12, 5.0), 0, .25)
+for i in range(8):        # the segments rise one by one
+    add(mf(6 + 6 * i), pluck((71, 74, 78, 81, 83, 86, 88, 90)[i]), -.5 + i / 7, .14, rev=.5)
+add(46.1, whoosh(1.0), 0, .25); add(47.5, whoosh(1.2), -.2, .3)       # the title writes on, then glides to the corner
+for k in range(10):       # a quiet shaker pulse builds towards the sweep
+    add(46.9 + k * B1 / 2, drum("shaker"), .3, .06 + .012 * k)
+add(50.4, saw_stack(CH["G"], 3.6, 1900, .8, 1.5), .15, .5, rev=.8)
+add(50.4, choir(CH["G"], 3.5), 0, .35, rev=.9); add(50.4, sub(ROOT["G"] + 12, 3.4), 0, .3)
+for i in range(8):        # each segment lights up
+    tf = mf(150 + 12 * i + 3)
+    add(tf, drum("taiko" if i % 2 == 0 else "taiko_hi"), (-.3, .3)[i % 2], .35 + .04 * i, rev=.35)
+    add(tf, piano((74, 76, 78, 81, 83, 86, 88, 90)[i]), 0, .16 + .015 * i, rev=.5)
+add(53.8, impact(2.5), 0, .35, rev=.4)          # seven segments in Shivamogga district
+add(53.8, saw_stack(CH["D"], 3.2, 2200, .3, 1.5), 0, .45, rev=.7)
+add(53.8, choir(CH["D"], 3.0), 0, .35, rev=.9); add(53.8, sub(ROOT["D"] + 12, 2.8), 0, .3)
+add(54.65, drum("taiko"), .2, .4, rev=.3)        # and Byndoor in Udupi district
+add(54.65, saw_stack(CH["A"], 1.4, 2200, .2, 1.0), .1, .35, rev=.7)
+add(55.47, impact(4.0), 0, .55, rev=.5); add(55.47, drum("crash"), 0, .3, rev=.4)   # all eight lit
+add(55.47, saw_stack(CH["D"] + (74,), 2.6, 2600, .05, 1.6), 0, .55, rev=.8)
+add(55.47, choir(CH["D"], 2.4), 0, .45, rev=.9)
+add(55.6, riser(2.0), 0, .35)
+add(57.6, impact(), 0, .5, rev=.4); add(57.6, drum("crash"), 0, .3, rev=.3)
+# 0:57.6-1:18  B Y Raghavendra: beat and hook
+dawn(57.6, 78.0, 1.0, groove=1, hook=True)
+add(74.6, riser(3.4), 0, .35)
 
 # ================================================================ RESOLVE
 B2 = 60 / 90; BAR2 = 4 * B2
@@ -247,23 +276,25 @@ def resolve(t0, t1, level, full=False):
                 if b in (1, 3): add(t + b * B2, drum("snare"), .05, .4 * level, rev=.4)
         t += BAR2; i += 1
 
-# 1:05-1:25  RSS: resolve and devotion
-add(65.0, impact(), 0, .55, rev=.4); add(65.0, drum("crash"), 0, .3, rev=.3)
-resolve(65.0, 85.0, .95)
-flute([(62, 2), (66, 2), (69, 2), (71, 2), (74, 4), (71, 2), (69, 2), (66, 4)], 67.7, B2, gain=.12)
-flute([(69, 2), (71, 2), (74, 2), (76, 2), (74, 4), (71, 2), (69, 2), (74, 6)], 76.6, B2, gain=.12)
-add(82.5, riser(2.5), 0, .3)
+# 1:18-1:38  RSS: resolve and devotion
+add(78.0, impact(), 0, .55, rev=.4); add(78.0, drum("crash"), 0, .3, rev=.3)
+resolve(78.0, 98.0, .95)
+flute([(62, 2), (66, 2), (69, 2), (71, 2), (74, 4), (71, 2), (69, 2), (66, 4)], 80.7, B2, gain=.12)
+flute([(69, 2), (71, 2), (74, 2), (76, 2), (74, 4), (71, 2), (69, 2), (74, 6)], 89.6, B2, gain=.12)
+add(95.5, riser(2.5), 0, .3)
 
-# 1:25-1:55  the journey continues, building to "Raganna"
-add(85.0, impact(), 0, .45, rev=.4)
-dawn(85.0, 105.0, 1.0, groove=1, hook=True)
-dawn(105.0, 110.8, 1.05, groove=2, hook=False)
-add(107.8, riser(3.0), 0, .4)
-add(110.8, impact(4.0), 0, .65, rev=.5); add(110.8, drum("crash"), 0, .35, rev=.4)
-add(110.8, saw_stack(CH["D"] + (74,), 4.8, 3000, .05, 2.5), 0, .7, rev=.8)
-add(110.8, choir(CH["D"], 4.6), 0, .5, rev=.8)
-for k, m in enumerate([74, 78, 81, 86]): add(111.0 + k * .45, piano(m), 0, .28, rev=.6)
-add(112.2, riser(2.8), 0, .4)
+# 1:38-2:08  the journey continues, building to "Raganna"
+add(98.0, impact(), 0, .45, rev=.4)
+dawn(98.0, 118.0, 1.0, groove=1, hook=True)
+dawn(118.0, 123.8, 1.05, groove=2, hook=False)
+add(120.8, riser(3.0), 0, .4)
+# 2:03.8  ನಮ್ಮ ‘ರಾಗಣ್ಣ’: the hit lands on the flash; ನಮ್ಮ and each akshara of ‘ರಾಗಣ್ಣ’ land on one piano note
+add(123.8, impact(4.0), 0, .65, rev=.5); add(123.8, drum("crash"), 0, .35, rev=.4)
+add(123.8, saw_stack(CH["D"] + (74,), 4.8, 3000, .05, 2.5), 0, .7, rev=.8)
+add(123.8, choir(CH["D"], 4.6), 0, .5, rev=.8)
+for k, m in enumerate([74, 78, 81, 86]): add(124.0 + k * .45, piano(m), 0, .28, rev=.6)
+add(125.4, drum("taiko"), 0, .3, rev=.4)
+add(125.2, riser(2.8), 0, .4)
 
 # ================================================================ RISE
 BEAT = 0.5625; BAR = 4 * BEAT        # 106.67 bpm: one chapter = 22.5 s = 10 bars
@@ -271,7 +302,7 @@ FHOOK = [[(78, .5), (81, .5), (83, 1), (81, .5), (78, .5), (76, 1)], [(74, .5), 
          [(78, .5), (81, .5), (83, .5), (86, .5), (83, 1), (81, 1)], [(78, 1), (76, .5), (74, .5), (76, 2)]]
 kicks = []
 for c in range(8):
-    T = 115.0 + 22.5 * c
+    T = 128.0 + 22.5 * c
     add(T, impact(), 0, .55, rev=.35); add(T, drum("crash"), (-.2, .2)[c % 2], .32, rev=.3)
     # bars 0-1: title card, breathing space with filtered chords
     add(T, saw_stack(CH["Bm"], round(2 * BAR + .5, 3), 1200, .2, .4), 0, .45, rev=.6)
@@ -309,21 +340,21 @@ for k in kicks:
 BUS["dry"] += BUS["pump"] * pump[:, None]; BUS["rev"] += BUS["pump"] * pump[:, None] * .3
 
 # ================================================================ RESOLVE (closing)
-add(295.0, impact(), 0, .6, rev=.4); add(295.0, drum("crash"), 0, .35, rev=.3)
-resolve(295.0, 310.0, 1.0, full=True)
-for k, (m, b) in enumerate(sum(HOOK, [])):
-    pass
-tm = 300.4
+# 5:08-5:33  closing: the montage, then the final card
+add(308.0, impact(), 0, .6, rev=.4); add(308.0, drum("crash"), 0, .35, rev=.3)
+resolve(308.0, 323.0, 1.0, full=True)
+tm = 313.4
 for m, b in sum(HOOK, []):
-    if tm > 309.5: break
+    if tm > 322.5: break
     add(tm, piano(m), .1, .3, rev=.5); tm += b * B2
-add(307.4, riser(2.6), 0, .4)
-add(310.0, impact(5.0), 0, .7, rev=.6); add(310.0, drum("crash"), 0, .4, rev=.5)
-add(310.0, saw_stack(CH["D"] + (74, 78), 10.0, 2600, .05, 4.0), 0, .7, rev=.9)
-add(310.0, choir(CH["D"], 9.8), 0, .55, rev=.9)
-add(310.0, sub(38, 6.0), 0, .3)
-for k, (m, b) in enumerate([(74, 1), (78, 1), (81, 2), (79, 1), (78, 1), (74, 2), (86, 4)]):
-    add(310.6 + sum(x[1] for x in [(74, 1), (78, 1), (81, 2), (79, 1), (78, 1), (74, 2), (86, 4)][:k]) * .55, piano(m), 0, .3, rev=.7)
+add(320.4, riser(2.6), 0, .4)
+add(323.0, impact(5.0), 0, .7, rev=.6); add(323.0, drum("crash"), 0, .4, rev=.5)
+add(323.0, saw_stack(CH["D"] + (74, 78), 10.0, 2600, .05, 4.0), 0, .7, rev=.9)
+add(323.0, choir(CH["D"], 9.8), 0, .55, rev=.9)
+add(323.0, sub(38, 6.0), 0, .3)
+FIN = [(74, 1), (78, 1), (81, 2), (79, 1), (78, 1), (74, 2), (86, 4)]
+for k, (m, b) in enumerate(FIN):
+    add(323.6 + sum(x[1] for x in FIN[:k]) * .55, piano(m), 0, .3, rev=.7)
 
 # ---------------------------------------------------------------- reverb and master
 ir_t = tt(2.8); irs = []

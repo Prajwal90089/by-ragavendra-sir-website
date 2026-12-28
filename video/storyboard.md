@@ -38,14 +38,14 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
 
 | # | Time | Title (Kannada) | Key figure on screen | Animation | Photos | Source |
 |---|---|---|---|---|---|---|
-| 1 | 1:35–1:57 | **ರಸ್ತೆ ಮತ್ತು ಸೇತುವೆಗಳು** | **2.25 ಕಿ.ಮೀ.** ಸಿಗಂದೂರು ಕೇಬಲ್ ಸೇತುವೆ · ₹423.15 ಕೋಟಿ · 14 ಜುಲೈ 2025 <br> 15 ಪ್ರಮುಖ ಕಾಮಗಾರಿಗಳು · ₹8,846 ಕೋಟಿ | Bridge cables draw themselves as gold lines over the photo; a counter rolls up to 2.25. | Sigandur bridge; NH visit; Jog-road works | [Constituency report] |
-| 2 | 1:57–2:20 | **ವಿಮಾನ ನಿಲ್ದಾಣ ಮತ್ತು ರೈಲು** | ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು ವಿಮಾನ ನಿಲ್ದಾಣ · **3.2 ಕಿ.ಮೀ.** ರನ್‌ವೇ <br> ಶಿವಮೊಗ್ಗದಲ್ಲಿ **28 ರೈಲುಗಳು** (2009ರಲ್ಲಿ 8–10) <br> ಅರಸಾಳು: ಮಾಲ್ಗುಡಿ ಮ್ಯೂಸಿಯಂ | A small aircraft line takes off across the frame; train counter 8 → 28. | Airport terminal and exterior; Vande Bharat; Malgudi museum* | [Shivamogga and Tirthahalli reports] |
+| 1 | 1:35–1:57 | **ರಸ್ತೆ ಮತ್ತು ಸೇತುವೆಗಳು** | **2.25 ಕಿ.ಮೀ.** ಸಿಗಂದೂರು ಕೇಬಲ್ ಸೇತುವೆ · ₹423.15 ಕೋಟಿ · 14 ಜುಲೈ 2025 <br> 15 ಪ್ರಮುಖ ಕಾಮಗಾರಿಗಳು · ಸುಮಾರು ₹8,846 ಕೋಟಿ | Bridge cables draw themselves as gold lines over the photo; a counter rolls up to 2.25. | Sigandur bridge; NH visit; Jog-road works | [Constituency report] |
+| 2 | 1:57–2:20 | **ವಿಮಾನ ನಿಲ್ದಾಣ ಮತ್ತು ರೈಲು** | ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು ವಿಮಾನ ನಿಲ್ದಾಣ · **3.2 ಕಿ.ಮೀ.** ರನ್‌ವೇ <br> ಶಿವಮೊಗ್ಗದಲ್ಲಿ **28 ರೈಲುಗಳು** (2009ಕ್ಕೂ ಮೊದಲು 8–10) <br> ಅರಸಾಳು: ಮಾಲ್ಗುಡಿ ಮ್ಯೂಸಿಯಂ | A small aircraft line takes off across the frame; train counter 8 → 28. | Airport terminal and exterior; Vande Bharat; Malgudi museum* | [Shivamogga and Tirthahalli reports] |
 | 3 | 2:20–2:42 | **ಸ್ಮಾರ್ಟ್ ಸಿಟಿ ಶಿವಮೊಗ್ಗ** | **73 ಯೋಜನೆಗಳು** · ಸುಮಾರು ₹990 ಕೋಟಿ | 73 tiles assemble into a city grid. | Smart City works* | [Shivamogga report] |
-| 4 | 2:42–3:05 | **ರೈತರಿಗೆ ನೀರಾವರಿ** | **500ಕ್ಕೂ ಹೆಚ್ಚು ಕೆರೆಗಳಿಗೆ** ನೀರು · 7 ಏತ ನೀರಾವರಿ ಯೋಜನೆ · ₹1,403.71 ಕೋಟಿ | A blue line of water runs along a pipeline and fills tank dots one by one. | Dam at dusk; irrigation works* | [Constituency report] |
-| 5 | 3:05–3:27 | **ಶಿಕ್ಷಣ, ಆರೋಗ್ಯ, ಕ್ರೀಡೆ** | 787 ಎಕರೆ ಕೃಷಿ-ತೋಟಗಾರಿಕೆ ವಿಶ್ವವಿದ್ಯಾಲಯ <br> 100 ಹಾಸಿಗೆಯ ಇಎಸ್‌ಐ ಆಸ್ಪತ್ರೆ <br> **2,04,578** ಜನರಿಗೆ ಆಯುಷ್ಮಾನ್ ಉಚಿತ ಚಿಕಿತ್ಸೆ | Three icons (book, cross, ball) light up in turn; the counter rolls to 2,04,578. | Medical college aerial; with students; sports* | [Constituency and Shivamogga reports] |
-| 6 | 3:27–3:50 | **ಪ್ರವಾಸೋದ್ಯಮ** | ಜೋಗ ಜಲಪಾತ ಅಭಿವೃದ್ಧಿ · **₹81 ಕೋಟಿ** <br> ತ್ಯಾವರೆಕೊಪ್ಪ ಕಾಟಿ ಸಫಾರಿ <br> ಕೊಡಚಾದ್ರಿ–ಕೊಲ್ಲೂರು 3.8 ಕಿ.ಮೀ. ಕೇಬಲ್ ಕಾರ್ (ಪ್ರಸ್ತಾವ) | A route line draws from Kollur up to Kodachadri. | Jog plan review; gaur; lioness | [Sagar, Rural and Byndoor reports] |
-| 7 | 3:50–4:12 | **ಬೈಂದೂರಿನ ಮೀನುಗಾರರಿಗೆ** | ಬೈಂದೂರು ಕರಾವಳಿಯಲ್ಲಿ **₹501 ಕೋಟಿ** ಬಂದರು ಯೋಜನೆಗಳು <br> ಗಂಗೊಳ್ಳಿ ಕರಾವಳಿ ಬರ್ತ್ (ಸಾಗರಮಾಲಾ) <br> ಬೈಂದೂರು–ನಾಗೋಡಿ ಹೆದ್ದಾರಿ (NH-766C) | Gentle wave line along the bottom; the coastline is drawn in gold. | Your coast photo (if it is Byndoor)*; Byndoor harbour* | [Byndoor report] |
-| 8 | 4:12–4:35 | **ಸಾರ್ವಜನಿಕ ಸೇವೆಗಳು** | ಆರ್‌ಎಎಫ್ 97ನೇ ಬೆಟಾಲಿಯನ್, ಭದ್ರಾವತಿ <br> ಪಾಸ್‌ಪೋರ್ಟ್ ಸೇವಾ ಕೇಂದ್ರ · **50,000+** ಪಾಸ್‌ಪೋರ್ಟ್ <br> ಆಕಾಶವಾಣಿ ಭದ್ರಾವತಿ · 10 ಕಿ.ವ್ಯಾ. ಎಫ್‌ಎಂ <br> ಭದ್ರಾವತಿಯಲ್ಲಿ 118 ಸಮುದಾಯ ಭವನ ಮಂಜೂರು <br> ಸಂಸದರ ನಿಧಿಯಿಂದ 4 ಆಂಬ್ಯುಲೆನ್ಸ್ | Four quick cards flip in, one per service. | RAF foundation stone and bhoomi puja; Akashvani tower; ambulance | [Bhadravati, Milestones and Sangathan pages] |
+| 4 | 2:42–3:05 | **ರೈತರಿಗೆ ನೀರಾವರಿ** | **500ಕ್ಕೂ ಹೆಚ್ಚು ಕೆರೆಗಳಿಗೆ** ನೀರು · 7 ಏತ ನೀರಾವರಿ ಯೋಜನೆಗಳು · ₹1,403.71 ಕೋಟಿ | A blue line of water runs along a pipeline and fills tank dots one by one. | Dam at dusk; irrigation works* | [Constituency report] |
+| 5 | 3:05–3:27 | **ಶಿಕ್ಷಣ, ಆರೋಗ್ಯ, ಕ್ರೀಡೆ** | 787 ಎಕರೆ ಕೃಷಿ-ತೋಟಗಾರಿಕೆ ವಿಶ್ವವಿದ್ಯಾಲಯ <br> 100 ಹಾಸಿಗೆಗಳ ಇಎಸ್‌ಐ ಆಸ್ಪತ್ರೆ <br> **2,04,578** ಜನರಿಗೆ ಆಯುಷ್ಮಾನ್ ಉಚಿತ ಚಿಕಿತ್ಸೆ | Three icons (book, cross, ball) light up in turn; the counter rolls to 2,04,578. | Medical college aerial; with students; sports* | [Constituency and Shivamogga reports] |
+| 6 | 3:27–3:50 | **ಪ್ರವಾಸೋದ್ಯಮ** | ಜೋಗ ಜಲಪಾತ ಅಭಿವೃದ್ಧಿ · **₹81 ಕೋಟಿ** <br> ತ್ಯಾವರೆಕೊಪ್ಪ ಕಾಡೆಮ್ಮೆ ಸಫಾರಿ <br> ಕೊಡಚಾದ್ರಿ–ಕೊಲ್ಲೂರು 3.8 ಕಿ.ಮೀ. ಕೇಬಲ್ ಕಾರ್ (ಪ್ರಸ್ತಾವ) | A route line draws from Kollur up to Kodachadri. | Jog plan review; gaur; lioness | [Sagar, Rural and Byndoor reports] |
+| 7 | 3:50–4:12 | **ಬೈಂದೂರಿನ ಮೀನುಗಾರರಿಗೆ** | ಬೈಂದೂರು ಕರಾವಳಿಯಲ್ಲಿ **₹501 ಕೋಟಿ** ಬಂದರು ಯೋಜನೆಗಳು <br> ಗಂಗೊಳ್ಳಿ ಕರಾವಳಿ ಬರ್ತ್ (ಸಾಗರಮಾಲಾ) <br> ಬೈಂದೂರು–ನಾಗೋಡಿ ಹೆದ್ದಾರಿ (ರಾ.ಹೆ.-766ಸಿ) | Gentle wave line along the bottom; the coastline is drawn in gold. | Your coast photo (if it is Byndoor)*; Byndoor harbour* | [Byndoor report] |
+| 8 | 4:12–4:35 | **ಸಾರ್ವಜನಿಕ ಸೇವೆಗಳು** | ಆರ್‌ಎಎಫ್ 97ನೇ ಬೆಟಾಲಿಯನ್, ಭದ್ರಾವತಿ <br> **50,000+** ಸ್ಥಳೀಯವಾಗಿ ವಿತರಿಸಿದ ಪಾಸ್‌ಪೋರ್ಟ್‌ಗಳು <br> ಆಕಾಶವಾಣಿ ಭದ್ರಾವತಿ · 10 ಕಿ.ವ್ಯಾ. ಎಫ್‌ಎಂ <br> ಕ್ಷೇತ್ರದಾದ್ಯಂತ 118 ಸಮುದಾಯ ಭವನಗಳು (63 ಪೂರ್ಣ) <br> ಸಂಸದರ ನಿಧಿಯಿಂದ 4 ಆಂಬ್ಯುಲೆನ್ಸ್ | Four quick cards flip in, one per service. | RAF foundation stone and bhoomi puja; Akashvani tower; ambulance | [Bhadravati, Milestones and Sangathan pages] |
 
 \* = photos I don't have yet (see question 1 below).
 
@@ -101,3 +101,46 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
 - **Modern edit:** giant words behind the subject of the photo, ಮಲೆನಾಡು behind the gaur (0:21), ರಾಘವೇಂದ್ರ behind him (0:45), ಸಂಕಲ್ಪ behind the swayamsevaks (1:10), ‘ರಾಗಣ್ಣ’ behind him facing the crowd (1:51), each stretching in and out while the subject lifts towards the camera. Opening: a soft saffron, gold and green aura around the 3D ಶಿವಮೊಗ್ಗ. The portrait at 0:45 is first full-frame, then the framed card.
 - **3D:** a Blender-rendered saffron lotus that blooms and turns, with real lighting and shadow, replaces the drawn lotus; 3D cube-turn transitions in a lit space; photo cards fly in turning in 3D with light and a glint; chapter numbers flip in 3D. New transitions: stretch in/out, whip, iris, zoom blur, strips, light burn.
 - **English version:** same film with the website's English wording (`film_en.py`); the 3D Kannada title is kept with the caption "SHIVAMOGGA".
+- **Round 3 (film now 5:33):**
+  - **VISL:** the shot now uses the gate photo sent for the film.
+  - **118 community halls** are shown as constituency-wide, "ಕ್ಷೇತ್ರದಾದ್ಯಂತ 118 ಸಮುದಾಯ ಭವನಗಳು (63 ಪೂರ್ಣ)", not as Bhadravati's.
+  - **Sharper photos:** soft, low-resolution photos were replaced by high-resolution ones from the Drive folder (PM's visit on 27 February 2023, Smart City works, irrigation site, Khelo India stadium, Kumsi station, a rally, a school visit, lighting the lamp). Small photos that have no better copy (the Byndoor harbours, Akashvani) are shown near their own size as prints, never blown up.
+  - **Lotus:** now a 3D pencil sketch (Blender, Cycles + Freestyle) that draws itself on while it blooms.
+  - **New intro (0:45–0:58):** the Shivamogga Lok Sabha constituency on a 3D map built from the website's map. The eight assembly segments rise one by one, the title "ಶಿವಮೊಗ್ಗ ಲೋಕಸಭಾ ಕ್ಷೇತ್ರ" writes on, a counter lights each segment in turn, then "ಶಿವಮೊಗ್ಗ ಜಿಲ್ಲೆಯ ಏಳು ಮತ್ತು ಉಡುಪಿ ಜಿಲ್ಲೆಯ ಬೈಂದೂರು" and "ಎರಡು ಜಿಲ್ಲೆಗಳ ಎಂಟು ವಿಧಾನಸಭಾ ಕ್ಷೇತ್ರಗಳು ಸೇರಿ ಒಂದು ಲೋಕಸಭಾ ಕ್ಷೇತ್ರ". Only then does B. Y. Raghavendra appear, with "ಈ ಸಮೃದ್ಧ ಮಲೆನಾಡಿನ ನೆಲದಿಂದ, ಈ ನೆಲಕ್ಕಾಗಿ" (English: "From and for the land of this prosperous Malenadu") and the term row "15ನೇ · 16ನೇ · 17ನೇ · 18ನೇ ಲೋಕಸಭೆ".
+  - **ನಮ್ಮ ‘ರಾಗಣ್ಣ’ (2:03):** in Kannada in both films (English adds "Our ‘Raganna’" beneath), on the photo of him facing the crowd with folded hands. A flash on the music hit, then the crowd behind him pulls back, dims and softens while he stays in front; ನಮ್ಮ slides out from behind him and ‘ರಾಗಣ್ಣ’ lands one akshara per piano note, glows, and a light runs through it; at the end the words slide away behind him as the crowd comes back in.
+  - **Kuppalli photo:** the printed watermark was cropped off; the photographer keeps the on-screen credit "ಚಿತ್ರ: ಗೌತಮ್ ಅಪ್ಪಿ". The Sir M. Visvesvaraya portrait was cropped above a printed caption that gave a wrong birth year (1860).
+  - **Music** re-timed to 5:33, with a new passage for the map: a taiko hit and a rising note as each segment lights up, one big hit when all eight are lit.
+  - **Proofreading:** "2009ಕ್ಕೂ ಮೊದಲು 8–10 ರೈಲುಗಳು" (the website says *before* 2009), "100 ಹಾಸಿಗೆಗಳ", "7 ಏತ ನೀರಾವರಿ ಯೋಜನೆಗಳು", "ಸುಮಾರು ₹8,846 ಕೋಟಿ" (the website says *about*), "ಕಾಡೆಮ್ಮೆ ಸಫಾರಿ" and "ರಾ.ಹೆ.-766ಸಿ" (the website's Kannada), "ಸ್ಥಳೀಯವಾಗಿ ವಿತರಿಸಿದ ಪಾಸ್‌ಪೋರ್ಟ್‌ಗಳು" (the website: *passports issued locally*), and the initials written the same way everywhere ("ಬಿ. ಎಸ್.", "ಬಿ. ವೈ.").
+
+## The film as built (5:33)
+
+| Time | Section |
+|---|---|
+| 0:00–0:45 | Opening: 3D ಶಿವಮೊಗ್ಗ and Jog Falls, Malenadu, Kuvempu, Sir M. Visvesvaraya and the VISL gate |
+| 0:45–0:58 | The Shivamogga Lok Sabha constituency on the 3D map |
+| 0:58–1:18 | B. Y. Raghavendra: portrait, the Malenadu line, name card with the pencil-sketch lotus, his father's path |
+| 1:18–1:38 | RSS section |
+| 1:38–2:08 | 2009–2024 timeline and the 2024 vote, seva, ನಮ್ಮ ‘ರಾಗಣ್ಣ’ |
+| 2:08–5:08 | Eight development chapters, 22.5 s each |
+| 5:08–5:33 | Montage and thanks |
+
+## Data check (every figure in the film, checked against the website before the final render)
+
+| Figure on screen | Website source |
+|---|---|
+| Jog Falls: the Sharavathi drops 253 m | Sagar report |
+| VISL founded 1923 by Sir M. Visvesvaraya | Bhadravati report |
+| 8 assembly segments in two districts: seven in Shivamogga district, Byndoor in Udupi district | Home page (constituency map) |
+| Born 16 August 1973, Shikaripura · 1993 Kuvempu University Senate · 2007 Shikaripura town council | Family page |
+| MP in the 15th, 16th, 17th and 18th Lok Sabha · 2009 first elected · 2014 MLA, Shikaripura · 2024 fourth time | Family and Sansad pages |
+| 7,78,721 votes in 2024 | Family and Sansad pages |
+| 1970 Shri B. S. Yediyurappa Karyavah of the Sangh's Shikaripura unit · 2008 B. Y. Raghavendra joins the Sangh | Sangathan page |
+| 1.74 lakh Ayushman Bharat cards | Pragati Patra |
+| Sigandur bridge 2.25 km, ₹423.15 crore, opened 14 July 2025 · 15 major road and bridge works, about ₹8,846 crore | Pragati Patra, Constituency report |
+| 28 trains, 8–10 before 2009 · Rashtrakavi Kuvempu Airport, 3.2 km runway, opened by the Prime Minister on 27 February 2023 · Arasalu Malgudi Museum | Shivamogga and Tirthahalli reports |
+| Smart City: 73 projects, about ₹990 crore | Shivamogga report |
+| 500+ tanks, 7 lift irrigation projects, ₹1,403.71 crore | Development report |
+| 2,04,578 people treated free under Ayushman Bharat · 787-acre agricultural and horticultural university · 100-bed ESI hospital · Khelo India indoor stadiums, ₹3.5 crore | Constituency report, Pragati Patra |
+| Jog Falls development ₹81 crore · Tyavarekoppa gaur safari · Kodachadri–Kollur 3.8 km cable car (proposed) | Sagar, Rural and Byndoor reports |
+| ₹501 crore harbour projects on the Byndoor coast · Gangolli coastal berth (Sagarmala) · NH-766C Byndoor–Nagodi | Byndoor report |
+| RAF 97th Battalion, Bhadravati · Akashvani Bhadravati 10 kW FM · 118 community halls across the constituency (63 completed) · 4 ambulances from the MP fund · 50,000+ passports issued locally | Bhadravati and Shivamogga reports, Pragati Patra |
