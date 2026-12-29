@@ -10,7 +10,7 @@ moods. Every section follows the tempo map in beats.py, so the cuts, titles and 
 Everything is written in timeline time (beats.py) and played SLOW times slower: add() places each sound at
 SLOW x its time, and the notes whose length follows the tempo (pads, chords, bass, brass, leads, choir, braams,
 risers, swells, whooshes, the bansuri) are SLOW times longer; drums, piano and bells keep their own sound.
-Writes music.wav (44.1 kHz stereo, 333 x SLOW = 416.25 s)."""
+Writes music.wav (44.1 kHz stereo, END x SLOW = 528.75 s)."""
 import os, math, functools, wave
 import numpy as np
 from scipy.signal import fftconvolve, butter, sosfilt
@@ -18,7 +18,7 @@ import beats as BT
 
 V = os.path.dirname(os.path.abspath(__file__)) + "/"
 SLOW = BT.SLOW
-SR = 44100; DUR = 333.0 * SLOW; N = int(SR * DUR)
+SR = 44100; DUR = BT.END * SLOW; N = int(SR * DUR)
 rng = np.random.default_rng(11)
 BUS = {k: np.zeros((N, 2)) for k in ("dry", "rev", "pump")}
 KICKS = []                     # the four-on-the-floor kicks that duck the "pump" bus
@@ -569,9 +569,12 @@ for q in range(4): kick(128.0 - (4 - q) * csp, .6 + .05 * q, pump=False)
 roll(128.0, 4, csp); add(TB, riser(128.0 - TB), 0, .38); swell_to(128.0, 1.4, .3)
 
 # ================================================================ DRIVE
-# 2:08-5:08  eight development chapters of 12 bars at 128 bpm: bars 0-1 build under the title card, bars 2-11 drop
-for c in range(8):
-    cb = lambda n, b=0, c=c: BT.chapter(c, n, b); T = cb(0); prog = P1 if c % 2 == 0 else P2; sp = csp
+# 2:40-8:00  the development intro and nine chapters at 128 bpm: bars 0-1 build under the title card, then the drop
+# the development intro (8 bars) and the nine chapters all use this same pattern; c picks each one's variations
+BLOCKS = [(lambda n, b=0: BT.bar("devintro", n) + b * csp, 8, (3, 5), 0)]
+BLOCKS += [(lambda n, b=0, k=k: BT.chapter(k, n, b), BT.CH_BARS[k], BT.CUTS[k], k % 8) for k in range(9)]
+for cb, NB, cuts, c in BLOCKS:
+    T = cb(0); prog = P1 if c % 2 == 0 else P2; sp = csp
     # bars 0-1: the title card
     hit(T, .48); add(T, braam(tuple(ROOT[prog[0]] + i for i in (0, 7, 12)), 3.0), 0, .3, rev=.5)
     add(T, saw_stack(CH[prog[0]], round(4 * sp + .1, 3), 1200, .05, .3), 0, .36, rev=.6)
@@ -583,37 +586,38 @@ for c in range(8):
     for q in range(4): kick(cb(1, q), .5 + .06 * q)
     roll(cb(2), 4, sp, .04, .38); add(cb(1), riser(4 * sp), 0, .32); swell_to(cb(2), 1.2, .26)
     # bars 2-11: the drop
-    for b in range(2, 12):
+    for b in range(2, NB):
         tb = cb(b); ch = prog[(b - 2) % 4]; half = c == 4 and b < 6
         chord_bar(tb, ch, sp, .5); bass_off(tb, ch, sp)
         if half:     # chapter 5 opens in half time: kick on 1 and the and of 3, a big snare on 3
             kick(tb, .82); kick(cb(b, 2.5), .7)
             add(cb(b, 2), drum("snare"), 0, .5, rev=.5); add(cb(b, 2), drum("clap"), .05, .35, rev=.4)
         else:
-            four(tb, sp, .82, n=2 if b == 11 else 4)
-        hats(tb, sp, open_=b != 11)
+            four(tb, sp, .82, n=2 if b == NB - 1 else 4)
+        hats(tb, sp, open_=b != NB - 1)
         if c >= 1 or b >= 4: arp16(tb, ch, sp, .075)
         if c in (1, 2, 5, 6, 7) and b >= 4: dhol_bar(tb, sp, .8)
         if c in (2, 5) and b < 6:
             for q in range(4): add(cb(b, q + .5), brass(CH[ch], .2), 0, .16, rev=.3)
         if c in (3, 6, 7): add(tb, choir(CH[ch], round(4 * sp + .4, 3)), 0, .22, rev=.8)
-    toms(cb(12), sp, 8, .42); add(cb(11, 2), riser(2 * sp), 0, .28)    # into the next chapter
+    toms(cb(NB), sp, 8, .42); add(cb(NB - 1, 2), riser(2 * sp), 0, .28)    # into the next chapter
     # the hook
     if c == 2: flute(NATURE, cb(2), sp, gain=.12)
     if c == 6: play(HERO, cb(2), sp, "lead", .12, 12)
-    if c % 2 == 0: play(DRIVE, cb(6), sp, "lead", .15)
-    else: flute(DRIVE, cb(6), sp, gain=.14)
-    if c == 4: play(DRIVE, cb(6), sp, "piano", .14)
-    if c >= 6: play(DRIVE, cb(6), sp, "lead" if c % 2 else "bell", .1 if c % 2 else .06, -12 if c % 2 else 12)
+    for h0 in range(6, NB - 5, 8):      # the hook every 8 bars (DRIVE is 5 bars long)
+        if c % 2 == 0: play(DRIVE, cb(h0), sp, "lead", .15)
+        else: flute(DRIVE, cb(h0), sp, gain=.14)
+    if c == 4 and NB > 10: play(DRIVE, cb(6), sp, "piano", .14)
+    if c >= 6 and NB > 10: play(DRIVE, cb(6), sp, "lead" if c % 2 else "bell", .1 if c % 2 else .06, -12 if c % 2 else 12)
     # a crash on every photo cut
-    for bb in BT.CUTS[BT.PHOTOS[c]]:
+    for bb in cuts:
         crash(cb(bb), .27, (-.2, .2)[bb % 2])
         if bb > 2: swell_to(cb(bb), .8, .12)
 
 # ================================================================ MARCH (closing)
-# 5:08-5:23  the montage, one photo every two beats; 5:23 the final card
+# 8:00-8:17  the montage, one photo every two beats; then the final card
 Cb = lambda n: BT.beat("closing", n); sp = BT.spb("closing")
-hit(308.0, .6, big=True); add(308.0, braam((38, 45, 50), 3.0), 0, .4, rev=.5)
+hit(BT.SECTIONS['closing'][0], .6, big=True); add(BT.SECTIONS['closing'][0], braam((38, 45, 50), 3.0), 0, .4, rev=.5)
 CPROG = ("D", "A", "Bm", "G", "D", "A", "G", "A")
 for b in range(8):
     tb = Cb(4 * b); ch = CPROG[b]; nq = 4 if b < 7 else 2
@@ -622,13 +626,13 @@ for b in range(8):
     add(tb, drum("taiko"), -.1, .34, rev=.3); add(tb, brass(CH[ch], .45), 0, .3, rev=.4)
     add(tb, choir(CH[ch], round(nq * sp + .5, 3)), 0, .34, rev=.8)
     if b >= 2: dhol_bar(tb, sp, .7)
-for i in range(15): add(308.0 + i, drum("taiko_hi"), (-.25, .25)[i % 2], .18, rev=.3)   # each cut of the montage
-for t_ in (312.0, 316.0, 320.0): crash(t_, .26)
+for i in range(15): add(BT.SECTIONS['closing'][0] + i, drum("taiko_hi"), (-.25, .25)[i % 2], .18, rev=.3)   # each cut of the montage
+for t_ in (4.0, 8.0, 12.0): crash(BT.SECTIONS['closing'][0] + t_, .26)
 play(HERO, Cb(4), sp, "piano", .26); play(HERO, Cb(4), sp, "brass", .12, -12)
 flute(MARCH1[:4], Cb(20), sp, gain=.12)
-roll(323.0, 4, sp, .06, .45); add(321.0, riser(2.0), 0, .4); swell_to(323.0, 1.5, .32)
+F0 = BT.SECTIONS['final'][0]
+roll(F0, 4, sp, .06, .45); add(F0 - 2.0, riser(2.0), 0, .4); swell_to(F0, 1.5, .32)
 # 5:23-5:33  the final card: one big chord and the theme on the piano
-F0 = 323.0
 hit(F0, .7, big=True); add(F0, braam((38, 45, 50), 5.0), 0, .42, rev=.7)
 add(F0, saw_stack(CH["D"] + (74, 78), 10.0, 2600, .05, 4.0), 0, .6, rev=.9)
 add(F0, choir(CH["D"], 9.8), 0, .5, rev=.9); add(F0, sub(38, 6.0), 0, .26)

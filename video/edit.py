@@ -6,7 +6,7 @@ import os, sys, bpy
 
 V = os.path.dirname(os.path.abspath(__file__)) + "/"
 sys.path.insert(0, V); import beats
-NF = round(333 * 30 * beats.SLOW)     # 12488 frames (6:56), as compose.TOTAL
+NF = round(beats.END * 30 * beats.SLOW)     # 15862 frames (8:49), as compose.TOTAL
 EN = "--lang" in sys.argv and sys.argv[sys.argv.index("--lang") + 1] == "en"
 FR = V + ("frames_en/" if EN else "frames/")
 files = sorted(f for f in os.listdir(FR) if f.endswith(".jpg"))

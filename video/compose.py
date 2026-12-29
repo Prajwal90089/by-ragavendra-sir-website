@@ -12,8 +12,9 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 V = os.path.dirname(os.path.abspath(__file__)) + "/"
 W, H, FPS = 1920, 1080, 30
 import beats as BT
+import devfilm as DF, facts
 SLOW = BT.SLOW              # the film plays 1.25x slower than its timeline: frame f shows timeline time f / (FPS * SLOW)
-TOTAL = round(333 * FPS * SLOW)   # 12488 frames (6:56); every time below is timeline time
+TOTAL = round(BT.END * FPS * SLOW)   # 15862 frames (8:49); every time below is timeline time
 MAP_AT = 45.5                # 0:45.5-1:18  the constituency on the 3D map, then B Y Raghavendra (film time)
 INS_AT, INS = 78.0, 20.0     # 1:18-1:38  RSS section (film time), 20 s long
 SH = INS_AT + INS - 65.0     # after the RSS section, film time t shows the main timeline at t - SH
@@ -835,6 +836,7 @@ class Burst:
 # ------------------------------------------------------------------ B. Y. Raghavendra: the stage, his portrait, his name
 import unicodedata
 import beats as BT
+import devfilm as DF, facts
 
 
 def clusters(s):
@@ -1170,13 +1172,17 @@ O(Text([("1.74 ಲಕ್ಷ ಆಯುಷ್ಮಾನ್ ಕಾರ್ಡ್ ಉ�
 
 S(Fill("greet1", JB(44), 91.2, (1.0, 1.1), (.5, .5), (.5, .4), focus=.4))
 # ನಮ್ಮ ‘ರಾಗಣ್ಣ’: a flash on the music hit, then the crowd pulls back and dims while he stays still, and comes in again
-g2 = Parallax("greet2", 90.5, 95.6, (1.2, 1.23), (91.0, 92.8), (93.9, 95.0), dim=.55, blur=5.0, xf=.6, tr="flash"); S(g2)
-L(Leak(85, 95.3, .26, .4)); L(Dust(85, 95.3, n=40, seed=5, k=.5))
-O(Grad("bottom", 85.4, 90.2))
-O(Text([("ಜನರ ಮನದಲ್ಲಿ ಒಬ್ಬರೇ…", "serif2", 70, WHITE)], 85.8, 90.2, W // 2, 1000, "center", "wipe", "bc"))
-L(Burst(BT.beat("raganna", 5) - SH, 1370, 430, k=1.15))
-O(Raganna(g2, 91.0, (91.45, 91.9, 92.35), 95.1, 960, 430))      # Kannada in both films; ನಮ್ಮ and each akshara land on a piano note
-if LANG == "en": O(Text([("Our ‘Raganna’", "serif2", 52, CREAM)], 93.0, 94.9, 1360, 650, "center", "rise", "tc"))
+L(Leak(85, 90.6, .26, .4)); L(Dust(85, 95.3, n=40, seed=5, k=.5))
+
+# ನಮ್ಮ ರಾಘಣ್ಣ (devfilm.Raaganna): Kannada in both films, with "Namma Raaganna" under it
+S(DF.Raaganna(BT.beat("raganna", 0) - SH, BT.SECTIONS["devintro"][0] - SH + .5, xf=.6, tr="flash"))
+
+# 2:40-2:59 (film time; main timeline 1:35-1:50)  the development intro: the constituency map, the title, the medallions
+DB = lambda n: BT.bar("devintro", n) - SH
+S(DF.MapCool(DB(0) - .425, DB(3) + .5, xf=.85, tr="wipe"))
+S(DF.DevTitle(DB(3) - .425, DB(5) + .5, xf=.85, tr="dissolve"))
+S(DF.Medallions(DB(5) - .425, DB(8) + .5, xf=.85, tr="dissolve"))
+L(Sweep(DB(0), 1.0))
 
 # 2:08-5:08 (film time; main timeline 1:35-4:35)  Eight development chapters, 22.5 s each
 def bridge(d, lt, D, s):
@@ -1242,126 +1248,58 @@ def services(img, lt, D):
         L = int((im.width + 40) * e)
         if L > 2: comp(img, alpha_mul(hair(im.width + 40, 1).crop((0, 0, L, 1)), .8 * a), 120, y + 66)
 
-CHAPTERS = [
-    ("ರಸ್ತೆ ಮತ್ತು ಸೇತುವೆಗಳು", [("card", "sigandur"), ("card", "gadkari"), ("fill", "jogreview")],
-     (0, 2.25, lambda v: f"{v:.2f} ಕಿ.ಮೀ.", "ಸಿಗಂದೂರು ಕೇಬಲ್ ಸೇತುವೆ"),
-     ["₹423.15 ಕೋಟಿ  ·  14 ಜುಲೈ 2025", "15 ಪ್ರಮುಖ ಕಾಮಗಾರಿಗಳು  ·  ಸುಮಾರು ₹8,846 ಕೋಟಿ"], ("ss", bridge)),
-    # chapter 2 shows three places, so its facts panel changes with the photos: (from bar, to bar, headline, lines)
-    ("ವಿಮಾನ ನಿಲ್ದಾಣ ಮತ್ತು ರೈಲು", [("fill", "air1"), ("card", "pmvisit"), ("fill", "trains"), ("card", "museum")],
-     [(2, 8, ("place", "ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು", "ವಿಮಾನ ನಿಲ್ದಾಣ", 116, "ಸೋಗಾನೆ · ₹449 ಕೋಟಿ ವೆಚ್ಚ"),
-       ["ರಾಜ್ಯದ ಎರಡನೇ ಅತಿ ಉದ್ದದ ರನ್‌ವೇ · 3.2 ಕಿ.ಮೀ.", "27 ಫೆಬ್ರವರಿ 2023 · ಪ್ರಧಾನ ಮಂತ್ರಿಗಳಿಂದ ಉದ್ಘಾಟನೆ", "31 ಆಗಸ್ಟ್ 2023 · ಮೊದಲ ವಾಣಿಜ್ಯ ವಿಮಾನ"]),
-      (8, 10, ("count", 8, 28, lambda v: f"{int(round(v))} ರೈಲುಗಳು", "2009ಕ್ಕೂ ಮೊದಲು 8–10 ರೈಲುಗಳು"), []),
-      (10, 12, ("place", "ಅರಸಾಳು ರೈಲು ನಿಲ್ದಾಣ", "ಮಾಲ್ಗುಡಿ ಮ್ಯೂಸಿಯಂ", 88, "ಮಾಲ್ಗುಡಿ ಡೇಸ್ ಚಿತ್ರೀಕರಣಗೊಂಡ ನಿಲ್ದಾಣ"), ["ಆಗಸ್ಟ್ 2020ರಲ್ಲಿ ಉದ್ಘಾಟನೆ"])],
-     [], ("ss", plane)),
-    ("ಸ್ಮಾರ್ಟ್ ಸಿಟಿ ಶಿವಮೊಗ್ಗ", [("card", "smartcity"), ("card", "station"), ("fill", "review")],
-     (0, 73, lambda v: f"{int(round(v))} ಯೋಜನೆಗಳು", "ಸ್ಮಾರ್ಟ್ ಸಿಟಿ ಕಾಮಗಾರಿಗಳು"),
-     ["ಸುಮಾರು ₹990 ಕೋಟಿ"], ("ss", grid)),
-    ("ರೈತರಿಗೆ ನೀರಾವರಿ", [("fill", "dam"), ("card", "irrigsite"), ("card", "lamp")],
-     (0, 500, lambda v: f"{int(round(v))}+ ಕೆರೆಗಳಿಗೆ", "ನೀರು ತುಂಬಿಸುವ ಯೋಜನೆ"),
-     ["7 ಏತ ನೀರಾವರಿ ಯೋಜನೆಗಳು  ·  ₹1,403.71 ಕೋಟಿ"], ("ss", water)),
-    ("ಶಿಕ್ಷಣ, ಆರೋಗ್ಯ, ಕ್ರೀಡೆ", [("fill", "medcol"), ("fill", "students"), ("card", "khelo")],
-     (0, 204578, lambda v: inr(v), "ಜನರಿಗೆ ಆಯುಷ್ಮಾನ್ ಉಚಿತ ಚಿಕಿತ್ಸೆ"),
-     ["787 ಎಕರೆ ಕೃಷಿ-ತೋಟಗಾರಿಕೆ ವಿಶ್ವವಿದ್ಯಾಲಯ", "100 ಹಾಸಿಗೆಗಳ ಇಎಸ್‌ಐ ಆಸ್ಪತ್ರೆ", "ಖೇಲೋ ಇಂಡಿಯಾ ಒಳಾಂಗಣ ಕ್ರೀಡಾಂಗಣಗಳು · ₹3.5 ಕೋಟಿ"], ("ss", three)),
-    ("ಪ್ರವಾಸೋದ್ಯಮ", [("fill", "jogplan"), ("card", "gaur"), ("card", "lioness")],   # the animals face left: prints on the right keep them clear of the panel
-     (0, 81, lambda v: f"₹{int(round(v))} ಕೋಟಿ", "ಜೋಗ ಜಲಪಾತ ಅಭಿವೃದ್ಧಿ"),
-     ["ತ್ಯಾವರೆಕೊಪ್ಪ ಕಾಡೆಮ್ಮೆ ಸಫಾರಿ", "ಕೊಡಚಾದ್ರಿ–ಕೊಲ್ಲೂರು 3.8 ಕಿ.ಮೀ. ಕೇಬಲ್ ಕಾರ್ (ಪ್ರಸ್ತಾವ)"], ("ss", route)),
-    ("ಬೈಂದೂರಿನ ಮೀನುಗಾರರಿಗೆ", [("fill", "u-coast"), ("trio", ("harbour1", "harbour2", "fishroad"))],
-     (0, 501, lambda v: f"₹{int(round(v))} ಕೋಟಿ", "ಬೈಂದೂರು ಕರಾವಳಿಯ ಬಂದರು ಯೋಜನೆಗಳು"),
-     ["ಗಂಗೊಳ್ಳಿ ಕರಾವಳಿ ಬರ್ತ್ (ಸಾಗರಮಾಲಾ)", "ಬೈಂದೂರು–ನಾಗೋಡಿ ಹೆದ್ದಾರಿ (ರಾ.ಹೆ.-766ಸಿ)"], ("full", waves)),
-    ("ಸಾರ್ವಜನಿಕ ಸೇವೆಗಳು", [("fill", "raf2"), ("card", "akash"), ("fill", "covid3")],
-     (0, 50000, lambda v: inr(v) + "+", "ಸ್ಥಳೀಯವಾಗಿ ವಿತರಿಸಿದ ಪಾಸ್‌ಪೋರ್ಟ್‌ಗಳು"),
-     [], ("full", services)),
-]
 
-# the gaur and the lioness face left: their prints sit further right and drift less, clear of the route labels and the panel
-# the inauguration photo and the museum photo have people at their left edge: their prints sit right of the facts panel
-CARD_AT = {"gaur": (1390, 520, 920, 760, (-12, -8)), "lioness": (1390, 520, 920, 760, (-12, -8)),
-           "pmvisit": (1470, 520, 780, 700, (-10, -6)), "museum": (1460, 520, 800, 700, (-10, -6))}
-assert tuple(len(c[1]) for c in CHAPTERS) == BT.PHOTOS     # music.py puts a crash on each photo cut
-for k, (title, pics, big, lines, anim) in enumerate(CHAPTERS):
-    T = BT.chapter(k, 0) - SH; t_end = T + 22.5
-    CB = lambda n, b=0, T=T: T + (4 * n + b) * BT.spb("chapters")          # main time of bar n, beat b
-    # title card (bars 0-1): first photo, blurred and dark; the title builds akshara by akshara, light rays behind the lotus
-    first = pics[0][1]
-    S(Fill(first, T - .425, CB(2), (1.1, 1.16), (.5, .5), (.5, .5), blur=40, dim=.55, xf=.6))
-    L(Sweep(T + .1, 1.0)); L(RaysL(T, CB(2) - .1, W // 2, 330, .3))
-    O(Fn(big_number(f"{k + 1:02d}"), T - .2, CB(2) - .2))
-    O(Lotus3D(T + .1, CB(2) - .2, W // 2, 310, 230))
-    O(Text([(f"{k + 1:02d}  /  08", "sansb", 38, GOLD)], T + .2, CB(2) - .2, W // 2, 420, "center", "rise", "tc"))
-    O(Kinetic(title, "serif", 104, WHITE, CB(0, 1), CB(2) - .2, W // 2, 540, "cc"))
-    O(Fn(centre_lines(640, 520), T + .6, CB(2) - .2))
-    # photos, each cut on a bar line
-    bars = BT.CUTS[len(pics)]                    # the bar on which each photo comes in
-    for i, (mode, n) in enumerate(pics):
-        a, b = CB(bars[i]) - .425, (CB(bars[i + 1]) - .425 + .5 if i + 1 < len(pics) else t_end + .5)
-        if mode == "fill":
-            S(Fill(n, a, b, (1.0, 1.18), (.65 if i % 2 else .35, .5), (.35 if i % 2 else .65, .45), focus=.35, xf=.8))
-        elif mode == "trio":   # small photos stay near their own size (sharp), laid out like prints
-            its = [Item(m_, a + .15 + j * .5, x, y, round(photo(m_).width * 1.1), round(photo(m_).height * 1.1), r, (-16, -8), (1.0, 1.03), (0, 60))
-                   for j, (m_, (x, y, r)) in enumerate(zip(n, ((1235, 330, -3), (1640, 565, 2), (1255, 800, -1))))]
-            S(Collage(n[0], a, b, its, bgdim=.6))
-        elif anim[1] is services:   # the services list fills the top left, so the print sits below it on the right
-            S(Collage(n, a, b, [Item(n, a, 1440, 760, 820, 470, (-2, 2, -1)[i % 3], (-30, -10))], bgdim=.6))
-        else:
-            cx_, cy_, mw_, mh_, dr_ = CARD_AT.get(n, (1330, 520, 1000, 780, (-30, -10)))
-            S(Collage(n, a, b, [Item(n, a, cx_, cy_, mw_, mh_, (-2, 2, -1)[i % 3], dr_)], bgdim=.6))
-    # facts panel on the left: one for the whole chapter, or (chapter 2) one for each place, opening afresh on its photos
-    O(Grad("left", CB(2) - .5, t_end))
-    panels = big if isinstance(big, list) else [(2, 12, ("count",) + tuple(big), lines)]
-    for pi, (b0, b1, head, lns) in enumerate(panels):
-        p0, p1 = CB(b0) - .1, (t_end if b1 >= 12 else CB(b1) - .15)
-        if head[0] == "count":     # a big gold number rolling up, its caption, then the facts
-            _, v0, v1, fmt, cap = head
-            py = 560 if anim[1] is not services else 610
-            _pw = max([820] + [text_img([(ln, "sans", 36, CREAM)]).width + 40 for ln in lns] + [text_img([(cap, "sansb", 44, CREAM)]).width + 40])
-            O(Glass((80, py - 50, 80 + _pw, py + (250 + 54 * len(lns) + 20 if lns else 240)), p0, p1))
-            if pi == 0: O(Text([(f"{k + 1:02d}  ·  {title}", "sansb", 30, GOLD)], CB(2) - .3, t_end, 120, 70))
-            O(big_counter(v0, v1, fmt, CB(b0, 1), p1, 120, py, cap))
-            for j, ln in enumerate(lns):
-                O(Text([(ln, "sans", 36, CREAM)], CB(b0 + 1, 2 * j), p1, 120, py + 250 + j * 54))
-        else:                      # a place: its name in a small line, what it is large in gold (built letter by letter), then the facts
-            _, kick, name, nz, cap = head
-            hy = 536; cy = hy + round(nz * 1.45) + 12; ly = cy + 72
-            _pw = max([820, text_img([(name, "serif", nz, GOLD)]).width + 40, text_img([(cap, "sansb", 44, CREAM)]).width + 40]
-                      + [text_img([(ln, "sans", 36, CREAM)]).width + 40 for ln in lns])
-            O(Glass((80, 425, 80 + _pw, ly + 54 * len(lns) + 30), p0, p1))
-            if pi == 0: O(Text([(f"{k + 1:02d}  ·  {title}", "sansb", 30, GOLD)], CB(2) - .3, t_end, 120, 70))
-            O(Text([(kick, "serif2", 52, CREAM)], CB(b0) + .05, p1, 120, 470))
-            O(Kinetic(name, "serif", nz, GOLD, CB(b0) + .25, p1, 120, hy, "tl"))
-            q = 1.5 if b1 - b0 > 2 else 1.0          # a short panel (two bars) brings its facts in sooner
-            O(Text([(cap, "sansb", 44, CREAM)], CB(b0, q), p1, 120, cy))
-            for j, ln in enumerate(lns):
-                O(Text([(ln, "sans", 36, CREAM)], CB(b0, 2 * q + q * j), p1, 120, ly + j * 54))
-    a_end = t_end if len(panels) == 1 else CB(panels[0][1]) - .15      # chapter 2: the plane flies over the airport only
-    if anim[0] == "ss": O(Fn(ss_layer(anim[1], (120, 150, 1100, 450)), CB(2, 2), a_end))
-    else: O(Fn(anim[1], CB(2, 2), a_end))
-    T = t_end
+CH_TR = ["wipe", "slide", "door", "iris", "streak", "dissolve", "flash", "lotus", "slide", "wipe", "glow", "door"]
+for k, (title, items) in enumerate(facts.CHAPTERS):
+    assert len(items) == len(BT.CH_ITEMS[k]), k            # music.py puts a crash on each photo cut
+    title = DF.L(title)
+    CB = lambda n, b=0, k=k: BT.chapter(k, n, b) - SH                      # main time of bar n, beat b
+    T = CB(0); t_end = CB(BT.CH_BARS[k])
+    if k == 3:     # the temple chapter opens with its introduction (namaste) and the blessing of Sri Sigandur Chowdeshwari
+        S(DF.TempleIntro(T - .425, CB(4) + .5, k + 1, xf=.85, tr="flash"))
+        S(DF.Blessing(CB(4) - .425, CB(8) + .5, xf=.85, tr="glow"))
+        L(Sweep(CB(4), 1.0))
+    else:          # title card (bars 0-1): the first photo, blurred and dark; the title builds akshara by akshara
+        first = items[0]["pic"]
+        S(Fill(first, T - .425, CB(2) + .5, (1.1, 1.16), (.5, .5), (.5, .5), blur=40, dim=.6, xf=.85, tr="dissolve" if k else "wipe"))
+        L(Sweep(T + .1, 1.0)); L(RaysL(T, CB(2) - .1, W // 2, 330, .3))
+        O(Fn(big_number(f"{k + 1:02d}"), T - .2, CB(2) - .2))
+        O(Lotus3D(T + .1, CB(2) - .2, W // 2, 310, 230))
+        O(Text([(f"{k + 1:02d}  /  09", "sansb", 38, GOLD)], T + .2, CB(2) - .2, W // 2, 420, "center", "rise", "tc"))
+        O(Kinetic(title, "serif", 104, WHITE, CB(0, 1), CB(2) - .2, W // 2, 540, "cc"))
+        O(Fn(centre_lines(640, 520), T + .6, CB(2) - .2))
+    cuts = BT.CUTS[k]
+    for i, it in enumerate(items):          # one fact per photo, each cut on a bar line
+        a = CB(cuts[i]) - .425; b = (CB(cuts[i + 1]) - .425 + .9) if i + 1 < len(items) else t_end + .9
+        S(DF.Page(a, b, it, title, k + 1, CH_TR[(3 * k + i) % len(CH_TR)], xf=.85))
+        if it["mode"] == "dark": L(Sweep(CB(cuts[i]) + .2, 1.0)); L(Dust(a, b, n=26, seed=k * 7 + i, k=.35))
 
-# 5:08-5:23 (film time)  closing montage, one photo per second
-L(Sweep(275.0, 1.0))
-MONT = ["sigandur", "air1", "pmvisit", "loksabha", "trains", "dam", "medcol", "portrait3", "u-jog", "kumsi", "raf2", "stage1", "schoolwalk", "rally", "greet1"]
+CL = BT.SECTIONS["closing"][0] - SH      # main time where the closing starts (350 with 128 chapter bars)
+# 8:19-8:36 (film time)  closing montage, one photo per second
+L(Sweep(CL, 1.0))
+MONT = ["n-sigandurbridge", "n-robring", "n-trainhills", "air1", "pmvisit", "loksabha", "n-kollur-court", "portrait3", "n-iruvakki", "n-jog", "n-udutadi", "smartcity", "n-kadadakatte", "rally", "greet1"]
 MONT_TR = ("dissolve", "slide", "dissolve", "wipe")
 for i, n in enumerate(MONT):
-    a = 274.85 + i
-    if n in ("sigandur", "loksabha", "portrait3"):
+    a = CL - .15 + i
+    if n in ("loksabha", "portrait3"):
         m_ = Collage(n, a, a + 1.2, [Item(n, a - .6, 960, 540, 1300, 900, 0, (0, -8), (1.0, 1.02), (0, 0))], xf=.3, tr=MONT_TR[i % 4])
     else:
         m_ = Fill(n, a, a + 1.2, (1.02, 1.05), (.47, .5), (.53, .5), focus=.35, xf=.3, tr=MONT_TR[i % 4])
     m_.roll = (0, 0); S(m_)
-L(Leak(275, 290, .2, .5))
+L(Leak(CL, (CL + 15), .2, .5))
 
-# 5:23-5:33 (film time)  final portrait and thanks
-S(Collage("portrait2", 289.575, 300.0, [Item("portrait2", 289.575, 600, 540, 640, 900, 0, (0, -20), (1.0, 1.05), (-80, 0))], xf=.6, bgdim=.68))
-L(Sweep(290.1, 1.0)); L(Dust(290, 300, n=50, seed=11, k=.55))
-O(Grad("right", 290.4, 300))
-O(Lotus3D(290.6, 300, 1180, 205, 240))
-O(Text([("ಶಿವಮೊಗ್ಗದ ಜನತೆಗೆ", "serif2", 66, GOLD), ("ಹೃತ್ಪೂರ್ವಕ", "serif", 100, WHITE), ("ಧನ್ಯವಾದಗಳು", "serif", 100, WHITE)], 290.8, 300, 1040, 300, anim="wipe", gap=0))
-O(gold_line(1044, 720, 420, 292.6, 300))
-O(Text([("ನಿಮ್ಮ ಸೇವೆಯಲ್ಲಿ — ಬಿ. ವೈ. ರಾಘವೇಂದ್ರ", "sansb", 42, CREAM)], 293.2, 300, 1040, 750))
+# 8:36-8:49 (film time)  final portrait and thanks
+S(Collage("portrait2", (CL + 14.575), (CL + 25), [Item("portrait2", (CL + 14.575), 600, 540, 640, 900, 0, (0, -20), (1.0, 1.05), (-80, 0))], xf=.6, bgdim=.68))
+L(Sweep((CL + 15.1), 1.0)); L(Dust((CL + 15), (CL + 25), n=50, seed=11, k=.55))
+O(Grad("right", (CL + 15.4), (CL + 25)))
+O(Lotus3D((CL + 15.6), (CL + 25), 1180, 205, 240))
+O(Text([("ಶಿವಮೊಗ್ಗದ ಜನತೆಗೆ", "serif2", 66, GOLD), ("ಹೃತ್ಪೂರ್ವಕ", "serif", 100, WHITE), ("ಧನ್ಯವಾದಗಳು", "serif", 100, WHITE)], (CL + 15.8), (CL + 25), 1040, 300, anim="wipe", gap=0))
+O(gold_line(1044, 720, 420, (CL + 17.6), (CL + 25)))
+O(Text([("ನಿಮ್ಮ ಸೇವೆಯಲ್ಲಿ — ಬಿ. ವೈ. ರಾಘವೇಂದ್ರ", "sansb", 42, CREAM)], (CL + 18.2), (CL + 25), 1040, 750))
 
 
 # 1:18-1:38 (film time)  Rashtriya Swayamsevak Sangh: Sankalp and Nishtha  [website: RSS section]
-L(Dust(0, 300, n=28, seed=21, k=.28))
+L(Dust(0, BT.END - SH, n=28, seed=21, k=.28))
 main = (shots, overlays, lights)
 shots, overlays, lights = [], [], []
 S, O, L = shots.append, overlays.append, lights.append
@@ -1564,13 +1502,18 @@ def render_t(t, shots, overlays, lights):
     for s in act[1:]:
         a = clamp((t - s.t0) / s.xf) if s.xf > 0 else 1
         img = transition(img, s.render(t), a, s.tr) if a < 1 else s.render(t)
-    arr = np.asarray(img, np.float32) * vignette()
+    vk = 1.0                                   # light pages (devfilm) are not vignetted
+    if act and getattr(act[-1], "bright", False) or (len(act) > 1 and getattr(act[-2], "bright", False)):
+        top = act[-1]; a_ = clamp((t - top.t0) / top.xf) if top.xf > 0 else 1
+        kn_ = 0.0 if getattr(top, "bright", False) else 1.0; kp_ = 0.0 if len(act) > 1 and getattr(act[-2], "bright", False) else 1.0
+        vk = kn_ if a_ >= 1 or len(act) < 2 else lerp(kp_, kn_, a_)
+    arr = np.asarray(img, np.float32) * (1 - (1 - vignette()) * vk)
     for l in lights: l.light(arr, t)
-    if t > 298.6: arr *= clamp((300 - t) / 1.4)   # fade to black
+    if t > BT.END - SH - 1.4: arr *= clamp((BT.END - SH - t) / 1.4)   # fade to black
     img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).convert("RGBA")
     for o in overlays: o.draw(img, t)
-    if t > 298.6:
-        img = Image.blend(img.convert("RGB"), Image.new("RGB", (W, H)), 1 - clamp((300 - t) / 1.4))
+    if t > BT.END - SH - 1.4:
+        img = Image.blend(img.convert("RGB"), Image.new("RGB", (W, H)), 1 - clamp((BT.END - SH - t) / 1.4))
     return img.convert("RGB")
 
 
