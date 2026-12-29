@@ -7,7 +7,7 @@ Every figure below comes from the website's reports (see storyboard.md for the s
 """
 import os, sys, math, functools
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageFilter
 
 V = os.path.dirname(os.path.abspath(__file__)) + "/"
 W, H, FPS = 1920, 1080, 30
@@ -214,9 +214,12 @@ class Opening(Shot):
         return seq_frame("opening", t * FPS + 1, 540)
 
 
+SEQ_DIR = {"map": os.environ.get("MAP_DIR")}       # MAP_DIR: show a preview render of the map instead of render/map
+
+
 @functools.lru_cache(8)
 def _seq_img(name, i):
-    f = V + "render/%s/%04d.png" % (name, i)
+    f = (SEQ_DIR[name].rstrip("/") + "/%04d.png" % i) if SEQ_DIR.get(name) else V + "render/%s/%04d.png" % (name, i)
     if not os.path.exists(f): return Image.new("RGB", (W, H))
     im = Image.open(f).convert("RGB")
     return im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)
@@ -633,7 +636,7 @@ class MapShot(Shot):
 def map_anchors():
     """Screen position of each segment's label point for every map frame (written by map3d.py)."""
     try:
-        import json; return json.load(open(V + "render/map/anchors.json"))
+        import json; return json.load(open((SEQ_DIR["map"] or V + "render/map").rstrip("/") + "/anchors.json"))
     except Exception: return {}
 
 
@@ -649,6 +652,7 @@ SEG_KN = [("bhadravati", "ಭದ್ರಾವತಿ", -1), ("shivamogga", "ಶಿ
           ("tirthahalli", "ತೀರ್ಥಹಳ್ಳಿ", -1), ("shikaripura", "ಶಿಕಾರಿಪುರ", -1), ("sagar", "ಸಾಗರ", -1),
           ("sorab", "ಸೊರಬ", -1), ("byndoor", "ಬೈಂದೂರು", -1)]          # -1: name above its point, 1: below
 SW_FR = sorted(150 + 12 * i for i in range(8))                       # map frames at which the saffron sweep lights each segment
+SEG_NAME = {n: s for n, s, _ in SEG_KN}; SEG_SIDE = {n: sd for n, _, sd in SEG_KN}
 
 
 @functools.lru_cache(None)
@@ -663,7 +667,7 @@ def map_labels(img, lt, D):
     if not A_: return
     fade = clamp((D - lt) / .5); d = ImageDraw.Draw(img)
     for j, (n, s, side) in enumerate(SEG_KN):     # Bhadravati first (the steel town we came from), the rest once the title has moved
-        x, y, rise, hot = A_[n]; a = clamp((rise - .6) / .3) * fade * clamp((lt - (.8 if j == 0 else 3.0 + .12 * j)) / .4)
+        x, y, rise, hot = A_[n][:4]; a = clamp((rise - .6) / .3) * fade * clamp((lt - (.8 if j == 0 else 3.0 + .12 * j)) / .4)
         a *= 1 - clamp((lt - 10.2) / .4) * clamp((y - 760) / 80)      # keep the bottom clear for the closing caption
         if a <= 0 or not (-300 < x < W + 300 and -200 < y < H + 200): continue
         hot = round(hot * 8) / 8
@@ -677,6 +681,55 @@ def map_labels(img, lt, D):
             tg = seg_tag(s, hh, k)
             ty = y1 - (30 + 46) * k + 2 if side < 0 else y1 - 30 * k + 4
             comp(img, alpha_mul(tg, al), x - tg.width / 2, ty)
+
+
+def map_tour():
+    """The tour of the eight segments that map3d.py wrote into anchors.json: order, first frame, frames each, finale."""
+    return map_anchors().get("tour")
+
+
+@functools.lru_cache(None)
+def tour_name_img(s, dist):
+    """A segment's name, large, with its district under it (no box)."""
+    return text_img([(s, "serif", 66, WHITE), (dist, "sansb", 30, CREAM)], align="center", gap=0)
+
+
+def tour_labels(img, lt, D):
+    """Each segment is named large, with its district, just above its block while it is lifted out of the map
+    (a gold line down to its point); then it keeps a small name like the others."""
+    T = map_tour(); A_ = map_anchor(MAP_AT + lt)
+    if not T or not A_: return
+    f = map_pos(MAP_AT + lt); fade = clamp((D - lt) / .5); d = ImageDraw.Draw(img); bigs = []
+    for i, n in enumerate(T["order"]):                                         # the large names first (they push the small ones away)
+        a = T["t0"] + i * T["step"]; x, y, rise, hot, top = A_[n]
+        big = clamp((f - a - 3) / 5) * (1 - clamp((f - a - T["step"] + 2) / 5)) * fade
+        if big <= .01: continue
+        e = eio(big); tg = tour_name_img(SEG_NAME[n], "ಉಡುಪಿ ಜಿಲ್ಲೆ" if n == "byndoor" else "ಶಿವಮೊಗ್ಗ ಜಿಲ್ಲೆ")
+        yb = max(tg.height - 10, min(y - 70, top - 6))                         # the label's foot: above the block's top edge
+        Ln = (y - yb) * e
+        u = clamp((f - a - 2) / 14)                                            # a ring of light goes out from the point
+        if 0 < u < 1:
+            r = 10 + 70 * eio(u); d.ellipse((x - r, y - r * .55, x + r, y + r * .55), outline=GOLD + (int(200 * (1 - u)),), width=3)
+        d.line((x, y, x, y - Ln), fill=GOLD + (int(240 * big),), width=3)
+        d.ellipse((x - 7, y - 7, x + 7, y + 7), fill=GOLD + (int(255 * big),))
+        lx, ly = x - tg.width / 2, y - Ln - tg.height + 24 + 26 * (1 - e)
+        comp(img, alpha_mul(tg, big), lx, ly); bigs.append((lx + 20, ly + 20, lx + tg.width - 20, ly + tg.height - 20, big))
+    for i, n in enumerate(T["order"]):
+        a = T["t0"] + i * T["step"]; x, y, rise, hot, top = A_[n]
+        if f < a + 2 or not (-300 < x < W + 300 and -200 < y < H + 200): continue
+        s = SEG_NAME[n]; side = SEG_SIDE[n]
+        sm = clamp((f - a - T["step"] + 3) / 5) * fade
+        sm *= 1 - clamp((lt - 10.2) / .4) * clamp((y - 760) / 80)              # keep the bottom clear for the closing caption
+        y1 = y + side * 30; tg = seg_tag(s, False); ty = y1 - 76 + 2 if side < 0 else y1 - 30 + 4
+        for bx0, by0, bx1, by1, bk in bigs:                                    # a small name under a large one gives way
+            if x - tg.width / 2 < bx1 and x + tg.width / 2 > bx0 and min(y, ty) < by1 and max(y, ty + tg.height) > by0: sm *= 1 - bk
+        if sm > .01:
+            hot_ = round(clamp(hot) * 8) / 8
+            col = tuple(round(lerp(c0, c1, hot_)) for c0, c1 in zip(CREAM, WHITE))
+            d.line((x, y, x, y1), fill=col + (int(220 * sm),), width=2)
+            d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(SAFFRON if hot_ > .5 else col) + (int(255 * sm),))
+            tg = seg_tag(s, hot_ > .5)
+            comp(img, alpha_mul(tg, sm), x - tg.width / 2, ty)
 
 
 @functools.lru_cache(None)
@@ -704,7 +757,8 @@ def map_title_img(): return text_img([("ಶಿವಮೊಗ್ಗ", "serif", 170,
 def map_title(img, lt, D):
     """The title writes on large in the middle, then glides to the top-left corner as the camera pulls back."""
     im = map_title_img(); a = clamp((D - lt) / .5)
-    mv = eio(clamp((lt - 2.1) / 1.1)); s = lerp(1.05, 1.0, eio(lt / 1.8)) * lerp(1.0, .5, mv)
+    m0, md = (1.8, .9) if map_tour() else (2.1, 1.1)                       # the tour needs the middle of the screen sooner
+    mv = eio(clamp((lt - m0) / md)); s = lerp(1.05, 1.0, eio(lt / 1.8)) * lerp(1.0, .5, mv)
     im2 = wipe_img(im, eio(lt / 1.4))
     if abs(s - 1) > .002: im2 = im2.resize((max(1, round(im2.width * s)), max(1, round(im2.height * s))), Image.LANCZOS)
     x = lerp(W / 2 - im2.width / 2, 96, mv); y = lerp(330 - im2.height / 2, 48, mv)
@@ -718,14 +772,14 @@ def map_title(img, lt, D):
 def count_img(k): return text_img([(str(k), "serif", 150, GOLD)])
 
 
-def map_count(t0):
-    """Big gold count, 1 to 8, ticking up as the saffron sweep lights each segment (coast to Bhadravati)."""
+def map_count(t0, fr=SW_FR):
+    """Big gold count, 1 to 8, ticking up as each segment is lit (fr: the map frames at which they are lit)."""
     cap = text_img([("ವಿಧಾನಸಭಾ ಕ್ಷೇತ್ರಗಳು", "sansb", 42, CREAM)])
     def fn(img, lt, D):
-        f = (t0 + lt - MAP_AT) * FPS + 1; k = sum(1 for q in SW_FR if f >= q + 3)
+        f = (t0 + lt - MAP_AT) * FPS + 1; k = sum(1 for q in fr if f >= q + 3)
         a = clamp(lt / .4) * clamp((D - lt) / .5)
         im = count_img(k); sc = 1.0
-        if k: sc = 1 + .32 * (1 - eio(clamp((f - SW_FR[k - 1] - 3) / FPS / .35)))
+        if k: sc = 1 + .32 * (1 - eio(clamp((f - fr[k - 1] - 3) / FPS / .35)))
         if sc > 1.001: im = im.resize((round(im.width * sc), round(im.height * sc)), Image.BILINEAR)
         base = count_img(k)
         comp(img, alpha_mul(im, a), 92 - (im.width - base.width) / 2, 268 - (im.height - base.height) / 2)
@@ -980,6 +1034,216 @@ class ProfileCard(Shot):
             comp(out, sheen(self.print_(i, t), (t - ts) / 1.3), x0, y0)
         if i == 0 and r < 1: self.border(out, e)
         return out.convert("RGB")
+
+
+FIG_BB = (417, 460, 1086, 1996)                 # his figure in the waving portrait (img/mattes/n-wave.png)
+FIG_HEAD_X, FIG_FEET_X = 785, 855              # the centre of his head and of his feet, in that photo's pixels
+FIG_PAD = 160
+
+
+@functools.lru_cache(None)
+def fig_cut():
+    """The waving portrait, cut out from its studio backdrop (RGBA, cropped to the figure). Only cut out and scaled."""
+    return Image.open(V + "img/mattes/n-wave.png").convert("RGBA").crop(FIG_BB)
+
+
+@functools.lru_cache(None)
+def fig_halo4():
+    """A soft glow round his silhouette at a quarter of the photo's size, with FIG_PAD of room round it (L)."""
+    c = fig_cut(); A = Image.new("L", (c.width + 2 * FIG_PAD, c.height + 2 * FIG_PAD), 0); A.paste(c.getchannel("A"), (FIG_PAD, FIG_PAD))
+    return A.resize((A.width // 4, A.height // 4), Image.BILINEAR).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(12))
+
+
+@functools.lru_cache(None)
+def stage_beam():
+    """A soft cone of stage light falling from above onto where he stands (0-1, full frame)."""
+    y, x = np.mgrid[0:H // 4, 0:W // 4].astype(np.float32) * 4
+    ax, ay = 1480.0, -420.0; dy = y - ay; half = 70 + dy * .25                  # the cone widens as it falls
+    k = np.exp(-((x - ax - (y + 420) * -.04) / half) ** 2 * 1.6) * np.clip(1 - (y / H) * .35, 0, 1)
+    k *= np.clip((y + 60) / 260, 0, 1) * .85 + .15
+    return np.asarray(Image.fromarray(k.astype(np.float32), "F").resize((W, H), Image.BILINEAR), np.float32)
+
+
+@functools.lru_cache(None)
+def floor_pool():
+    """The pool of light on the floor at his feet (0-1, full frame)."""
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    return np.exp(-(((x - 1496) / 330) ** 2 + ((y - 1056) / 46) ** 2)).astype(np.float32)
+
+
+class StageFigure(Shot):
+    """B. Y. Raghavendra's introduction, the picture side: on the warm stage a light comes on from above and he is
+    revealed standing in it, waving, from his feet up behind a line of gold light; a glow rises round him, sparks lift
+    past him and a soft light passes over him on the groove. On the fourth bar the camera moves in from the full
+    figure to three-quarters as his details come in. His photo is only cut out, scaled and moved (never altered)."""
+    def __init__(self, t0, t1, t_open, t_sheen, t_move, move_d=1.3, xf=.8, tr="glow"):
+        super().__init__(t0, t1, xf, tr); self.roll = (0, 0)
+        self.t_open, self.t_sheen, self.t_move, self.move_d = t_open, t_sheen, t_move, move_d
+        rng = np.random.default_rng(41)
+        self.sparks = [(rng.uniform(1180, 1780), rng.uniform(0, H), rng.uniform(2, 6), rng.uniform(30, 90), rng.uniform(0, 6.28)) for _ in range(46)]
+        self.motes = [(rng.uniform(1260, 1720), rng.uniform(0, H), rng.uniform(2, 4), rng.uniform(6, 18), rng.uniform(0, 6.28)) for _ in range(36)]
+        self.front = [(rng.uniform(0, W), rng.uniform(80, H - 80), rng.uniform(60, 120), rng.uniform(14, 30), rng.uniform(0, 6.28)) for _ in range(6)]
+
+    def frame(self, t):
+        """His scale and where his head is (centre x, top of the hair y) at time t."""
+        m = eio((t - self.t_move) / self.move_d)
+        s = lerp(.655 + .02 * clamp((t - self.t_open) / max(.1, self.t_move - self.t_open)), .975 + .02 * clamp((t - self.t_move - self.move_d) / 6), m)
+        return s, lerp(1452, 1478, m), lerp(46, 64, m), m
+
+    def render(self, t):
+        a = profile_stage().copy()
+        o = clamp((t - self.t_open) / .45); bloom = math.exp(-((t - self.t_open - .35) / .3) ** 2)
+        s, hx, hy, m = self.frame(t); c = fig_cut()
+        fx, fy = hx - (FIG_HEAD_X - FIG_BB[0]) * s, hy                         # the cut-out's top-left on the frame
+        if o > 0:
+            a += stage_beam()[..., None] * np.array((255, 232, 196), np.float32) * (.20 * o + .16 * bloom)
+            a += floor_pool()[..., None] * np.array((255, 190, 120), np.float32) * (.30 * o * (1 - m))
+            for x, y, r, sp, ph in self.motes:                                   # dust turning in the light
+                yy = (y + sp * t) % H; xx = x + 18 * math.sin(t * .5 + ph)
+                add_light(a, xx, yy, int(r * 2), (255, 236, 200), .5 * o * (.5 + .5 * math.sin(t * 2.1 + ph)))
+        rv = clamp((t - self.t_open - .05) / 1.0)                                # the reveal, from his feet up
+        fw, fh = round(c.width * s), round(c.height * s); sy = lerp(fh + 30, -60, eio(rv))
+        if rv > 0:
+            hl = fig_halo4(); hw, hh = round(hl.width * 4 * s), round(hl.height * 4 * s)
+            H_ = Image.new("L", (W, H), 0); H_.paste(hl.resize((hw, hh), Image.BILINEAR), (round(fx - FIG_PAD * s), round(fy - FIG_PAD * s)))
+            breathe = .9 + .1 * math.sin((t - self.t_open) * 1.6)
+            hal = np.asarray(H_, np.float32) / 255
+            if rv < 1: hal = hal * np.clip((np.arange(H, dtype=np.float32)[:, None] - (fy + sy)) / 46 + .5, 0, 1)   # only behind what is revealed
+            a += hal[..., None] * np.array((255, 170, 70), np.float32) * (.38 * breathe + .22 * bloom)
+            if m < 1:                                                              # his contact shadow on the floor
+                sh = np.exp(-(((np.arange(W, dtype=np.float32)[None, :] - (fx + (FIG_FEET_X - FIG_BB[0]) * s)) / 150) ** 2
+                              + ((np.arange(H, dtype=np.float32)[:, None] - (fy + (FIG_BB[3] - FIG_BB[1] - 8) * s)) / 12) ** 2))
+                a *= (1 - .5 * sh * (1 - m) * eio(rv))[..., None]
+        out = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
+        if rv > 0:
+            P = c.resize((fw, fh), Image.LANCZOS, reducing_gap=2.0)
+            u = clamp((t - self.t_sheen) / 1.3)
+            if 0 < u < 1: P = sheen(P, u, k=.18, width=140)
+            if rv < 1:                                                             # visible below the line of light
+                g = np.clip((np.arange(fh, dtype=np.float32) - sy) / 46 + .5, 0, 1)
+                gm = Image.fromarray((g[:, None] * 255).astype(np.uint8).repeat(fw, 1), "L")
+                P.putalpha(ImageChops.multiply(P.getchannel("A"), gm))
+            comp(out, P, fx, fy)
+            top = np.asarray(out.convert("RGB"), np.float32)
+            if rv < 1:                                                             # the line of gold light
+                sy_f = fy + sy; yy = np.arange(H, dtype=np.float32)[:, None]
+                band = np.exp(-((yy - sy_f) / 5) ** 2) + .35 * np.exp(-((yy - sy_f) / 26) ** 2)
+                hl_ = np.asarray(H_, np.float32) / 255
+                top += (band * np.clip(hl_ * 1.6, 0, 1))[..., None] * np.array((255, 214, 120), np.float32) * 1.1 * math.sin(math.pi * min(1, rv * 1.15))
+            fl = math.exp(-((t - self.t_open - 1.05) / .2) ** 2)                 # a flare as the light reaches his head
+            if fl > .01:
+                y0_, y1_ = max(0, int(fy - 80)), min(H, int(fy + 80)); yy = np.arange(y0_, y1_, dtype=np.float32)[:, None]; xx = np.arange(W, dtype=np.float32)[None, :]
+                st_ = np.exp(-((xx - hx) / 460) ** 2 - ((yy - fy - 6) / 6) ** 2) + .8 * np.exp(-(((xx - hx) / 70) ** 2 + ((yy - fy - 6) / 70) ** 2))
+                top[y0_:y1_] += st_[..., None] * np.array((255, 228, 176), np.float32) * fl
+            for x, y, r, sp, ph in self.sparks:                                  # sparks lifting past him
+                yy = (y - sp * (t - self.t_open)) % (H + 80) - 40; xx = x + 26 * math.sin(t * .7 + ph)
+                add_light(top, xx, yy, int(r * 3), (255, 170, 70), (.7 * eio(rv) + .8 * bloom) * (.45 + .55 * math.sin(t * 3 + ph) ** 2))
+            for x, y, r, sp, ph in self.front:                                   # soft out-of-focus lights in front
+                xx = (x + sp * t) % (W + 300) - 150; yy = y + 40 * math.sin(t * .3 + ph)
+                add_light(top, xx, yy, int(r), (255, 200, 150), .10 * eio(rv))
+            return Image.fromarray(np.clip(top, 0, 255).astype(np.uint8))
+        return out.convert("RGB")
+
+
+# ------------------------------------------------------------ his figure forms from gold particles (the reveal chosen for the introduction)
+import cv2
+A4W, A4H = 167, 384                                        # a quarter of the cut-out's size
+
+
+@functools.lru_cache(None)
+def alpha4():
+    return np.asarray(fig_cut().getchannel("A").resize((A4W, A4H), Image.BILINEAR), np.float32) / 255
+
+
+@functools.lru_cache(None)
+def pt_targets(n=2800, seed=7):
+    """Where each particle lands on his figure (fractions of the cut-out), when, and where it comes from."""
+    a = alpha4(); ys, xs = np.nonzero(a > .7); rng = np.random.default_rng(seed)
+    idx = rng.choice(len(xs), n, replace=len(xs) < n)
+    u = (xs[idx] + rng.random(n)) / A4W; v = (ys[idx] + rng.random(n)) / A4H
+    land = .30 + 1.05 * (.6 * (1 - v) + .4 * rng.random(n))            # mostly from his feet up
+    dur = rng.uniform(.5, .9, n); th = rng.uniform(0, 2 * np.pi, n); R = rng.uniform(620, 1200, n)
+    spin = np.where(rng.random(n) < .8, 1.0, -1.0) * rng.uniform(.9, 1.9, n)
+    return u, v, land, dur, th, R, spin, rng.uniform(.6, 1.4, n)
+
+
+class ParticleFigure(StageFigure):
+    """StageFigure, but his figure forms where about 2,800 gold particles land: they stream in from all round,
+    swirl, and each leaves a small spark where it settles; then the photo is whole. The photo is only cut out,
+    scaled and moved; the light is added round it as it forms."""
+    def reveal(self, t, fw, fh, fx, fy):
+        to = self.t_open
+        u, v, land, dur, th, R, spin, sz = pt_targets(); tl = to + land
+        w = np.clip((t - tl) / .22, 0, 1)
+        if t > to + 1.9: return None, 1.0
+        M = np.zeros((A4H, A4W), np.float32)
+        np.add.at(M, (np.minimum(A4H - 1, (v * A4H).astype(int)), np.minimum(A4W - 1, (u * A4W).astype(int))), w)
+        M = np.clip(cv2.GaussianBlur(M, (0, 0), 2.4) * 2.4, 0, 1)
+        M = np.maximum(M, eio((t - to - 1.35) / .45)) * alpha4()
+        return cv2.resize(M, (fw, fh), interpolation=cv2.INTER_LINEAR), float(clamp(w.mean() * 1.15))
+
+    def effects(self, top, t, fx, fy, fw, fh, s, hx, m):
+        to = self.t_open
+        u, v, land, dur, th, R, spin, sz = pt_targets(); tl = to + land; t0 = tl - dur
+        buf = np.zeros((H // 2, W // 2), np.float32)
+        tx, ty = fx + u * fw, fy + v * fh
+        for k_, wk in ((0, 1.0), (.025, .55), (.05, .32), (.08, .18)):       # each particle and its short trail
+            uu = np.clip((t - k_ - t0) / dur, 0, 1); act = (uu > 0) & (uu < 1)
+            if not act.any(): continue
+            e = np.where(uu < .5, 4 * uu ** 3, 1 - (-2 * uu + 2) ** 3 / 2)
+            ph = spin * 1.7 * (1 - e); dx, dy = np.cos(th) * R, np.sin(th) * R * .75
+            rx, ry = dx * np.cos(ph) - dy * np.sin(ph), dx * np.sin(ph) + dy * np.cos(ph)
+            px = (tx + rx * (1 - e)) / 2; py = (ty + ry * (1 - e)) / 2
+            ok = act & (px >= 0) & (px < W // 2 - 1) & (py >= 0) & (py < H // 2 - 1)
+            np.add.at(buf, (py[ok].astype(int), px[ok].astype(int)), wk * sz[ok] * (.5 + .5 * e[ok]))
+        sp = np.exp(-np.clip(t - tl, 0, None) / .16) * (t > tl)                # a spark where each one lands
+        if (sp > .02).any():
+            ok = sp > .02; px, py = (tx[ok] / 2).astype(int), (ty[ok] / 2).astype(int)
+            okk = (px >= 0) & (px < W // 2) & (py >= 0) & (py < H // 2)
+            np.add.at(buf, (py[okk], px[okk]), .9 * sp[ok][okk])
+        core = cv2.GaussianBlur(buf, (0, 0), .9); glow = cv2.GaussianBlur(buf, (0, 0), 6)
+        L_ = cv2.resize(core * 1.5 + glow * 4.2, (W, H), interpolation=cv2.INTER_LINEAR)
+        top += np.clip(L_, 0, 1.5)[..., None] * np.array((255, 190, 100), np.float32)
+
+    def render(self, t):
+        a = profile_stage().copy(); to = self.t_open
+        o = clamp((t - to) / .45); bloom = math.exp(-((t - to - .35) / .3) ** 2)
+        s, hx, hy, m = self.frame(t); c = fig_cut()
+        fx, fy = hx - (FIG_HEAD_X - FIG_BB[0]) * s, hy; fw, fh = round(c.width * s), round(c.height * s)
+        if o > 0:
+            a += stage_beam()[..., None] * np.array((255, 232, 196), np.float32) * (.20 * o + .16 * bloom)
+            a += floor_pool()[..., None] * np.array((255, 190, 120), np.float32) * (.30 * o * (1 - m))
+            for x, y, r, sp, ph in self.motes:
+                yy = (y + sp * t) % H; xx = x + 18 * math.sin(t * .5 + ph)
+                add_light(a, xx, yy, int(r * 2), (255, 236, 200), .5 * o * (.5 + .5 * math.sin(t * 2.1 + ph)))
+        mask, kr = self.reveal(t, fw, fh, fx, fy) if t >= to else (None, 0.0)
+        if kr > 0:
+            hl = fig_halo4(); hw, hh = round(hl.width * 4 * s), round(hl.height * 4 * s)
+            H_ = Image.new("L", (W, H), 0); H_.paste(hl.resize((hw, hh), Image.BILINEAR), (round(fx - FIG_PAD * s), round(fy - FIG_PAD * s)))
+            breathe = .9 + .1 * math.sin((t - to) * 1.6)
+            a += (np.asarray(H_, np.float32) / 255)[..., None] * np.array((255, 170, 70), np.float32) * (.38 * breathe + .22 * bloom) * kr
+            if m < 1:
+                sh = np.exp(-(((np.arange(W, dtype=np.float32)[None, :] - (fx + (FIG_FEET_X - FIG_BB[0]) * s)) / 150) ** 2
+                              + ((np.arange(H, dtype=np.float32)[:, None] - (fy + (FIG_BB[3] - FIG_BB[1] - 8) * s)) / 12) ** 2))
+                a *= (1 - .5 * sh * (1 - m) * kr)[..., None]
+        out = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
+        if kr > 0:
+            P = c.resize((fw, fh), Image.LANCZOS, reducing_gap=2.0)
+            u = clamp((t - self.t_sheen) / 1.3)
+            if 0 < u < 1: P = sheen(P, u, k=.18, width=140)
+            if mask is not None:
+                P.putalpha(ImageChops.multiply(P.getchannel("A"), Image.fromarray((np.clip(mask, 0, 1) * 255).astype(np.uint8), "L")))
+            comp(out, P, fx, fy)
+        top = np.asarray(out.convert("RGB"), np.float32)
+        if t >= to: self.effects(top, t, fx, fy, fw, fh, s, hx, m)
+        if t >= to:
+            for x, y, r, sp, ph in self.sparks:
+                yy = (y - sp * (t - to)) % (H + 80) - 40; xx = x + 26 * math.sin(t * .7 + ph)
+                add_light(top, xx, yy, int(r * 3), (255, 170, 70), (.7 * kr + .8 * bloom) * (.45 + .55 * math.sin(t * 3 + ph) ** 2))
+            for x, y, r, sp, ph in self.front:
+                xx = (x + sp * t) % (W + 300) - 150; yy = y + 40 * math.sin(t * .3 + ph)
+                add_light(top, xx, yy, int(r), (255, 200, 150), .10 * kr)
+        return Image.fromarray(np.clip(top, 0, 255).astype(np.uint8))
 
 
 @functools.lru_cache(None)
@@ -1331,11 +1595,17 @@ S, O, L = shots.append, overlays.append, lights.append
 S(visl); L(sw_map)
 S(MapShot(MAP_AT, 57.9, xf=.9, tr="pullout"))           # the VISL photo shrinks onto Bhadravati on the map
 L(Dust(MAP_AT, INS_AT, n=28, seed=21, k=.28)); L(Dust(MAP_AT, 57.6, n=24, seed=13, k=.3))
-O(Fn(map_labels, MAP_AT, 57.55)); O(Fn(district_labels, MAP_AT, 57.55))   # gone before the flash brings in the portrait
-O(Fn(map_title, 46.1, 56.4))
-O(Fn(map_count(50.2), 50.2, 56.4))
-O(Text([("ಶಿವಮೊಗ್ಗ ಜಿಲ್ಲೆಯ ಏಳು", "sansb", 38, GOLD)], 53.9, 56.4, 112, 500))
-O(Text([("ಮತ್ತು ಉಡುಪಿ ಜಿಲ್ಲೆಯ ಬೈಂದೂರು", "sansb", 38, CREAM)], 54.6, 56.4, 112, 556))
+if map_tour():   # each segment in turn is lifted out of the map and named large with its district
+    _T = map_tour(); _t0 = MAP_AT + (_T["t0"] - 1) / FPS
+    O(Fn(tour_labels, MAP_AT, 57.55))
+    O(Fn(map_title, 46.1, 56.4))
+    O(Fn(map_count(_t0, [_T["t0"] + i * _T["step"] + 1 for i in range(8)]), _t0, 56.4))
+else:
+    O(Fn(map_labels, MAP_AT, 57.55)); O(Fn(district_labels, MAP_AT, 57.55))   # gone before the flash brings in the portrait
+    O(Fn(map_title, 46.1, 56.4))
+    O(Fn(map_count(50.2), 50.2, 56.4))
+    O(Text([("ಶಿವಮೊಗ್ಗ ಜಿಲ್ಲೆಯ ಏಳು", "sansb", 38, GOLD)], 53.9, 56.4, 112, 500))
+    O(Text([("ಮತ್ತು ಉಡುಪಿ ಜಿಲ್ಲೆಯ ಬೈಂದೂರು", "sansb", 38, CREAM)], 54.6, 56.4, 112, 556))
 O(Grad("bottom", 55.7, 57.9))
 O(Text([("ಎರಡು ಜಿಲ್ಲೆಗಳ ಎಂಟು ವಿಧಾನಸಭಾ ಕ್ಷೇತ್ರಗಳು ಸೇರಿ", "sans", 40, CREAM)], 55.9, 57.6, W // 2, 905, "center", "rise", "bc"))
 O(Kinetic("ಒಂದು ಲೋಕಸಭಾ ಕ್ಷೇತ್ರ", "serif", 96, WHITE, 56.1, 57.6, W // 2, 1045, "bc", build=.6))
@@ -1347,7 +1617,7 @@ O(Kinetic("ಒಂದು ಲೋಕಸಭಾ ಕ್ಷೇತ್ರ", "serif", 96, 
 # details build in place of that line.
 IB = lambda n, b=0: BT.beat("intro", 4 * n + b)                 # bar n, beat b of the intro section
 L(Leak(57.6, IB(7), .1, .3)); L(Dust(57.6, IB(7), n=30, seed=17, k=.3))
-S(ProfileCard(57.2, IB(7) - .425, 57.6, [("portrait1", .08), ("loksabha", .12)], IB(3), .7, xf=.8, tr="glow"))
+S(ParticleFigure(57.2, IB(7) - .425, 57.6, IB(2) + .1, IB(3), xf=.8, tr="glow"))
 O(Lotus3D(57.9, IB(7) + .2, 268, 150, 212))
 nc = NameCard(IB(0, 1), IB(1), BT.spb("intro") / (2 if LANG == "kn" else 4), IB(2), IB(7) + .2, 140, 262, width=860); O(nc)
 ty = nc.rule_y + 44                                             # the lines under the rule

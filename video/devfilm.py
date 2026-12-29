@@ -321,51 +321,160 @@ SEG_NAMES = {"sorab": ("ಸೊರಬ", "Soraba"), "shikaripura": ("ಶಿಕಾ�
 ORDER = ["sorab", "shikaripura", "sagar", "byndoor", "tirthahalli", "rural", "bhadravati", "shivamogga"]
 
 
+@functools.lru_cache(None)
+def map_studio():
+    """The map's studio (float RGB): the film's cool light, brighter where the map stands, a gentle vignette. No grid."""
+    a = np.asarray(cool_bg((960, 460))).astype(np.float32)[..., :3]
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    pool = np.exp(-(((xx - 960) / 860) ** 2 + ((yy - 610) / 340) ** 2))[..., None]
+    a = a * (1 - .36 * pool) + 255 * .36 * pool
+    vig = np.clip(((xx - W / 2) / (W * .6)) ** 2 + ((yy - H * .5) / (H * .72)) ** 2, 0, 1.6)[..., None]
+    return a * (1 - .10 * vig)
+
+
+# soft ribbons of light drifting behind the map: height, wave, waves across, speed, phase, slant, width, strength
+SILK = ((.19, .055, .8, .045, 0.0, .16, .05, .85), (.31, .04, 1.25, -.035, 1.7, -.08, .036, .55),
+        (.86, .05, .7, .04, 3.1, -.18, .06, .65), (.95, .03, 1.1, -.03, 4.4, .10, .035, .4))
+
+
+def silk(lt):
+    """The ribbons of light at film time lt (0-1, full frame)."""
+    h, w = H // 4, W // 4
+    y = np.linspace(0, 1, h, dtype=np.float32)[:, None]; x = np.linspace(0, 1, w, dtype=np.float32)[None, :]
+    out = np.zeros((h, w), np.float32)
+    for y0, A, f, v, ph, sl, wd, k in SILK:
+        yc = y0 + sl * (x - .5) + A * np.sin(2 * np.pi * (f * x + v * lt) + ph); dd = (y - yc) / wd
+        out += k * (.6 * np.exp(-dd ** 2) + .45 * np.exp(-((dd - .8) / .14) ** 2))
+    return np.asarray(Image.fromarray(out.astype(np.float32), "F").resize((W, H), Image.BILINEAR), np.float32)
+
+
+_R = np.random.default_rng(23)
+BOKEH = [(_R.uniform(0, W), _R.uniform(0, H), _R.uniform(18, 70), _R.uniform(-14, 14), _R.uniform(-18, -4), _R.uniform(.08, .2)) for _ in range(16)]
+TWINK = [(_R.uniform(330, 1590), _R.uniform(180, 880), _R.uniform(0, 6.28), _R.uniform(2.2, 4.2)) for _ in range(12)]
+
+
+@functools.lru_cache(4)
+def _ang(cx, cy):
+    """The angle of every half-size pixel round (cx, cy), from the top, clockwise, 0-1."""
+    yy, xx = np.mgrid[0:H // 2, 0:W // 2].astype(np.float32)
+    return ((np.arctan2(yy * 2 - cy, xx * 2 - cx) + math.pi / 2) / (2 * math.pi)) % 1.0
+
+
+def _gold_band(img, m, cx, cy, prog, k=1.0, tip=True):
+    """A gold line round the outside of mask m (half size), drawn clockwise from the top up to prog (0-1)."""
+    band = np.asarray(ImageChops.subtract(m.filter(ImageFilter.MaxFilter(5)), m), np.float32)
+    ang = _ang(round(cx / 8) * 8, round(cy / 8) * 8); band = band * (ang <= prog)
+    al = Image.fromarray(band.astype(np.uint8), "L")
+    glow = al.filter(ImageFilter.GaussianBlur(5)).point(lambda v: min(255, int(v * 2.2)))
+    for alpha, kk in ((glow, .9 * k), (al, k)):
+        L_ = Image.new("RGBA", (W, H), GOLD + (0,)); L_.putalpha(alpha.resize((W, H), Image.BILINEAR).point(lambda v: int(v * kk))); img.alpha_composite(L_)
+    if tip and prog < 1:                                                   # the bright tip as it draws
+        near = (np.abs(ang - prog) < .012) & (band > 0)
+        if near.any():
+            ys, xs = np.nonzero(near); tx, ty = xs.mean() * 2, ys.mean() * 2
+            tp = Image.new("RGBA", (80, 80), (0, 0, 0, 0)); ImageDraw.Draw(tp).ellipse((28, 28, 52, 52), fill=(255, 246, 222, 255))
+            img.alpha_composite(tp.filter(ImageFilter.GaussianBlur(7)), (int(tx) - 40, int(ty) - 40))
+
+
 class MapCool(Shot):
+    """The constituency as one map of eight assembly segments, in a bright studio with soft ribbons of light (no grid).
+    A gold line first draws the constituency's border on the floor; the map rises from it as a pale plate; then each
+    segment in turn rises to its full height and takes its shade of blue while its name comes in on a pin. Gold lines
+    reach out from Shivamogga to every segment, a light runs back along each into Shivamogga, ripples spread out from
+    it over the floor, and the line under it says it: eight assembly segments, one Lok Sabha constituency."""
     bright = True
+    PALE = (236, 240, 250)
     def render(self, t):
-        lt = self.lt(t); rot = -.12 + .16 * (1 - eio(lt / self.dur)); z = 30 * ease(lt / 1.2) + .01
-        P = lambda x, y, zz=0: proj(x, y, zz, rot=rot)
-        img = cool_bg((960, 300)).copy(); d = ImageDraw.Draw(img)
-        for i in range(-30, 31):
-            d.line([P(i * 40, -900), P(i * 40, 1200)], fill=STEEL + (22,), width=1); d.line([P(-1300, i * 40), P(1300, i * 40)], fill=STEEL + (22,), width=1)
-        segs = _segs()
-        lit = {n: ease((lt - (1.4 + .5 * k)) / .45) for k, n in enumerate(ORDER)}
-        tops = {n: mix((236, 240, 250), (NAVY if n == "shivamogga" else mix(ICE, NAVY2, ORDER.index(n) / 7)), lit[n]) for n, _ in segs}
-        Sh = Image.new("RGBA", (W, H)); ds = ImageDraw.Draw(Sh)
-        for n, ps in segs: ds.polygon([P(x, y) for x, y in ps], fill=NAVY + (110,))
-        img.alpha_composite(ImageChops.offset(Sh.resize((W // 4, H // 4)).filter(ImageFilter.GaussianBlur(4)).resize((W, H)), 10, 22))
-        Lr = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(Lr); sides = []
-        for n, ps in segs:
-            b = [P(x, y) for x, y in ps]; tt_ = [P(x, y, z) for x, y in ps]
-            for i in range(len(ps)):
-                j = (i + 1) % len(ps); ex, ey = ps[j][0] - ps[i][0], ps[j][1] - ps[i][1]; L2 = math.hypot(ex, ey) or 1
-                lam = clamp(.5 + .5 * ((ey / L2) * .5 + (-ex / L2) * .85))
-                sides.append(((b[i][1] + b[j][1]) / 2, [b[i], b[j], tt_[j], tt_[i]], mix(NAVY, STEEL, lam)))
-        for _, poly, c in sorted(sides, key=lambda s: s[0]): d.polygon(poly, fill=c + (255,))
-        for n, ps in segs: d.polygon([P(x, y, z) for x, y in ps], fill=tops[n] + (255,))
-        for n, ps in segs:
-            tt_ = [P(x, y, z) for x, y in ps]; d.line(tt_ + tt_[:1], fill=(255, 255, 255, 220), width=4); d.line(tt_ + tt_[:1], fill=NAVY + (255,), width=2)
-        img.alpha_composite(Lr)
-        cen = {n: P(np.mean([p[0] for p in ps]), np.mean([p[1] for p in ps]), z) for n, ps in segs}
-        pa = clamp((lt - 5.4) / 1.0)
-        if pa > 0:                                           # gold lines from Shivamogga to every segment
-            A = Image.new("RGBA", (W, H)); da = ImageDraw.Draw(A); C = cen["shivamogga"]
-            for n, _ in segs:
-                if n == "shivamogga": continue
-                X, Y = cen[n]; pts = [(C[0] + (X - C[0]) * q, C[1] + (Y - C[1]) * q - math.sin(q * math.pi) * 95) for q in np.linspace(0, pa, 40)]
-                da.line(pts, fill=CGOLD + (255,), width=3)
+        lt = self.lt(t); D = self.dur
+        rot = -.12 + .16 * (1 - eio(lt / D)); sc = 1.17 + .06 * eio(lt / D)
+        P = lambda x, y, zz=0: proj(x, y, zz, rot=rot, sc=sc)
+        segs = _segs(); sg = dict(segs)
+        a = map_studio(); a = a + (255 - a) * silk(lt)[..., None] * .5               # the studio and its ribbons of light
+        img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
+        B = Image.new("RGBA", (W, H)); db = ImageDraw.Draw(B)
+        for x, y, r, vx, vy, k in BOKEH:                                            # soft lights drifting out of focus
+            xx, yy = (x + vx * lt) % (W + 200) - 100, (y + vy * lt) % (H + 200) - 100
+            db.ellipse((xx - r, yy - r, xx + r, yy + r), fill=(255, 255, 255, int(255 * k)))
+        img.alpha_composite(B.filter(ImageFilter.GaussianBlur(10)))
+        st = {n: 1.5 + .45 * k for k, n in enumerate(ORDER)}
+        plate = ease((lt - .9) / .6)                                                # the map rises from the floor as a pale plate
+        lit = {n: ease((lt - st[n]) / .45) for n in ORDER}
+        zz = {n: 7 * plate + 23 * back((lt - st[n]) / .55, 1.1) + .01 for n in ORDER}   # then each segment to its full height
+        fin = {n: NAVY if n == "shivamogga" else mix(ICE, NAVY2, ORDER.index(n) / 7) for n in ORDER}
+        tops = {n: mix(self.PALE, fin[n], lit[n]) for n in ORDER}
+        sx, sy = np.mean([p[0] for p in sg["shivamogga"]]), np.mean([p[1] for p in sg["shivamogga"]])
+        F0 = P(sx, sy, 0); R_ = Image.new("RGBA", (W, H)); dr = ImageDraw.Draw(R_)
+        for k in range(3):                                                          # ripples over the floor from Shivamogga
+            u = clamp((lt - 6.85 - .42 * k) / 1.9)
+            if 0 < u < 1:
+                r = 90 + 1100 * ease(u); dr.ellipse((F0[0] - r, F0[1] - r * .5, F0[0] + r, F0[1] + r * .5), outline=CGOLD + (int(190 * (1 - u) ** 1.5),), width=3)
+        img.alpha_composite(R_.filter(ImageFilter.GaussianBlur(1.2)))
+        ob = eio((lt - .25) / 1.1)                                                  # the border, drawn on the floor first
+        if ob > 0:
+            m = Image.new("L", (W // 2, H // 2), 0); dm = ImageDraw.Draw(m)
+            for n, ps in segs: dm.polygon([(p[0] / 2, p[1] / 2) for p in (P(x, y, 0) for x, y in ps)], fill=255)
+            _gold_band(img, m, *P(*_mxy(), 0), ob, 1.0 - .4 * clamp((lt - 1.6) / .8))
+        if plate > 0:
+            Sh = Image.new("RGBA", (W, H)); ds = ImageDraw.Draw(Sh)
+            for n, ps in segs: ds.polygon([P(x, y) for x, y in ps], fill=NAVY + (int(100 * plate),))
+            img.alpha_composite(ImageChops.offset(Sh.resize((W // 4, H // 4)).filter(ImageFilter.GaussianBlur(5)).resize((W, H)), 12, 26))
+            Lr = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(Lr); sides = []
+            for n, ps in segs:
+                b = [P(x, y) for x, y in ps]; tt_ = [P(x, y, zz[n]) for x, y in ps]
+                for i in range(len(ps)):
+                    j = (i + 1) % len(ps); ex, ey = ps[j][0] - ps[i][0], ps[j][1] - ps[i][1]; L2 = math.hypot(ex, ey) or 1
+                    lam = clamp(.5 + .5 * ((ey / L2) * .5 + (-ex / L2) * .85))
+                    sides.append(((b[i][1] + b[j][1]) / 2, [b[i], b[j], tt_[j], tt_[i]], mix(NAVY, STEEL, lam)))
+            for _, poly, c in sorted(sides, key=lambda s_: s_[0]): d.polygon(poly, fill=c + (255,))
+            for n in sorted(ORDER, key=lambda n: zz[n]):                           # lower tops first: a risen segment stands over them
+                tt_ = [P(x, y, zz[n]) for x, y in sg[n]]; d.polygon(tt_, fill=tops[n] + (255,))
+                d.line(tt_ + tt_[:1], fill=(255, 255, 255, 220), width=4); d.line(tt_ + tt_[:1], fill=NAVY + (255,), width=2)
+            if plate < 1: Lr.putalpha(Lr.getchannel("A").point(lambda v: int(v * clamp(plate * 1.6))))
+            img.alpha_composite(Lr)
+        cen = {n: P(np.mean([p[0] for p in ps]), np.mean([p[1] for p in ps]), zz[n]) for n, ps in segs}
+        fl = math.exp(-((lt - 6.95) / .28) ** 2)                                    # Shivamogga lights up as the lines arrive
+        if fl > .02:
+            G = Image.new("RGBA", (W, H)); dg = ImageDraw.Draw(G); tt_ = [P(x, y, zz["shivamogga"]) for x, y in sg["shivamogga"]]
+            dg.polygon(tt_, fill=GOLD + (int(200 * fl),)); dg.line(tt_ + tt_[:1], fill=GOLD + (int(255 * fl),), width=5)
+            img.alpha_composite(G.filter(ImageFilter.GaussianBlur(9))); img.alpha_composite(G.filter(ImageFilter.GaussianBlur(2)))
+        sw = clamp((lt - 7.0) / 1.1)                                                # a light passes over the map
+        if 0 < sw < 1:
+            m = Image.new("L", (W // 2, H // 2), 0); dm = ImageDraw.Draw(m)
+            for n, ps in segs: dm.polygon([(p[0] / 2, p[1] / 2) for p in (P(x, y, zz[n]) for x, y in ps)], fill=255)
+            xx = np.arange(W // 2, dtype=np.float32)[None, :] + np.arange(H // 2, dtype=np.float32)[:, None] * .5
+            c = lerp(80, W // 2 + 360, eio(sw)); band = np.exp(-((xx - c) / 70) ** 2) * math.sin(math.pi * sw) * .38
+            al = Image.fromarray((band * np.asarray(m, np.float32)).astype(np.uint8), "L").resize((W, H), Image.BILINEAR)
+            wl = Image.new("RGBA", (W, H), (255, 255, 255, 0)); wl.putalpha(al); img.alpha_composite(wl)
+        pa = clamp((lt - 5.3) / 1.0)
+        if pa > 0:                                           # gold lines from Shivamogga to every segment, and a light back along each
+            A = Image.new("RGBA", (W, H)); da = ImageDraw.Draw(A); C = cen["shivamogga"]; dots = []
+            arc = lambda X, Y, q: (C[0] + (X - C[0]) * q, C[1] + (Y - C[1]) * q - math.sin(q * math.pi) * 95)
+            for j, n in enumerate(n_ for n_ in ORDER if n_ != "shivamogga"):
+                X, Y = cen[n]; da.line([arc(X, Y, q) for q in np.linspace(0, pa, 40)], fill=CGOLD + (255,), width=3)
+                u = clamp((lt - 6.25 - .05 * j) / .6)
+                if 0 < u < 1: dots.append(arc(X, Y, 1 - eio(u)))
             img.alpha_composite(A.filter(ImageFilter.GaussianBlur(5))); img.alpha_composite(A)
+            if dots:
+                Dt = Image.new("RGBA", (W, H)); dd_ = ImageDraw.Draw(Dt)
+                for x, y in dots: dd_.ellipse((x - 9, y - 9, x + 9, y + 9), fill=(255, 244, 214, 255))
+                img.alpha_composite(Dt.filter(ImageFilter.GaussianBlur(8))); img.alpha_composite(Dt.filter(ImageFilter.GaussianBlur(2)))
         d = ImageDraw.Draw(img)
-        for n, _ in segs:                                    # a pin pops up on each segment as it fills
+        for n, _ in segs:                                    # a pin pops up on each segment as it rises, with its name
             e = ease((lit[n] - .3) / .7)
             if e <= 0: continue
             X, Y = cen[n]; h = (118 if n == "rural" else 62) * e; nm = L(SEG_NAMES[n]); f = font(nm, "sansb", 23)
             d.line((X, Y, X, Y - h), fill=NAVY + (230,), width=2); d.ellipse((X - 8, Y - 8, X + 8, Y + 8), fill=CGOLD, outline=(255, 255, 255), width=3)
             w_ = f.getlength(nm); bx = (X - w_ / 2 - 14, Y - h - 40, X + w_ / 2 + 14, Y - h - 4)
-            B = Image.new("RGBA", (W, H)); db = ImageDraw.Draw(B)
+            Bx = Image.new("RGBA", (W, H)); db = ImageDraw.Draw(Bx)
             db.rounded_rectangle(bx, 14, fill=(255, 255, 255, int(240 * e)), outline=NAVY2 + (int(255 * e),), width=2)
-            db.text((X, Y - h - 22), nm, font=f, fill=NAVY + (int(255 * e),), anchor="mm"); img.alpha_composite(B); d = ImageDraw.Draw(img)
+            db.text((X, Y - h - 22), nm, font=f, fill=NAVY + (int(255 * e),), anchor="mm"); img.alpha_composite(Bx); d = ImageDraw.Draw(img)
+        Tw = Image.new("RGBA", (W, H)); dt = ImageDraw.Draw(Tw)                     # a few twinkles over the map
+        for x, y, ph, sp in TWINK:
+            k = max(0.0, math.sin(lt * sp + ph)) ** 10 * clamp((lt - 1.6) / .6)
+            if k > .03:
+                r = 4 + 10 * k; dt.line((x - r * 2.2, y, x + r * 2.2, y), fill=(255, 255, 255, int(220 * k)), width=2)
+                dt.line((x, y - r * 2.2, x, y + r * 2.2), fill=(255, 255, 255, int(220 * k)), width=2); dt.ellipse((x - 3, y - 3, x + 3, y + 3), fill=(255, 255, 255, int(255 * k)))
+        img.alpha_composite(Tw.filter(ImageFilter.GaussianBlur(.8)))
         head = L(("ಶಿವಮೊಗ್ಗ ಲೋಕಸಭಾ ಕ್ಷೇತ್ರ", "SHIVAMOGGA LOK SABHA CONSTITUENCY"))
         rise(img, head, "sansb", 34 if LANG == "kn" else 30, NAVY2, W / 2, 78, lt, .3, .7, "c", dist=14)
         if lt > .6: ImageDraw.Draw(img).rectangle((W / 2 - 60 * ease((lt - .6) / .6), 134, W / 2 + 60 * ease((lt - .6) / .6), 137), fill=CGOLD)
@@ -446,6 +555,249 @@ def glyph(kind, px):
         for xx in (65, 73.5, 82):
             for yy in (62, 70, 78): d.rectangle(E(xx, yy, xx + 4.5, yy + 4.5), fill=0)
     return m.resize((px, px), Image.LANCZOS)
+
+
+# ------------------------------------------------------------ symbols: one set of shapes, shown flat (2D) or as solid models (3D)
+@functools.lru_cache(None)
+def sym_mask(kind, px, solid=False):
+    """A symbol as a px x px mask: "station" (a station building with its clock tower, and its track), "depot"
+    (a train in its shed) or "ring" (a ring road where three roads meet, round a station). The solid version, for
+    the 3D model, leaves out the station's track (the model lies it on the floor) and the ring's lane marks (painted on)."""
+    K = K8; m = Image.new("L", (100 * K, 100 * K), 0); d = ImageDraw.Draw(m)
+    P = lambda pts: [(x * K, y * K) for x, y in pts]; E = lambda x0, y0, x1, y1: (x0 * K, y0 * K, x1 * K, y1 * K)
+    if kind == "station":
+        d.rectangle(E(46, 5, 54, 13), fill=255); d.rectangle(E(35, 12, 65, 18), fill=255)   # the clock tower, flat-topped
+        d.rectangle(E(38, 17, 62, 72), fill=255)
+        d.ellipse(E(41, 22, 59, 40), fill=0); d.ellipse(E(43.5, 24.5, 56.5, 37.5), fill=255)  # its clock
+        d.line(P([(50, 31), (50, 26.5)]), fill=0, width=int(1.8 * K)); d.line(P([(50, 31), (53.8, 32.6)]), fill=0, width=int(1.8 * K))
+        d.rectangle(E(5, 36, 95, 41), fill=255); d.rectangle(E(8, 40, 92, 72), fill=255)       # the hall
+        for x in (13, 21, 29, 64, 72, 80):                                                     # its arched windows
+            d.rectangle(E(x, 51, x + 5.5, 64), fill=0); d.ellipse(E(x, 48.2, x + 5.5, 53.8), fill=0)
+        d.rectangle(E(44, 55, 56, 72), fill=0); d.ellipse(E(44, 49, 56, 61), fill=0)          # the door
+        d.rectangle(E(3, 72, 97, 77), fill=255)                                                # the platform
+        if not solid:                                                                          # and the track in front
+            d.rectangle(E(3, 84, 97, 86.5), fill=255); d.rectangle(E(3, 93, 97, 95.5), fill=255)
+            for x in range(5, 96, 7): d.rectangle(E(x, 82, x + 3, 97.5), fill=255)
+    elif kind == "depot":
+        d.ellipse(E(6, 8, 94, 78), fill=255); d.rectangle(E(6, 43, 94, 90), fill=255)    # the shed
+        d.ellipse(E(14, 16, 86, 70), fill=0); d.rectangle(E(14, 43, 86, 90), fill=0)
+        d.rounded_rectangle(E(31, 36, 69, 81), radius=8 * K, fill=255)                   # the train in it
+        d.rounded_rectangle(E(36.5, 42, 63.5, 56), radius=3 * K, fill=0)
+        d.ellipse(E(36.5, 66, 43.5, 73), fill=0); d.ellipse(E(56.5, 66, 63.5, 73), fill=0)
+        d.rectangle(E(34, 81, 66, 90), fill=255); d.rectangle(E(3, 90, 97, 95), fill=255)   # its wheels and the track
+    elif kind == "ring":
+        for deg in (90, 215, 330):                                                              # the roads that meet it
+            c_, s_ = math.cos(math.radians(deg)), math.sin(math.radians(deg)); w_ = 7.5
+            d.polygon(P([(50 + c_ * r - s_ * w * w_, 50 + s_ * r + c_ * w * w_) for r, w in ((30, -1), (52, -1), (52, 1), (30, 1))]), fill=255)
+        d.ellipse(E(14, 14, 86, 86), fill=255); d.ellipse(E(32, 32, 68, 68), fill=0)              # the ring road
+        for a_ in range(0, 360, 30) if not solid else (): d.arc(E(22.5, 22.5, 77.5, 77.5), a_ + 5, a_ + 19, fill=0, width=int(2.2 * K))
+        d.rectangle(E(41, 48, 59, 59), fill=255); d.rectangle(E(46.5, 41, 53.5, 48), fill=255)  # the station in the middle
+        d.rectangle(E(39.5, 46.5, 60.5, 49), fill=255)
+    return m.resize((px, px), Image.LANCZOS)
+
+
+def _persp(src, dst):
+    """Image.transform PERSPECTIVE coefficients that take output points dst back to input points src."""
+    A, B = [], []
+    for (x, y), (u, v) in zip(dst, src):
+        A += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]; B += [u, v]
+    return tuple(np.linalg.solve(np.array(A, float), np.array(B, float)))
+
+
+SYM_PX = 640
+
+
+@functools.lru_cache(4)
+def _sym_parts(kind):
+    """The symbol's mask at SYM_PX, the outward normal of its walls (x, and y up), its rim, and the angle of every
+    pixel round its centre (0-1, clockwise from the top) for drawing the outline in."""
+    m = sym_mask(kind, SYM_PX, True)
+    b = np.asarray(m.filter(ImageFilter.GaussianBlur(3)), np.float32) / 255
+    gy, gx = np.gradient(b); ln = np.hypot(gx, gy) + 1e-4
+    rim = ImageChops.subtract(m, m.filter(ImageFilter.MinFilter(9)))
+    yy, xx = np.mgrid[0:SYM_PX, 0:SYM_PX].astype(np.float32) - SYM_PX / 2
+    ang = ((np.arctan2(yy, xx) + math.pi / 2) / (2 * math.pi)) % 1.0
+    return m, (-gx / ln).astype(np.float32), (gy / ln).astype(np.float32), rim, ang
+
+
+@functools.lru_cache(4)
+def _sym_paint(kind):
+    """Marks painted on a model's face (the ring road's lane marks), or None."""
+    if kind != "ring": return None
+    K = K8; m = Image.new("L", (100 * K, 100 * K), 0); d = ImageDraw.Draw(m)
+    for a_ in range(0, 360, 30): d.arc((22.5 * K, 22.5 * K, 77.5 * K, 77.5 * K), a_ + 5, a_ + 19, fill=255, width=int(2.2 * K))
+    return (np.asarray(m.resize((SYM_PX, SYM_PX), Image.LANCZOS), np.float32) / 255)[..., None]
+
+
+def _sym_pt(size, yaw, pitch, X, Y, Z, dc=7.0):
+    """Where the model's point (X, Y, Z) lands on screen, from the model's centre."""
+    cy_, sy_, cp, sp = math.cos(yaw), math.sin(yaw), math.cos(pitch), math.sin(pitch); f = size / 2 * dc
+    x1 = X * cy_ + Z * sy_; z1 = -X * sy_ + Z * cy_; y2 = Y * cp - z1 * sp; z2 = Y * sp + z1 * cp
+    return f * x1 / (dc - z2), -f * y2 / (dc - z2)
+
+
+def _sym_xf(size, yaw, pitch, z, out, dc=7.0):
+    """Coefficients that put the symbol's plane at depth z, turned by yaw and tilted by pitch, size px across,
+    in the middle of an out x out canvas."""
+    cy_, sy_, cp, sp = math.cos(yaw), math.sin(yaw), math.cos(pitch), math.sin(pitch); f = size / 2 * dc; c = out / 2; dst = []
+    for X, Y in ((-1, 1), (1, 1), (1, -1), (-1, -1)):
+        x1 = X * cy_ + z * sy_; z1 = -X * sy_ + z * cy_; y2 = Y * cp - z1 * sp; z2 = Y * sp + z1 * cp
+        dst.append((c + f * x1 / (dc - z2), c - f * y2 / (dc - z2)))
+    return _persp([(0, 0), (SYM_PX, 0), (SYM_PX, SYM_PX), (0, SYM_PX)], dst)
+
+
+def sym3d(kind, size, yaw, depth, pitch=.2, face=(250, 247, 240), wall=GOLD, sheen=-1.0, out=None):
+    """The symbol as a solid model: its walls stacked from the back to the face, each lit by its outward normal,
+    then the face, with a gold rim and a sheen that crosses it as it turns. Returns an out x out RGBA image."""
+    out = out or int(size * 1.5); m, nx, ny, rim, _ = _sym_parts(kind)
+    cy_, sy_, cp, sp = math.cos(yaw), math.sin(yaw), math.cos(pitch), math.sin(pitch)
+    Lx, Ly, Lz = -.42, .62, .66; n_ = math.sqrt(Lx * Lx + Ly * Ly + Lz * Lz)
+    wx = nx * cy_; wz = -nx * sy_; wy2 = ny * cp - wz * sp; wz2 = ny * sp + wz * cp
+    dif = np.clip((wx * Lx + wy2 * Ly + wz2 * Lz) / n_, 0, 1); spec = dif ** 24
+    can = Image.new("RGBA", (out, out), (0, 0, 0, 0)); dz = depth / 2; ma = np.asarray(m)
+    if depth > .004:
+        n = int(clamp(size / 2 * depth * .9, 6, 44)); shades = []
+        for k3 in (.5, .74, 1.0):                                           # the walls darken toward the back
+            sh = (.28 + .72 * dif)[..., None] * np.array(wall, np.float32) * k3 + spec[..., None] * 110
+            shades.append(Image.fromarray(np.dstack([np.clip(sh, 0, 255).astype(np.uint8), ma]), "RGBA"))
+        for i in range(n):
+            z = -dz + depth * i / n
+            can.alpha_composite(shades[min(2, 3 * i // n)].transform((out, out), Image.PERSPECTIVE, _sym_xf(size, yaw, pitch, z, out), Image.BILINEAR))
+    yy = np.linspace(0, 1, SYM_PX, dtype=np.float32)[:, None]; xx = np.linspace(0, 1, SYM_PX, dtype=np.float32)[None, :]
+    g = (1 - .12 * yy + 0 * xx)[..., None] * np.array(face, np.float32)
+    band = np.exp(-(((xx + .6 * yy) / 1.6 - (.5 + sheen)) / .07) ** 2) * .6
+    g = g + (255 - g) * band[..., None]
+    r = (np.asarray(rim, np.float32) / 255 * .85)[..., None]; g = g * (1 - r) + np.array((236, 186, 84), np.float32) * r
+    p = _sym_paint(kind)
+    if p is not None: g = g * (1 - p) + np.array(GOLD, np.float32) * p
+    F = Image.fromarray(np.dstack([np.clip(g, 0, 255).astype(np.uint8), ma]), "RGBA")
+    can.alpha_composite(F.transform((out, out), Image.PERSPECTIVE, _sym_xf(size, yaw, pitch, dz, out), Image.BILINEAR))
+    return can
+
+
+@functools.lru_cache(None)
+def sym_bg():
+    """A dark page with no photo: deep navy, lit from behind the symbol on the right."""
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    g = np.exp(-(((xx - 1440) / 640) ** 2 + ((yy - 470) / 440) ** 2))[..., None]
+    a = np.array((11, 16, 36), np.float32) * (1 - g) + np.array((44, 60, 104), np.float32) * g
+    v = np.clip(((xx - W * .5) / (W * .62)) ** 2 + ((yy - H * .5) / (H * .7)) ** 2, 0, 1.5)[..., None]
+    return Image.fromarray(np.clip(a * (1 - .32 * v), 0, 255).astype(np.uint8)).convert("RGBA")
+
+
+_R2 = np.random.default_rng(31)
+SYM_GLINT = [(_R2.uniform(-380, 380), _R2.uniform(-300, 260), _R2.uniform(0, 6.28), _R2.uniform(2.0, 3.6)) for _ in range(9)]
+SYM_FLOOR = {"station": -.54, "depot": -.9, "ring": -1.0}      # where each model's foot is (y, in model units)
+SYM_SEGS = ((0.0, 3.4), (4.1, 5.5), (6.2, 99.0))             # when each of a page's symbols holds the stage (film s)
+SYM_REST = ((-.44, -.12), (-.38, .06), (-.30, .16))          # and how it turns while it does
+FLIP = .7
+
+
+def _sym_rest(i, lt):
+    a, b = SYM_SEGS[i]; y0, y1 = SYM_REST[i]
+    if i == 0: return y0 * ease((lt - 1.25) / 1.1) + (y1 - y0) * eio((lt - 2.35) / (b - 2.35))
+    return y0 + (y1 - y0) * eio((lt - a) / (min(b, a + 2.2) - a))
+
+
+def sym_sched(kinds, lt):
+    """Which of a page's symbols is the model at lt and how it is turned: kind, yaw, then the symbol it is turning
+    from and to with how far through the turn it is (0 when resting), and how far it is from edge-on (1 when resting)."""
+    n = len(kinds)
+    for i in range(n):
+        a, b = SYM_SEGS[i]
+        if i == n - 1 or lt < b: return kinds[i], _sym_rest(i, lt), kinds[i], kinds[i], 0.0, 1.0
+        if lt < SYM_SEGS[i + 1][0]:
+            u = (lt - b) / FLIP
+            if u < .5: y = _sym_rest(i, b); return kinds[i], y + (1.5 - y) * (2 * u) ** 2, kinds[i], kinds[i + 1], u, 1 - 2 * u
+            v = 2 * u - 1; y = _sym_rest(i + 1, SYM_SEGS[i + 1][0])
+            return kinds[i + 1], -1.5 + (y + 1.5) * (1 - (1 - v) ** 2), kinds[i], kinds[i + 1], u, v
+
+
+def sym_focus(n, lt):
+    """How strongly each line's 2D symbol is lit: the one whose model is on the stage."""
+    out = []
+    for j in range(n):
+        a, b = SYM_SEGS[j]; a = max(a, 2.5)
+        out.append(clamp((lt - a) / .4) * (1 - (clamp((lt - b) / .4) if j < n - 1 else 0)))
+    return out
+
+
+def sym_stage(kinds, lt, D, cx=1440, fy=770, size=600, pitch=.2):
+    """A page's symbols: the first one's outline draws in gold (2D), it fills, then it is pulled out into a solid
+    model (3D) standing on a lit floor and turning slowly; later it flips round to become each of the others in
+    turn, as each line's 2D symbol lights up. The station stands behind a track laid on the floor, and lights run
+    round the ring road."""
+    img = sym_bg().copy(); out = int(size * 1.6)
+    kind, yaw, k0, k1, u, rest = sym_sched(kinds, lt)
+    depth = .26 * back((lt - 1.25) / 1.0, 1.1); dz = depth / 2
+    foot = lambda k: _sym_pt(size, 0, pitch, 0, SYM_FLOOR[k], 0)[1]
+    cy = fy - lerp(foot(k0), foot(k1), eio(u)) + 6 * math.sin(lt * 1.6) * clamp(lt - 2.2)   # the model's foot on the floor
+    po = ease((lt - 1.3) / .8)
+    if po > 0:                                                                     # its pool of light, shadow and ripples
+        F = Image.new("RGBA", (W, H)); df = ImageDraw.Draw(F)
+        df.ellipse((cx - 360, fy - 70, cx + 360, fy + 70), fill=GOLD + (int(80 * po),))
+        img.alpha_composite(F.filter(ImageFilter.GaussianBlur(44)))
+        S2 = Image.new("RGBA", (W, H)); ds = ImageDraw.Draw(S2)
+        ds.ellipse((cx - 260, fy - 20, cx + 260, fy + 20), fill=(4, 7, 18, int(170 * po)))
+        img.alpha_composite(S2.filter(ImageFilter.GaussianBlur(14)))
+        R = Image.new("RGBA", (W, H)); dr = ImageDraw.Draw(R)
+        for t_ in [1.95, 2.5] + [SYM_SEGS[i][0] + .05 for i in range(1, len(kinds))]:
+            for k in range(2):
+                q = clamp((lt - t_ - .5 * k) / 2.1)
+                if 0 < q < 1:
+                    r = 220 + 560 * ease(q); dr.ellipse((cx - r, fy - r * .15, cx + r, fy + r * .15), outline=GOLD + (int(150 * (1 - q) ** 1.4),), width=2)
+        img.alpha_composite(R.filter(ImageFilter.GaussianBlur(1)))
+    ox, oy = int(cx - out / 2), int(cy - out / 2)
+    fa = ease((lt - .8) / .6)                                                      # the face fills in after the outline
+    if fa > 0:
+        M = sym3d(kind, size, yaw, depth, pitch, sheen=yaw * 1.25, out=out)
+        if fa < 1: M.putalpha(M.getchannel("A").point(lambda v: int(v * fa)))
+        img.alpha_composite(M, (ox, oy))
+    tk = po * (1 - eio(u * 2) if k0 == "station" else (eio(u * 2 - 1) if k1 == "station" else 0)) if "station" in (k0, k1) else 0
+    if tk > .01:                                                                   # the station's track, laid on the floor in front
+        T = Image.new("RGBA", (W, H)); dt = ImageDraw.Draw(T); fl = SYM_FLOOR["station"]
+        Q = lambda X, Z: (lambda p: (cx + p[0], cy + p[1]))(_sym_pt(size, yaw, pitch, X, fl, Z))
+        for X in np.arange(-1.2, 1.21, .15):
+            a_ = int(200 * tk * clamp((1.32 - abs(X)) / .45))
+            dt.polygon([Q(X - .03, dz + .1), Q(X + .03, dz + .1), Q(X + .03, dz + .46), Q(X - .03, dz + .46)], fill=DGOLD + (a_,))
+        for Z in (dz + .17, dz + .39):
+            for X in np.arange(-1.3, 1.3, .1):
+                a_ = int(255 * tk * clamp((1.36 - abs(X + .05)) / .45)); dt.line([Q(X, Z), Q(X + .1, Z)], fill=GOLD + (a_,), width=5)
+        img.alpha_composite(T.filter(ImageFilter.GaussianBlur(4))); img.alpha_composite(T)
+    if kind == "ring" and rest > .6:                                               # lights running round the ring road
+        Lr = Image.new("RGBA", (W, H)); dl = ImageDraw.Draw(Lr); kk = clamp((rest - .6) / .4)
+        for i in range(10):
+            th = i * 2 * math.pi / 10 + lt * (.9 if i % 2 else -.7)
+            x, y = _sym_pt(size, yaw, pitch, .55 * math.cos(th), .55 * math.sin(th), dz + .01)
+            dl.ellipse((cx + x - 7, cy + y - 7, cx + x + 7, cy + y + 7), fill=(255, 244, 214, int(255 * kk)))
+        img.alpha_composite(Lr.filter(ImageFilter.GaussianBlur(6))); img.alpha_composite(Lr.filter(ImageFilter.GaussianBlur(1.5)))
+    if 0 < u < 1:                                                                  # a flash as it turns edge-on
+        k = math.exp(-((u - .5) / .13) ** 2)
+        G = Image.new("RGBA", (W, H)); ImageDraw.Draw(G).ellipse((cx - 70, cy - 220, cx + 70, cy + 220), fill=(255, 240, 205, int(230 * k)))
+        img.alpha_composite(G.filter(ImageFilter.GaussianBlur(36)))
+    tr = eio((lt - .15) / 1.0); ol = 1 - ease((lt - 1.3) / .5)                      # the first outline, drawn round from the top
+    if tr > 0 and ol > 0:
+        m, _, _, rim, ang = _sym_parts(kinds[0]); xf = _sym_xf(size, 0, pitch, 0, out)
+        band = np.asarray(rim, np.float32) * (ang <= tr) * ol
+        a = Image.fromarray(band.astype(np.uint8), "L").transform((out, out), Image.PERSPECTIVE, xf, Image.BILINEAR)
+        glow = a.filter(ImageFilter.GaussianBlur(7)).point(lambda v: min(255, int(v * 2.4)))
+        for al in (glow, a):
+            Lr = Image.new("RGBA", (out, out), GOLD + (0,)); Lr.putalpha(al); img.alpha_composite(Lr, (ox, oy))
+        if tr < 1:
+            near = np.asarray(rim, np.float32) * (np.abs(ang - tr) < .015)
+            tip = Image.fromarray(near.astype(np.uint8), "L").transform((out, out), Image.PERSPECTIVE, xf, Image.BILINEAR)
+            tip = tip.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(8)).point(lambda v: min(255, v * 4))
+            Lr = Image.new("RGBA", (out, out), (255, 246, 222, 0)); Lr.putalpha(tip); img.alpha_composite(Lr, (ox, oy))
+    Tw = Image.new("RGBA", (W, H)); dt = ImageDraw.Draw(Tw)                        # a few glints round it
+    for gx, gy, ph, sp in SYM_GLINT:
+        k = max(0.0, math.sin(lt * sp + ph)) ** 12 * clamp((lt - 2.2) / .6)
+        if k > .03:
+            x, y = cx + gx, fy - 300 + gy; r = 5 + 12 * k
+            dt.line((x - r * 2, y, x + r * 2, y), fill=(255, 240, 200, int(230 * k)), width=2)
+            dt.line((x, y - r * 2, x, y + r * 2), fill=(255, 240, 200, int(230 * k)), width=2)
+            dt.ellipse((x - 3, y - 3, x + 3, y + 3), fill=(255, 255, 255, int(255 * k)))
+    img.alpha_composite(Tw.filter(ImageFilter.GaussianBlur(.8)))
+    return img
 
 
 MED = {"kn": ([("ಶಿವಮೊಗ್ಗ ಮತ್ತು ಕ್ಷೇತ್ರಗಳ", "serif", 66, NAVY), ("ಪರಿವರ್ತನೆ", "serif2", 46, STEEL)], 1.25,
@@ -803,7 +1155,9 @@ class Page(Shot):
                 ph = push(src, lerp(1.0, 1.07, eio(u)), .5, .5, (W - PX, H))
                 img.paste(ph, (PX, 0), fade_mask(W - PX, H))
         else:
-            if it.get("panel"):
+            if it.get("sym"):
+                img = sym_stage(it.get("icons") or [it["sym"]], lt, self.dur)
+            elif it.get("panel"):
                 img = Image.blend(cover(it["pic"], W, H, it.get("fx", .5), it.get("fy", .5), blur=50), Image.new("RGB", (W, H), NAVY), .62).convert("RGBA")
                 img.alpha_composite(dark_grad(side))
                 img = add_glow(img, 1430, 520, 420, (60, 80, 140), .35)
@@ -824,6 +1178,7 @@ class Page(Shot):
         c_k, c_big, c_cap, c_ln = (STEEL, NAVY, NAVY, NAVY2) if light else (GOLD, WHITE, CREAM, (232, 226, 214))
         maxw = 780 if light else (700 if it.get("print") else 980)
         if it.get("panel"): maxw = 800
+        if it.get("sym"): maxw = 1006                    # the lines with symbols may run up to the model's floor
         x = 120 if side != "right" else W - 120 - maxw
         if side == "bottom": maxw = 1500
         # the chapter line at the top
@@ -846,10 +1201,12 @@ class Page(Shot):
         if it.get("cap"):
             cs = fit(L(it["cap"]), "sansb", 44, maxw, 34)
             for ln in wrap(L(it["cap"]), "sansb", cs, maxw): blocks.append(("cap", ln, "sansb", cs))
-        lines = []
-        for ln in it.get("lines", []):
-            ls_ = fit(L(ln), "sans", 36, maxw, 30); lines += [(w_, ls_) for w_ in wrap(L(ln), "sans", ls_, maxw)]
-        for w_, ls_ in lines: blocks.append(("line", w_, "sans", ls_))
+        lines = []; icons = it.get("icons") or []; ix = 66 if icons else 0
+        ls0 = min([fit(L(ln), "sans", 36, maxw - ix, 28) for ln in it.get("lines", [])] or [36]) if icons else None   # one size for the lines with symbols
+        for j, ln in enumerate(it.get("lines", [])):
+            ls_ = ls0 or fit(L(ln), "sans", 36, maxw - ix, 30); ws_ = wrap(L(ln), "sans", ls_, maxw - ix)
+            lines += [(w_, ls_, (icons[j], j) if q == 0 and j < len(icons) else None) for q, w_ in enumerate(ws_)]
+        for w_, ls_, ic in lines: blocks.append(("line", w_, "sans", ls_, ic))
         GAP = {"kick": 58, "big": 190, "title": None, "cap": None, "line": None}
         hs = []
         for b in blocks:
@@ -868,9 +1225,26 @@ class Page(Shot):
             elif b[0] == "title":
                 rise(img, b[1], b[2], b[3], c_big if light else WHITE, x, y, lt, tl, .7, dist=34); tl += .25
             elif b[0] == "cap": rise(img, b[1], b[2], b[3], c_cap, x, y + 6, lt, tl + .35, .55); tl += .15
-            else: rise(img, b[1], b[2], b[3], c_ln, x, y + 10, lt, tl + .6 + .22 * ln_i, .55); ln_i += 1
+            else:
+                if b[4]: self.icon(img, b[4][0], x, y + 10, b[3], lt, tl + .6 + .22 * ln_i, light,
+                                   sym_focus(len(icons), lt)[b[4][1]] if it.get("sym") else 0)
+                rise(img, b[1], b[2], b[3], c_ln, x + ix, y + 10, lt, tl + .6 + .22 * ln_i, .55); ln_i += 1
             y += h
         if rows: self.rows(img, rows, x, y + 24, lt, tl + .5, light, maxw)
+
+    def icon(self, img, kind, x, y, size, lt, t0, light, focus=0.0):
+        """A line's 2D symbol, in gold, rising in with its line; lit up (focus) while its 3D model is on the stage."""
+        e = ease((lt - t0) / .55)
+        if e <= 0: return
+        g = sym_mask(kind, 48); a = g.point(lambda v: int(v * clamp(e * 1.4)))
+        col = mix(CGOLD if light else GOLD, (255, 246, 224), .7 * focus)
+        Lr = Image.new("RGBA", g.size, col + (0,)); Lr.putalpha(a)
+        pos = (int(x), int(y + size * .62 - 24 + 26 * (1 - e)))
+        if not light:
+            gl = Image.new("RGBA", (88, 88), GOLD + (0,)); m2 = Image.new("L", (88, 88), 0); m2.paste(a, (20, 20))
+            gl.putalpha(m2.filter(ImageFilter.GaussianBlur(7 + 5 * focus)).point(lambda v: min(255, int(v * (.8 + 1.4 * focus)))))
+            img.alpha_composite(gl, (pos[0] - 20, pos[1] - 20))
+        img.alpha_composite(Lr, pos)
 
     def rows(self, img, rows, x, y, lt, t0, light, maxw):
         """Feature rows without boxes: the figure in gold, then what it means; a hairline draws in under each row."""

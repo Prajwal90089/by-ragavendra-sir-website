@@ -19,7 +19,7 @@ N = 360                                  # 12 s
 SQ = 0.64                                # the website's tilt: plan y = svg y / SQ
 K = 0.01                                 # 1 px of the website map = 0.01 Blender units
 HT = 0.36                                # block height
-OUT = V + "render/map/"
+OUT = arg("--out", V + "render/map/").rstrip("/") + "/"   # --out: render somewhere else (a preview)
 
 # ------------------------------------------------------------------ the website's map
 html = open(V + "../index.html", encoding="utf-8").read()
@@ -134,11 +134,12 @@ nt.links.new(mathn(nt, "MULTIPLY", mathn(nt, "POWER", mathn(nt, "MAXIMUM", mathn
 bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0)); ground = bpy.context.active_object; ground.data.materials.append(gr_m)
 
 # ------------------------------------------------------------------ the eight blocks
-blocks = {}
+blocks, SEGP = {}, {}
 for name, pts in segs:
     if pts[0] == pts[-1]: pts = pts[:-1]
     P = [plan(x, y) for x, y in pts]
     if sum((P[i].x * P[(i + 1) % len(P)].y - P[(i + 1) % len(P)].x * P[i].y) for i in range(len(P))) < 0: P = P[::-1]
+    SEGP[name] = P[::3]
     n = len(P); verts = [(p.x, p.y, 0) for p in P] + [(p.x, p.y, HT) for p in P]
     faces = [tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
     me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
@@ -195,47 +196,62 @@ def back(x):
     x = clamp(x); c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
 
 ORDER = ["bhadravati", "shivamogga", "rural", "tirthahalli", "shikaripura", "sagar", "sorab", "byndoor"]   # rise: east to west
-RISE = {n: 6 + 6 * i for i, n in enumerate(ORDER)}
-SWEEP = ["byndoor", "sagar", "sorab", "shikaripura", "tirthahalli", "rural", "shivamogga", "bhadravati"]     # count: coast to steel town
-SW0, SWS = 150, 12                                       # sweep starts at frame 150, one segment every 12 frames
-DIST7 = [n for n in ORDER if n != "byndoor"]
+RISE = {n: 4 + 5 * i for i, n in enumerate(ORDER)}
+TOUR = ["byndoor", "sagar", "sorab", "shikaripura", "rural", "bhadravati", "tirthahalli", "shivamogga"]   # each in turn: coast first, Shivamogga last
+T0, TS = 90, 26                                          # the tour: one segment every 26 frames from frame 90
+FIN = T0 + TS * len(TOUR)                                # 298: then all eight are lit together
 LB = {n: plan(*labels[n]) for n in labels}
-centre = Vector((0, 0, 0))
+LBM = sum((LB[n] for n in ORDER), Vector()) / 8
+DIST7 = [n for n in ORDER if n != "byndoor"]
 mid7 = sum((LB[n] for n in DIST7), Vector()) / 7
 
 
 def state(f):
-    """rise (0-1+), hot (0-1) and lift for every block at frame f."""
+    """rise (0-1+), hot (0-1) and lift for every block at frame f: each segment in turn is lifted out of the map and lit,
+    then settles back and stays warm; at the end all eight are lit as one constituency."""
     st = {}
     for n in ORDER:
-        rise = back((f - RISE[n]) / 22.0)
-        i = SWEEP.index(n); a = SW0 + i * SWS
-        hot = ease((f - a) / 5) * (1 - ease((f - a - 14) / 10))                       # one by one, coast to Bhadravati
-        if n in DIST7: hot = max(hot, .55 * ease((f - 252) / 8) * (1 - ease((f - 280) / 8)))   # Shivamogga district: seven
-        else: hot = max(hot, ease((f - 276) / 8) * (1 - ease((f - 296) / 8)))               # Udupi district: Byndoor
-        k = ORDER.index(n); hot = max(hot, ease((f - 300 - 2.5 * k) / 10))                 # one constituency: all lit
-        lift = .10 * ease((f - a) / 5) * (1 - ease((f - a - 14) / 10)) + .07 * ease((f - 300 - 2.5 * k) / 10)
-        st[n] = (rise, hot, lift)
+        rise = back((f - RISE[n]) / 20.0)
+        a = T0 + TOUR.index(n) * TS
+        on = ease((f - a) / 5); off = ease((f - a - TS + 3) / 10)                    # featured from a, then hands over
+        hot = on * (1 - .62 * off)                                                  # lit while featured, then stays warm
+        lift = .26 * back((f - a) / 10) * (1 - eio((f - a - TS + 3) / 12)) if f > a else 0.0
+        k = ORDER.index(n); fin = ease((f - FIN - 2 * k) / 10)                      # one constituency: all lit
+        st[n] = (rise, max(hot, fin), max(lift, .06 * fin))
     return st
 
 
 KEYS = [  # frame, target (x, y), distance, azimuth deg (0 = from the south), elevation deg
     (1, (LB["bhadravati"].x, LB["bhadravati"].y), 3.0, -14, 62),
-    (55, ((LB["bhadravati"].x + LB["shivamogga"].x) / 2 - .4, LB["shivamogga"].y), 7.2, -4, 54),
-    (125, (-1.9, .5), 14.8, -6, 40),
-    (300, (-1.65, .55), 13.8, 7, 36),
-    (360, (LB["shivamogga"].x - .55, LB["shivamogga"].y + .15), 7.4, 13, 47),
-]
+    (40, ((LB["bhadravati"].x + LB["shivamogga"].x) / 2 - .4, LB["shivamogga"].y), 7.2, -4, 54),
+    (84, (-1.9, .5), 13.8, -6, 42)]
+for i_, n_ in enumerate(TOUR):   # the camera leans towards each segment in turn, keeping the whole map in view
+    KEYS.append((T0 + TS * (i_ + .6), (-1.9 + .42 * (LB[n_].x - LBM.x), .5 + .42 * (LB[n_].y - LBM.y)), 12.8, -6 + 14 * i_ / 7, 42 - 4 * i_ / 7))
+KEYS += [(FIN + 44, (-1.55, .5), 14.6, 9, 37), (360, (-1.5, .5), 14.9, 10, 37)]
+
+
+def mono(xs, ys, x):
+    """Monotone cubic through (xs, ys) (Steffen): smooth, no overshoot, at rest at both ends."""
+    n = len(xs)
+    if x <= xs[0]: return ys[0]
+    if x >= xs[-1]: return ys[-1]
+    i = max(j for j in range(n - 1) if xs[j] <= x)
+    h = [xs[j + 1] - xs[j] for j in range(n - 1)]; s = [(ys[j + 1] - ys[j]) / h[j] for j in range(n - 1)]
+    def m(j):
+        if j == 0 or j == n - 1: return 0.0
+        p = (s[j - 1] * h[j] + s[j] * h[j - 1]) / (h[j - 1] + h[j])
+        return (math.copysign(1, s[j - 1]) + math.copysign(1, s[j])) * min(abs(s[j - 1]), abs(s[j]), .5 * abs(p))
+    t = (x - xs[i]) / h[i]; t2, t3 = t * t, t * t * t
+    return ((2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h[i] * m(i) + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h[i] * m(i + 1))
 
 
 def cam_at(f):
-    for (f0, t0, d0, a0, e0), (f1, t1, d1, a1, e1) in zip(KEYS, KEYS[1:]):
-        if f <= f1:
-            u = (f - f0) / (f1 - f0); u = eio(u) if f0 != 125 else ease(u)
-            T = Vector((t0[0] + (t1[0] - t0[0]) * u, t0[1] + (t1[1] - t0[1]) * u, HT * .6))
-            d = math.exp(math.log(d0) + (math.log(d1) - math.log(d0)) * u); a = math.radians(a0 + (a1 - a0) * u); el = math.radians(e0 + (e1 - e0) * u)
-            return T, T + Vector((d * math.cos(el) * math.sin(a), -d * math.cos(el) * math.cos(a), d * math.sin(el)))
-    return cam_at(KEYS[-1][0])
+    fs = [k[0] for k in KEYS]
+    tx, ty = mono(fs, [k[1][0] for k in KEYS], f), mono(fs, [k[1][1] for k in KEYS], f)
+    d = math.exp(mono(fs, [math.log(k[2]) for k in KEYS], f))
+    a, el = math.radians(mono(fs, [k[3] for k in KEYS], f)), math.radians(mono(fs, [k[4] for k in KEYS], f))
+    T = Vector((tx, ty, HT * .6))
+    return T, T + Vector((d * math.cos(el) * math.sin(a), -d * math.cos(el) * math.cos(a), d * math.sin(el)))
 
 
 def apply(f):
@@ -244,7 +260,7 @@ def apply(f):
         rise, hot, lift = st[n]
         ob.scale = (1, 1, max(.002, rise)); ob.location = (0, 0, lift * (rise > .05)); ob["hot"] = hot; eo["hot"] = hot
         ob.hide_render = eo.hide_render = rise < .01
-    grow = ease((f - 118) / 44)
+    grow = ease((f - 52) / 40)
     for o in roads + rails:
         o.data.bevel_factor_end = grow; o.hide_render = grow <= 0
     T, P = cam_at(f); cam.location = P
@@ -256,7 +272,9 @@ def anchors(f):
     st = state(f); out = {}
     for n in ORDER:
         rise, hot, lift = st[n]; p = LB[n].copy(); p.z = HT * max(rise, 0) + lift + .03
-        v = world_to_camera_view(sc, cam, p); out[n] = [round(v.x * 1920, 1), round((1 - v.y) * 1080, 1), round(rise, 3), round(hot, 3)]
+        v = world_to_camera_view(sc, cam, p); zz = HT * max(rise, 0) + lift
+        top = min((1 - world_to_camera_view(sc, cam, Vector((q.x, q.y, zz))).y) * 1080 for q in SEGP[n])   # the top edge of its block on screen
+        out[n] = [round(v.x * 1920, 1), round((1 - v.y) * 1080, 1), round(rise, 3), round(hot, 3), round(top, 1)]
     for key, p in (("dist7", mid7), ("udupi", LB["byndoor"] + Vector((-.15, -.55, 0)))):
         q = p.copy(); q.z = HT + .05; v = world_to_camera_view(sc, cam, q); out[key] = [round(v.x * 1920, 1), round((1 - v.y) * 1080, 1)]
     return out
@@ -276,5 +294,6 @@ else:
 data = {}
 for f in range(1, N + 1):
     apply(f); data[f] = anchors(f)
+data["tour"] = dict(order=TOUR, t0=T0, step=TS, fin=FIN)   # compose.py names each segment as it is lifted
 json.dump(data, open(OUT + "anchors.json", "w"))
 print("map done")
