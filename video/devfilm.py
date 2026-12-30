@@ -1500,7 +1500,123 @@ def panel_hbars(img, lt, sp, light, dur):
     return img
 
 
-PANELS = {"stems": panel_stems, "hbars": panel_hbars}
+BEFORE = (170, 182, 214)            # the muted blue of an earlier figure, beside today's gold
+
+
+TRAIN_WIN = lambda E0: [(E0 - 6 - i * 126 - 120 + 18 + j * 15) for i in range(6) for j in range(6)]   # coach windows' left edges
+
+
+@functools.lru_cache(4)
+def train_strip(col, lit=False, S=3):
+    """A train seen from the side, facing right: an electric locomotive and six coaches behind it, 888 x 64 px, its
+    wheels' bottom on the last row. With lit, the coaches' windows glow warm."""
+    w, h, T, B = 888, 64, 12, 50; E0 = w - 132
+    im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); dk = tuple(int(c * .55) for c in col)
+    P = lambda pts: [(x * S, y * S) for x, y in pts]; R = lambda xa, ya, xb, yb: (xa * S, ya * S, xb * S, yb * S)
+    win = (255, 236, 190, 255) if lit else NAVY + (215,)
+    def wheels(xs):
+        for x in xs: d.ellipse(R(x - 7, h - 14, x + 7, h), fill=(26, 30, 50, 255), outline=col + (255,), width=2 * S)
+    for i in range(6):                                                # the coaches, from the locomotive back
+        xb = E0 - 6 - i * 126; xa = xb - 120
+        d.rectangle(R(xb, B - 7, xb + 6, B - 3), fill=(24, 28, 46, 255))              # the coupling
+        d.rounded_rectangle(R(xa, T + 2, xb, B), radius=5 * S, fill=col + (255,))
+        d.rectangle(R(xa, B - 13, xb, B - 10), fill=dk + (255,))                      # the livery band
+        for xd in (xa + 4, xb - 12): d.rectangle(R(xd, T + 8, xd + 8, B - 16), fill=dk + (255,))   # the doors
+        for j in range(6): xw = xa + 18 + j * 15; d.rounded_rectangle(R(xw, T + 9, xw + 11, T + 19), radius=2 * S, fill=win)
+        d.rectangle(R(xa + 4, B, xb - 4, B + 4), fill=(24, 28, 46, 255))
+        wheels((xa + 16, xa + 32, xb - 32, xb - 16))
+    d.line(P([(E0 + 40, T), (E0 + 50, 3), (E0 + 60, T)]), fill=dk + (255,), width=2 * S)        # the pantograph
+    d.line(P([(E0 + 42, 3), (E0 + 58, 3)]), fill=dk + (255,), width=2 * S)
+    d.rounded_rectangle(R(E0, T, w - 24, B), radius=5 * S, fill=col + (255,))
+    d.polygon(P([(w - 32, T), (w - 26, T), (w, T + 20), (w, B), (w - 32, B)]), fill=col + (255,))   # the sloping nose
+    d.polygon(P([(w - 24, T + 4), (w - 5, T + 19), (w - 24, T + 19)]), fill=NAVY + (240,))         # the windscreen
+    for x in (E0 + 12, E0 + 36, E0 + 60): d.rounded_rectangle(R(x, T + 8, x + 16, T + 19), radius=2 * S, fill=NAVY + (215,))
+    d.rectangle(R(E0, B - 13, w, B - 10), fill=dk + (255,))
+    d.rectangle(R(E0 + 4, B, w - 4, B + 4), fill=(24, 28, 46, 255))
+    wheels((E0 + 20, E0 + 38, w - 46, w - 28))
+    d.ellipse(R(w - 8, B - 21, w - 2, B - 15), fill=(255, 246, 220, 255))                    # the headlamp
+    out = im.resize((w, h), Image.LANCZOS)
+    if lit:                                                           # a soft bloom around the lit windows
+        g = Image.new("RGBA", (w, h), (0, 0, 0, 0)); dg = ImageDraw.Draw(g)
+        for xw in TRAIN_WIN(E0): dg.rectangle((xw - 2, T + 7, xw + 13, T + 21), fill=(255, 214, 140, 255))
+        out.alpha_composite(layer_alpha(g.filter(ImageFilter.GaussianBlur(5)), .55))
+    return out
+
+
+@functools.lru_cache(4)
+def beam_img(col):
+    """The soft light the locomotive's headlamp throws ahead of it."""
+    im = Image.new("RGBA", (150, 60), (0, 0, 0, 0)); ImageDraw.Draw(im).ellipse((10, 24, 120, 36), fill=col + (255,))
+    return im.filter(ImageFilter.GaussianBlur(9))
+
+
+def rail_line(img, xa, xb, ry, col, a=1.0, dash=False):
+    """A railway line seen from the side, from xa to xb: the rail on top (its top at ry - 2), sleepers under it."""
+    n = int(xb - xa)
+    if n < 2 or a <= 0: return
+    R = Image.new("RGBA", (n + 2, 20), (0, 0, 0, 0)); d = ImageDraw.Draw(R)
+    for x in range(6, n - 8, 24): d.rectangle((x, 9, x + 10, 15), fill=col + (int(130 * a),))
+    if dash:
+        for x in range(0, n, 16): d.rectangle((x, 5, min(n, x + 9), 8), fill=col + (int(210 * a),))
+    else: d.rectangle((0, 5, n, 8), fill=col + (int(255 * a),))
+    img.alpha_composite(R, (int(xa), ry - 7))
+
+
+def panel_rails(img, lt, sp, light, dur):
+    """Trains a week as trains on one scale: each row's train comes out from behind the baseline and runs along its
+    line, the length of the train being the figure, which rides ahead of it; it pulls in like a train at a platform.
+    A dotted mark keeps the earlier figure as today's train runs past it, and today's train lights its windows."""
+    x0, TL, vmax = 1040, 680, sp["vmax"]; X = lambda v: x0 + TL * v / vmax
+    rise(img, L(sp["head"]), "sansb", 34, GOLD, x0, 232, lt, .6, .5)
+    d = ImageDraw.Draw(img)
+    if lt > .8: d.rectangle((x0 + 2, 290, x0 + 2 + int(90 * ease((lt - .8) / .6)), 293), fill=GOLD)
+    rows = sp["rows"]; y0, pitch, RY = 372, 250, 140                  # RY: from a row's label down to its rail
+    lh = int(((len(rows) - 1) * pitch + RY + 14) * ease((lt - .7) / .8))
+    if lh > 1: img.alpha_composite(Image.new("RGBA", (2, lh), (255, 255, 255, 70)), (x0, y0 - 6))
+    span = lambda r: r["v"] if isinstance(r["v"], tuple) else (r["v"], r["v"])
+    prog = [eio((lt - r["t"]) / r["d"]) for r in rows]
+    if len(rows) > 1:                                                 # the earlier figure's mark, dotted down to today's line
+        r0 = rows[0]; xm = int(round(X(span(r0)[0]))); ry0 = y0 + RY
+        am = clamp((lt - r0["t"] - r0["d"] - .2) / .5) * 80
+        if am > 0 and prog[1] > 0:                                    # it lights up as today's train runs past it
+            dx = abs(X(span(rows[1])[0] * prog[1]) - xm)
+            if dx < 40: am = max(am, 230 * (1 - dx / 40))
+        if am > 0:
+            M = Image.new("RGBA", (2, pitch - 20), (0, 0, 0, 0)); dm = ImageDraw.Draw(M)
+            for yy in range(0, pitch - 20, 10): dm.rectangle((0, yy, 1, yy + 4), fill=(255, 255, 255, int(am)))
+            img.alpha_composite(M, (xm - 1, ry0 + 16))
+    for i, r in enumerate(rows):
+        y = y0 + i * pitch; ry = y + RY; t0, td = r["t"], r["d"]; hl = r.get("hl"); col = GOLD if hl else BEFORE
+        rise(img, L(r["label"]), "sansb", 31, CREAM, x0 + 22, y, lt, t0 - .25, .5)
+        e = prog[i]
+        if e <= 0: continue
+        lo, hi = span(r); xt = X(lo * e)
+        if hl and e >= 1:                                             # a warm glow along today's rail
+            G = Image.new("RGBA", (TL + 80, 40), (0, 0, 0, 0)); ImageDraw.Draw(G).rectangle((40, 16, 40 + TL, 22), fill=GOLD + (150,))
+            img.alpha_composite(G.filter(ImageFilter.GaussianBlur(9)), (x0 - 40, ry - 21))
+        rail_line(img, x0 + 2, xt, ry, col)
+        if hi > lo:                                                   # the range: the rest of it dashed
+            er = ease((lt - t0 - td) / .45)
+            if er > 0: rail_line(img, xt, X(lo + (hi - lo) * er), ry, col, .8, dash=True)
+        bm = layer_alpha(beam_img((255, 238, 200)), (.8 if hl else .45) * (1 if e < 1 else .75 + .25 * math.sin(lt * 3.1)))
+        img.alpha_composite(bm, (int(round(xt)) - 14, ry - 61))      # the headlamp's light, ahead of the nose
+        n = int(round(xt)) - (x0 + 2)                                 # how much of the train is out
+        if n > 0:
+            st = train_strip(col); tr_ = st.crop((st.width - n, 0, st.width, st.height))
+            wl = clamp((lt - t0 - td) / .9) if hl else 0              # its windows light up from the back to the front
+            if wl > 0:
+                li = train_strip(col, True).crop((st.width - n, 0, st.width, st.height))
+                m = np.clip((wl * (n + 60) - np.arange(n, dtype=np.float32)) / 60, 0, 1)
+                tr_ = Image.composite(li, tr_, Image.fromarray(np.repeat((m * 255).astype(np.uint8)[None, :], st.height, 0), "L"))
+            img.alpha_composite(tr_, (x0 + 2, ry - 66))
+        fs = 60 if hl else 50; xl = (X(hi) if hi > lo else xt) + 28
+        lab = num(lo * e, 0) if (e < 1 or hi == lo) else f"{lo}–{hi}"
+        a = clamp(e * 4) if hi == lo else (clamp((lt - t0 - td) / .35) if e >= 1 else 0)
+        fa = font(lab, "serif", fs); put(img, lab, "serif", fs, WHITE, xl, ry - 33 - fa.getmetrics()[0] + fs * .36, a)
+    return img
+
+
+PANELS = {"stems": panel_stems, "hbars": panel_hbars, "rails": panel_rails}
 
 
 # ------------------------------------------------------------------ the airport's opening picture (the client's own edited picture)
@@ -1536,6 +1652,25 @@ def dolly_frame(name, lt, dur):
     return img
 
 
+RUNWAY_V = (322 / 630, 50 / 300)   # where the runway's edges meet at the horizon, as fractions of the runway photo
+
+
+def roll_frame(name, lt, dur):
+    """The runway photo on a light page's photo panel as the camera rolls forward along the runway: the ground comes
+    towards the camera, each row by its distance (the threshold stripes, nearest, fastest), while the sky at the
+    horizon stays where it is."""
+    import cv2
+    src = np.asarray(photo(name)); sh, sw = src.shape[:2]
+    pw = W - PX; k = sh / H                                          # the photo's height fills the panel
+    vx, yh = RUNWAY_V[0] * sw, RUNWAY_V[1] * sh / k; xv = pw * .56   # the runway's far end, on the panel
+    c = .45 / (H - yh) * clamp(lt / dur) ** 1.4                      # how far the camera has rolled
+    s = np.arange(H, dtype=np.float32) - yh
+    f = np.where(s > 0, 1 / (1 + c * np.maximum(s, 0)), 1).astype(np.float32)   # each ground row comes nearer
+    my = np.repeat(((yh + s * f) * k)[:, None], pw, 1).astype(np.float32)
+    mx = (vx + (np.arange(pw, dtype=np.float32)[None, :] - xv) * f[:, None] * k).astype(np.float32)
+    return Image.fromarray(cv2.remap(src, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT))
+
+
 class Page(Shot):
     """One fact. it: dict(mode "light"/"dark", pic, print (small photo shown as a framed print), side, fx, fy,
     kick, big (prefix, value, suffix, decimals[, from]) or title, cap, lines, glyph; or panel (kind, spec): a graph
@@ -1565,6 +1700,8 @@ class Page(Shot):
                 paste_print(img, it["pic"], 1350, 540, 880, 780, lt, .15, dur=self.dur)
             elif it.get("wide"):
                 wide_photo(img, it["pic"], it["wide"], it.get("fade", (700, 940)), u)
+            elif it.get("roll"):
+                img.paste(roll_frame(it["pic"], lt, self.dur), (PX, 0), fade_mask(W - PX, H))
             else:
                 src = cover(it["pic"], round((W - PX) * 1.12), round(H * 1.12), it.get("fx", .5), it.get("fy", .5))
                 ph = push(src, lerp(1.0, 1.07, eio(u)), .5, .5, (W - PX, H))
@@ -1698,7 +1835,7 @@ class Page(Shot):
         e = eio((lt - t0) / 1.4); val = lerp(v0, v, e) if e < 1 else v
         s = L(pre) + num(val, dec); a = clamp((lt - t0) / .3)
         if a <= 0: return
-        suf = L(suf); lim = 760 if light else 960         # the number and its unit shrink together to stay clear of the photo
+        suf = L(suf); lim = 760 if light else (820 if self.it.get("panel") else 960)   # the number and its unit shrink together to stay clear of the photo or graph
         us = 70 if not KN_RE.search(suf) else 62
         w0 = tw(L(pre) + num(v, dec), "serif", 150) + (10 + tw(suf, "serif2", us) if suf else 0)
         k = min(1.0, lim / w0); z = round(150 * k); us = round(us * k)

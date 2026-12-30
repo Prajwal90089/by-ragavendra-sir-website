@@ -38,8 +38,11 @@ CHAPTERS = [
     # 2 ------------------------------------------------------------------ railways
     (("ರೈಲ್ವೆ ಅಭಿವೃದ್ಧಿ", "Railway development"), [
         dict(mode="dark", pic="n-trainhills", kick=("ರೈಲು ಸೇವೆಗಳು", "Train services"),
-             big=("", 28, (" ರೈಲುಗಳು", " trains"), 0, 8), cap=("2009ಕ್ಕೂ ಮೊದಲು ಕೇವಲ 8–10", "against only 8–10 before 2009"),
-             lines=[("ರೈಲ್ವೆ ಕಾಮಗಾರಿಗಳು: ಒಟ್ಟು ಸುಮಾರು ₹1,687.85 ಕೋಟಿ", "Railway works: about ₹1,687.85 crore in all")]),
+             big=("", 28, (" ರೈಲುಗಳು ಪ್ರತಿ ವಾರ", " trains per week"), 0, 8), cap=("2009ಕ್ಕೂ ಮೊದಲು ಕೇವಲ 8–10", "against only 8–10 before 2009"),
+             lines=[("ರೈಲ್ವೆ ಕಾಮಗಾರಿಗಳು: ಒಟ್ಟು ಸುಮಾರು ₹1,687.85 ಕೋಟಿ", "Railway works: about ₹1,687.85 crore in all")],
+             panel=("rails", dict(head=("ಶಿವಮೊಗ್ಗದಲ್ಲಿ ವಾರಕ್ಕೆ ರೈಲುಗಳು", "Trains per week at Shivamogga"), vmax=28,
+                                  rows=[dict(label=("2009ಕ್ಕೂ ಮೊದಲು", "Before 2009"), v=(8, 10), t=1.1, d=.9),
+                                        dict(label=("ಇಂದು", "Today"), v=28, t=1.8, d=2.0, hl=True)]))),
         dict(mode="light", pic="n-railflyover", kick=("ರೈಲು ಮಾರ್ಗಗಳು", "Railway lines"), big=("₹", 1439.47, CR, 2),
              lines=[("ಹೊಸ ಮಾರ್ಗ ಶಿವಮೊಗ್ಗ–ಶಿಕಾರಿಪುರ–ರಾಣೆಬೆನ್ನೂರು  ·  ₹994.47 ಕೋಟಿ (ಅಂದಾಜು)", "New line Shivamogga–Shikaripura–Ranebennur  ·  ₹994.47 crore (estimated)"),
                     ("ಬ್ರಾಡ್‌ಗೇಜ್, ಶಿವಮೊಗ್ಗ–ತಾಳಗುಪ್ಪ  ·  ₹280 ಕೋಟಿ", "Broad gauge, Shivamogga–Talaguppa  ·  ₹280 crore"),
@@ -60,7 +63,7 @@ CHAPTERS = [
     (("ವಿಮಾನ ನಿಲ್ದಾಣ", "Airport"), [
         dict(mode="dark", pic="air-edit", dolly=True, side="bottom", tr="lotus", kick=("ಸೋಗಾನೆ, ಶಿವಮೊಗ್ಗ", "Sogane, Shivamogga"),
              title=("ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು ವಿಮಾನ ನಿಲ್ದಾಣ", "Rashtrakavi Kuvempu Airport"), cap=("₹449 ಕೋಟಿ ವೆಚ್ಚ", "built at ₹449 crore")),
-        dict(mode="light", pic="air3", fy=.4, tr="flash", kick=("ರನ್‌ವೇ", "Runway"), big=("", 3.2, (" ಕಿ.ಮೀ.", " km"), 1),
+        dict(mode="light", pic="air-runway", roll=True, tr="flash", kick=("ರನ್‌ವೇ", "Runway"), big=("", 3.2, (" ಕಿ.ಮೀ.", " km"), 1),
              cap=("ರಾಜ್ಯದ ಎರಡನೇ ಅತಿ ಉದ್ದದ ರನ್‌ವೇ", "the second-longest runway in the state")),
         dict(mode="dark", pic="air-terminal", fy=.4, pic2="pmvisit", fy2=.3, side="bottom", pan=0, kick=("ಉದ್ಘಾಟನೆ", "Inauguration"),
              title=("27 ಫೆಬ್ರವರಿ 2023", "27 February 2023"), cap=("ಪ್ರಧಾನ ಮಂತ್ರಿಗಳಿಂದ ಉದ್ಘಾಟನೆ", "opened by the Prime Minister")),
