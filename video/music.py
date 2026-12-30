@@ -20,7 +20,7 @@ V = os.path.dirname(os.path.abspath(__file__)) + "/"
 SLOW = BT.SLOW
 SR = 44100; DUR = BT.ENDF * SLOW; N = int(SR * DUR)
 rng = np.random.default_rng(11)
-BUS = {k: np.zeros((N, 2)) for k in ("dry", "rev", "pump")}
+BUS = {k: np.zeros((N, 2)) for k in ("dry", "rev", "pump", "post")}   # post: not dipped under the poem
 KICKS = []                     # the four-on-the-floor kicks that duck the "pump" bus
 
 
@@ -399,6 +399,7 @@ POEM_AT = -.1           # film seconds at which the clip starts (its first .48 s
 POEM_LINES = ((.48, 1.49), (2.03, 4.24), (4.77, 5.05), (6.57, 8.68), (9.46, 11.39), (12.82, 13.98), (14.76, 15.80),
               (16.66, 18.19), (18.87, 20.81), (21.50, 22.05), (23.08, 27.07), (27.62, 28.96), (30.60, 32.29),
               (32.93, 34.20), (35.35, 37.89), (38.72, 40.19))          # his lines, clip seconds (from its loudness)
+def pw(c): return (c + POEM_AT) / SLOW                                 # clip time -> timeline time (before the map)
 THUMP = lp(drum("kick"), 170)                                         # a soft heartbeat: the kick without its click
 def thump(t, g): add(t, THUMP, 0, g)
 def bed(t, notes, d, g, cut=1500, pan=0.0): add(t, saw_stack(tuple(notes), round(d, 3), cut, min(1.2, d), min(1.6, d / 2), 5, .009), pan, g, rev=.75)
@@ -418,28 +419,38 @@ for q in range(16, 28, 2): thump(Ob(q), .3 + .03 * (q - 16))
 for q in range(24, 28): thump(Ob(q + .5), .18)
 roll(DROP, 4, sp, .02, .2); add(Ob(20), riser(DROP - Ob(20)), 0, .2); swell_to(DROP, 1.4, .26)
 # answers in his pauses
-add(Ob(3), bell(83), .25, .07, rev=.6)
-add(Ob(8), piano(52), -.1, .15, rev=.5); add(Ob(8), piano(40), -.1, .08, rev=.5)
-flute([(78, 1), (81, .5), (83, 1.25)], Ob(9), sp, gain=.12)
-add(Ob(16), bell(78), -.2, .06, rev=.6)
-flute([(83, .5), (81, .5), (78, 1)], Ob(20), sp, gain=.12)
-add(Ob(25), piano(69), .1, .12, rev=.5)
+add(Ob(3), bell(83), .25, .1, rev=.6)
+add(Ob(8), piano(52), -.1, .22, rev=.5); add(Ob(8), piano(40), -.1, .12, rev=.5)
+flute([(78, 1), (81, .5), (83, 1.25)], Ob(9), sp, gain=.17)
+add(Ob(16), bell(78), -.2, .09, rev=.6)
+flute([(83, .5), (81, .5), (78, 1)], Ob(20), sp, gain=.17)
+add(Ob(25), piano(69), .1, .18, rev=.5)
 # the drop on Jog Falls (12.8), in a pause: a big hit, the drone opens up, the first notes of the hero theme
 hit(DROP, .5, big=True); add(DROP, braam((28, 35, 40), 3.5), 0, .3, rev=.5)
 bed(DROP, DRONE, 5.6, .24, 900); bed(DROP, SUS["E"], 5.6, .17, 2200); air(DROP, (76, 83, 88), 5.2, .09)
 play(HERO[:3], DROP, sp, "piano", .2); play(HERO[:3], DROP, sp, "bell", .04, 12)
-for q in range(28, 40, 2): thump(Ob(q), .4)
-for j in range(20): add(DROP + (j + .5) * sp / 2, drum("shaker"), (.3, -.3)[j % 2], .1 + .05 * (j % 2 == 0))
+for q in range(28, 37, 2): thump(Ob(q), .4)
+for j in range(17): add(DROP + (j + .5) * sp / 2, drum("shaker"), (.3, -.3)[j % 2], .1 + .05 * (j % 2 == 0))
 nt = (64, 71, 76, 78, 76, 71, 69, 71)
-for j in range(20): add(DROP + j * sp / 2, pluck(nt[j % 8]), (-.35, .35)[j % 2], .045, rev=.4)
-add(Ob(32), bell(81), .2, .07, rev=.6); add(Ob(37), piano(76), -.1, .12, rev=.5)
-# 16.9-18.0 into the Malenadu montage: a swell and a short tom fill in the pause before 18.0
-nsp = BT.spb("nature"); add(16.95, whoosh(1.1), 0, .22); swell_to(18.0, 1.0, .2); toms(18.0, nsp, 3, .3)
+for j in range(17): add(DROP + j * sp / 2, pluck(nt[j % 8]), (-.35, .35)[j % 2], .045, rev=.4)
+add(Ob(32), bell(81), .2, .11, rev=.6)
+# 0:18.8-0:22.5  his last two lines over Jog Falls, played with: the bayan (the tabla's bass drum) on the stressed
+# syllables of his line and a swell rising with it; in his pause the tabla answers his rhythm and the bansuri replies;
+# under his short next line the pulse drops out, toms take up its rhythm and carry it into the hit on Malenadu (18.0)
+POEM_STRESS = (18.88, 19.20, 19.53, 20.03, 20.47)                     # syllable onsets, clip seconds (measured)
+POEM_QUICK = (21.50, 21.57, 21.74, 21.82)
+for i, c in enumerate(POEM_STRESS): add(pw(c), tabla("ge"), -.1, .45 + .07 * i, bus="post", rev=.2)
+bed(pw(18.87), (59, 66, 71), pw(20.9) - pw(18.87), .12, 2600); air(pw(18.87), (71, 78), pw(20.9) - pw(18.87), .05)
+for j, k in enumerate(("na", "tin", "na", "tin", "ge")): add(pw(20.86 + j * .12), tabla(k), (.2, -.1)[j % 2], (.34, .2, .3, .2, .4)[j] * 1.9, bus="post", rev=.2)
+flute([(78, .25), (81, .25), (83, .75)], pw(21.02), sp, gain=.22)
+for c, f in zip(POEM_QUICK, (196, 165, 147, 131)): add(pw(c), tom(f), (-.25, .25)[f % 2], .32, bus="post", rev=.25)
+# into the Malenadu montage: a swell, and a tom fill straight after his line, landing on 18.0
+nsp = BT.spb("nature"); add(16.95, whoosh(1.1), 0, .16); swell_to(18.0, 1.0, .26); toms(18.0, nsp, 4, .55)
 
 # 0:22.5-0:41  Malenadu and Kuvempu, under his lines: the drone with the open chords moving above it, a heartbeat and
 # a shaker, a low pluck from bar 4; answers in his pauses; a crash and a bell as Kuvempu's name comes in (21.5)
 Nb = lambda n: BT.beat("nature", n); sp = nsp
-hit(18.0, .36)
+hit(18.0, .46, big=True); add(18.0, braam((28, 35, 40), 3.0), 0, .24, rev=.5); air(18.0, (76, 83, 88), 2.6, .06)
 for k in range(4): bed(18.0 + k * 3.6, DRONE, 4.2, .21, 800)
 for b in range(8):
     tb = Nb(4 * b); ch = "EDAB"[b % 4]; d = 4 * sp + .45
@@ -448,11 +459,11 @@ for b in range(8):
     for j in range(8): add(tb + (j + .5) * sp / 2, drum("shaker"), (.3, -.3)[j % 2], .08 + .04 * (j % 2))
     if b >= 4:
         for j in range(8): add(tb + j * sp / 2, pluck(nt[j % 8] - 12 * (j % 4 == 0)), (-.35, .35)[j % 2], .04, rev=.4)
-crash(Nb(8), .12); add(Nb(8), bell(83), .25, .06, rev=.6)
-flute([(81, .5), (83, .5), (86, 1)], Nb(12), sp, gain=.12)
-add(Nb(17), bell(78), -.2, .06, rev=.6)
-crash(Nb(21), .15); add(Nb(21), impact(2.5), 0, .16, rev=.5); air(Nb(21), (71, 76, 83), 3.0, .06); add(Nb(21.5), bell(88), .2, .06, rev=.7)
-flute([(83, .5), (81, .5)], Nb(27), sp, gain=.11)
+crash(Nb(8), .14); add(Nb(8), bell(83), .25, .09, rev=.6)
+flute([(81, .5), (83, .5), (86, 1)], Nb(12), sp, gain=.17)
+add(Nb(17), bell(78), -.2, .09, rev=.6)
+crash(Nb(21), .15); add(Nb(21), impact(2.5), 0, .16, rev=.5); air(Nb(21), (71, 76, 83), 3.0, .06); add(Nb(21.5), bell(88), .2, .09, rev=.7)
+flute([(83, .5), (81, .5)], Nb(27), sp, gain=.16)
 # after his last line: a swell into bar 8, where the groove, B minor and the bansuri theme come back
 swell_to(Nb(32), .8, .2); crash(Nb(32), .2)
 NPROG = ("Bm", "G", "D", "A") * 3 + ("Bm",)
@@ -735,7 +746,7 @@ def poem(mix, k):
     lo = np.stack([lp(seg[:, ch], 250) for ch in range(2)], 1); rest = seg - lo
     mid = np.stack([lp(rest[:, ch], 5000) for ch in range(2)], 1); hi = rest - mid
     g = lambda db: (1 - (1 - 10 ** (-db / 20)) * env[:e1])[:, None]
-    mix[:e1] = lo * g(3) + mid * g(8) + hi * g(5)
+    mix[:e1] = lo * g(3) + mid * g(8) + hi * g(5) + BUS["post"][:e1]
     # his voice at about -12.5 LUFS in the master (the clip is -14.1 LUFS)
     gv = 10 ** (1.6 / 20) / (k * .966)
     wet = np.stack([fftconvolve(voice[:e1, ch], irs[ch])[:e1] for ch in range(2)], 1) * .5
