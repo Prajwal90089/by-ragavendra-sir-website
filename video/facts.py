@@ -58,11 +58,11 @@ CHAPTERS = [
     ]),
     # 3 ------------------------------------------------------------------ airport
     (("ವಿಮಾನ ನಿಲ್ದಾಣ", "Airport"), [
-        dict(mode="dark", pic="air1", kick=("ಸೋಗಾನೆ, ಶಿವಮೊಗ್ಗ", "Sogane, Shivamogga"),
+        dict(mode="dark", pic="air-edit", dolly=True, side="bottom", kick=("ಸೋಗಾನೆ, ಶಿವಮೊಗ್ಗ", "Sogane, Shivamogga"),
              title=("ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು ವಿಮಾನ ನಿಲ್ದಾಣ", "Rashtrakavi Kuvempu Airport"), cap=("₹449 ಕೋಟಿ ವೆಚ್ಚ", "built at ₹449 crore")),
         dict(mode="light", pic="air3", fy=.4, kick=("ರನ್‌ವೇ", "Runway"), big=("", 3.2, (" ಕಿ.ಮೀ.", " km"), 1),
              cap=("ರಾಜ್ಯದ ಎರಡನೇ ಅತಿ ಉದ್ದದ ರನ್‌ವೇ", "the second-longest runway in the state")),
-        dict(mode="dark", pic="air-edit", pic2="pmvisit", fy2=.3, side="bottom", pan=0, kick=("ಉದ್ಘಾಟನೆ", "Inauguration"),
+        dict(mode="dark", pic="pmvisit", fy=.3, side="bottom", pan=0, kick=("ಉದ್ಘಾಟನೆ", "Inauguration"),
              title=("27 ಫೆಬ್ರವರಿ 2023", "27 February 2023"), cap=("ಪ್ರಧಾನ ಮಂತ್ರಿಗಳಿಂದ ಉದ್ಘಾಟನೆ", "opened by the Prime Minister")),
         dict(mode="light", sym="plane", icons=["plane"], kick=("ಹಾರಾಟ ಆರಂಭ", "First flight"),
              title=("31 ಆಗಸ್ಟ್ 2023", "31 August 2023"), cap=("ಮೊದಲ ವಾಣಿಜ್ಯ ವಿಮಾನ", "the first commercial flight")),

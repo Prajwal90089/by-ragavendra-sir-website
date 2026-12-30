@@ -139,7 +139,7 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
 
 - **Round 9:**
   - **Timeline (1:58–2:11):** the stage-speech photo is replaced by the portrait sent for the film, B. Y. Raghavendra with folded hands, cut out from its green screen. The scene is ivory with saffron and gold, to go with his blue vest and white shirt. The Shivamogga Lok Sabha constituency (its eight segments, from the website's map) draws itself in fine saffron lines behind the timeline, with gold sparkles. A straight orange line draws down the timeline; each year rolls in on it like an odometer, each label writes on behind a saffron streak, and 2018–2019 is marked "ಮತ್ತೆ ಲೋಕಸಭೆಗೆ" (back in the Lok Sabha). The 7,78,721 votes roll up beside the lotus. A thin orange line sweeps across the frame into the scene from the RSS section, and out of it to the seva photos.
-  - **Airport:** the inauguration page ("27 ಫೆಬ್ರವರಿ 2023 · ಉದ್ಘಾಟನೆ") opens on the client's own edited picture of the airport (an airliner under a water salute at sunset) in place of the terminal photo, then wipes to the Prime Minister on stage as before.
+  - **Airport:** the chapter opens on the client's own edited picture of the airport (an airliner under a water salute at sunset) in place of the terminal photo. The camera moves in toward the airliner and back out, the runway in front growing faster than the scene behind, while the larger mandala in the picture turns slowly and the sun glows. The inauguration page ("27 ಫೆಬ್ರವರಿ 2023 · ಉದ್ಘಾಟನೆ") now shows only the Prime Minister on stage, with B. Y. Raghavendra at the right.
 
 ## The film as built (8:44)
 
