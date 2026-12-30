@@ -30,7 +30,23 @@ _C1 = SECTIONS["chapters"][0] + sum(CH_BARS) * 4 * 60 / SECTIONS["chapters"][2]
 SECTIONS["chapters"] = (SECTIONS["chapters"][0], _C1, 128.0)
 SECTIONS["closing"] = (_C1, _C1 + 15.0, 120.0)
 SECTIONS["final"] = (_C1 + 15.0, _C1 + 25.0, 120.0)
-END = _C1 + 25.0                             # timeline length; the film lasts END x SLOW (8:49 with 136 chapter bars)
+END = _C1 + 25.0                             # timeline length as written (136 chapter bars)
+
+# The constituency on the 3D map plays MAP_K times faster than it was written from MAP_A to MAP_B (the title and the
+# tour of the eight segments; the closing caption after it keeps its pace), so the film's own timeline skips the
+# difference and everything after comes MAP_CUT seconds earlier. Picture and score both go through warp(): written
+# time -> film timeline (unwarp() is its inverse). The film lasts ENDF x SLOW (8:44).
+MAP_A, MAP_B, MAP_K = 45.5, 55.6, 1.55
+MAP_CUT = (MAP_B - MAP_A) * (1 - 1 / MAP_K)
+ENDF = END - MAP_CUT
+
+
+def warp(t):
+    return t if t <= MAP_A else MAP_A + (t - MAP_A) / MAP_K if t < MAP_B else t - MAP_CUT
+
+
+def unwarp(t):
+    return t if t <= MAP_A else MAP_A + (t - MAP_A) * MAP_K if t < MAP_B - MAP_CUT else t + MAP_CUT
 
 
 def spb(sec): return 60.0 / SECTIONS[sec][2]

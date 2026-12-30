@@ -10,7 +10,7 @@ moods. Every section follows the tempo map in beats.py, so the cuts, titles and 
 Everything is written in timeline time (beats.py) and played SLOW times slower: add() places each sound at
 SLOW x its time, and the notes whose length follows the tempo (pads, chords, bass, brass, leads, choir, braams,
 risers, swells, whooshes, the bansuri) are SLOW times longer; drums, piano and bells keep their own sound.
-Writes music.wav (44.1 kHz stereo, END x SLOW = 528.75 s)."""
+Writes music.wav (44.1 kHz stereo, ENDF x SLOW = 524.27 s: the 3D map plays faster, see beats.warp)."""
 import os, math, functools, wave
 import numpy as np
 from scipy.signal import fftconvolve, butter, sosfilt
@@ -18,7 +18,7 @@ import beats as BT
 
 V = os.path.dirname(os.path.abspath(__file__)) + "/"
 SLOW = BT.SLOW
-SR = 44100; DUR = BT.END * SLOW; N = int(SR * DUR)
+SR = 44100; DUR = BT.ENDF * SLOW; N = int(SR * DUR)
 rng = np.random.default_rng(11)
 BUS = {k: np.zeros((N, 2)) for k in ("dry", "rev", "pump")}
 KICKS = []                     # the four-on-the-floor kicks that duck the "pump" bus
@@ -32,7 +32,7 @@ def bp(x, a, b): return sosfilt(butter(2, [a, b], "bandpass", fs=SR, output="sos
 
 
 def add(t, sig, pan=0.0, gain=1.0, bus="dry", rev=0.0):
-    i = int(round(t * SLOW * SR))                 # timeline time -> film time
+    i = int(round(BT.warp(t) * SLOW * SR))        # timeline time as written -> film time (the 3D map plays faster)
     if i >= N or i + len(sig) <= 0: return
     if i < 0: sig = sig[-i:]; i = 0
     sig = sig[: N - i] * gain
@@ -439,38 +439,42 @@ for q in range(52, 56): kick(Nb(q), .75)
 for q in range(8): kick(Nb(56 + q / 2), .55 + .03 * q)
 roll(45.5, 8, sp); add(VISL + .1, riser(45.5 - VISL - .1), 0, .35); swell_to(45.5, 1.6, .3)
 
-# 0:45.5-0:57.6  the constituency on the 3D map (150 bpm): pads and choir over a sixteenth-note pulse; a rising
-# pluck as the eight segments rise, a taiko and a piano note as each lights up (on the beat, every 0.4 s), big hits
-# for the seven segments in Shivamogga district, for Byndoor and when all eight are lit, then a build into the flash
+# 0:45.5-0:57.6  the constituency on the 3D map (150 bpm, and 1.55 times faster up to 55.6, see beats.warp): pads and
+# choir over a sixteenth-note pulse; a rising pluck as the eight segments rise, a taiko and a piano note as each in turn
+# is lifted out and named (the tour in map3d.py), the chord moving on with the last two, a big hit when all eight are
+# lit, then a build into the flash. Held sounds are given their length on the sped-up map (wd).
 Mb = lambda n: BT.beat("map", n); sp = BT.spb("map")
 def mf(f): return 45.5 + (f - 1) / 30          # map frame -> film time (the map starts at MAP_AT, 30 fps)
-hit(45.5, .55, big=True); add(45.5, braam((35, 42, 47), 3.5), 0, .38, rev=.6)
-add(45.5, saw_stack(CH["Bm"], 5.4, 1500, 1.0, 1.5), -.15, .42, rev=.8)
-add(45.5, choir(CH["Bm"], 5.2), 0, .3, rev=.9); add(45.5, sub(47, 5.0), 0, .22)
+def wd(t, d): return round(BT.warp(t + d) - BT.warp(t), 3)   # a sound held from t for d (as written), on the sped-up map
+TOUR = dict(t0=90, step=26, fin=298)            # map3d.py's tour (render/map/anchors.json): segment i is lifted at t0 + step i
+LIFT = [mf(TOUR["t0"] + TOUR["step"] * i + 1) for i in range(8)]; FIN = mf(TOUR["fin"] + 1)
+hit(45.5, .55, big=True); add(45.5, braam((35, 42, 47), wd(45.5, 3.5)), 0, .38, rev=.6)
+add(45.5, saw_stack(CH["Bm"], wd(45.5, 5.4), 1500, 1.0, 1.5), -.15, .42, rev=.8)
+add(45.5, choir(CH["Bm"], wd(45.5, 5.2)), 0, .3, rev=.9); add(45.5, sub(47, wd(45.5, 5.0)), 0, .22)
 for i in range(8): add(mf(6 + 6 * i), pluck((71, 74, 78, 81, 83, 86, 88, 90)[i]), -.5 + i / 7, .13, rev=.5)
 add(46.1, whoosh(1.0), 0, .25); add(47.5, whoosh(1.2), -.2, .3)       # the title writes on, then glides to the corner
-for j in range(int((55.47 - Mb(2)) / (sp / 4))):                     # the pulse
+for j in range(int((FIN - Mb(2)) / (sp / 4))):                     # the pulse
     tj = Mb(2) + j * sp / 4; add(tj, drum("hat"), .3, (.11 if j % 4 == 0 else .055) + .00025 * j)
-for j in range(int((55.47 - Mb(2)) / (sp / 2))):                     # low strings in eighths
-    tj = Mb(2) + j * sp / 2; r = 47 if tj < Mb(13) else 43 if tj < 53.8 else 50 if tj < 54.65 else 45
+for j in range(int((FIN - Mb(2)) / (sp / 2))):                     # low strings in eighths
+    tj = Mb(2) + j * sp / 2; r = 47 if tj < Mb(13) else 43 if tj < LIFT[6] else 50 if tj < LIFT[7] else 45
     add(tj, spic(r + (12 if j % 4 == 2 else 0)), (-.25, .25)[j % 2], .1 + .03 * (tj > Mb(13)), rev=.2)
 for q in range(5, 13): kick(Mb(q), .36 + .025 * (q - 5), pump=False)
 for q in range(13, 21):
-    kick(Mb(q), .62, pump=False); add(Mb(q) + sp / 2, sub(43, round(sp / 2 * .9, 3)), 0, .22)
-add(Mb(13), saw_stack(CH["G"], 3.4, 1900, .5, 1.2), .15, .45, rev=.8)
-add(Mb(13), choir(CH["G"], 3.3), 0, .33, rev=.9); add(Mb(13), sub(43, 3.2), 0, .2)
-for i in range(8):        # each segment lights up
-    tf = mf(150 + 12 * i + 3)
+    kick(Mb(q), .62, pump=False); add(Mb(q) + sp / 2, sub(43, wd(Mb(q) + sp / 2, sp / 2 * .9)), 0, .22)
+add(Mb(13), saw_stack(CH["G"], wd(Mb(13), 3.4), 1900, .5, 1.2), .15, .45, rev=.8)
+add(Mb(13), choir(CH["G"], wd(Mb(13), 3.3)), 0, .33, rev=.9); add(Mb(13), sub(43, wd(Mb(13), 3.2)), 0, .2)
+for i, tf in enumerate(LIFT):      # each segment is lifted out and named
     add(tf, drum("taiko" if i % 2 == 0 else "taiko_hi"), (-.3, .3)[i % 2], .35 + .04 * i, rev=.35)
     add(tf, piano((74, 76, 78, 81, 83, 86, 88, 90)[i]), 0, .16 + .015 * i, rev=.5)
-add(53.8, impact(2.5), 0, .38, rev=.4); crash(53.8, .22)               # seven segments in Shivamogga district
-add(53.8, saw_stack(CH["D"], 3.2, 2200, .2, 1.5), 0, .45, rev=.7)
-add(53.8, choir(CH["D"], 3.0), 0, .35, rev=.9); add(53.8, sub(50, 2.8), 0, .25)
-add(54.65, drum("taiko"), .2, .45, rev=.3); add(54.65, brass(CH["A"], .5), 0, .25, rev=.4)   # and Byndoor in Udupi district
-add(54.65, saw_stack(CH["A"], 1.4, 2200, .1, 1.0), .1, .35, rev=.7)
-add(55.47, impact(4.0), 0, .55, rev=.5); crash(55.47, .3, 0)          # all eight lit
-add(55.47, saw_stack(CH["D"] + (74,), 2.4, 2600, .05, 1.4), 0, .5, rev=.8); add(55.47, brass(CH["D"], .7), 0, .3, rev=.5)
-add(55.47, choir(CH["D"], 2.3), 0, .42, rev=.9)
+T7, T8 = LIFT[6], LIFT[7]                                              # the seventh and eighth segments
+add(T7, impact(2.5), 0, .38, rev=.4); crash(T7, .22)
+add(T7, saw_stack(CH["D"], wd(T7, 3.2), 2200, .2, 1.5), 0, .45, rev=.7)
+add(T7, choir(CH["D"], wd(T7, 3.0)), 0, .35, rev=.9); add(T7, sub(50, wd(T7, 2.8)), 0, .25)
+add(T8, drum("taiko"), .2, .45, rev=.3); add(T8, brass(CH["A"], .5), 0, .25, rev=.4)
+add(T8, saw_stack(CH["A"], wd(T8, 1.4), 2200, .1, 1.0), .1, .35, rev=.7)
+add(FIN, impact(4.0), 0, .55, rev=.5); crash(FIN, .3, 0)                # all eight lit
+add(FIN, saw_stack(CH["D"] + (74,), wd(FIN, 2.4), 2600, .05, 1.4), 0, .5, rev=.8); add(FIN, brass(CH["D"], .7), 0, .3, rev=.5)
+add(FIN, choir(CH["D"], wd(FIN, 2.3)), 0, .42, rev=.9)
 roll(57.6, 5, sp, .05, .42); add(55.6, riser(2.0), 0, .36); swell_to(57.6, 1.2, .26)
 
 # 0:57.6-1:18  B. Y. Raghavendra: the window opens on a hit; each akshara (letter) of the name drops in on a
@@ -643,7 +647,7 @@ for m, b in FIN: add(tm, piano(m), 0, .3, rev=.7); add(tm, bell(m + 12), 0, .05,
 # ---------------------------------------------------------------- sidechain, reverb and master
 pump = np.ones(N)
 for k in KICKS:
-    i = int(round(k * SLOW * SR)); m = min(N, i + int(.45 * SR)); u = np.arange(m - i) / SR
+    i = int(round(BT.warp(k) * SLOW * SR)); m = min(N, i + int(.45 * SR)); u = np.arange(m - i) / SR
     pump[i:m] = np.minimum(pump[i:m], 1 - .65 * np.exp(-u / .09))
 BUS["dry"] += BUS["pump"] * pump[:, None]; BUS["rev"] += BUS["pump"] * pump[:, None] * .3
 ir_t = tt(2.6); irs = []

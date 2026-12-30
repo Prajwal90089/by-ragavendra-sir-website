@@ -14,7 +14,8 @@ W, H, FPS = 1920, 1080, 30
 import beats as BT
 import devfilm as DF, facts
 SLOW = BT.SLOW              # the film plays 1.25x slower than its timeline: frame f shows timeline time f / (FPS * SLOW)
-TOTAL = round(BT.END * FPS * SLOW)   # 15862 frames (8:49); every time below is timeline time
+TOTAL = round(BT.ENDF * FPS * SLOW)  # 15728 frames (8:44); every time below is timeline time as written (beats.py: the
+                                     # 3D map plays faster, so frame f shows written time unwarp(f / (FPS * SLOW)))
 MAP_AT = 45.5                # 0:45.5-1:18  the constituency on the 3D map, then B Y Raghavendra (film time)
 INS_AT, INS = 78.0, 20.0     # 1:18-1:38  RSS section (film time), 20 s long
 SH = INS_AT + INS - 65.0     # after the RSS section, film time t shows the main timeline at t - SH
@@ -1541,7 +1542,7 @@ for k, (title, items) in enumerate(facts.CHAPTERS):
 CL = BT.SECTIONS["closing"][0] - SH      # main time where the closing starts (350 with 128 chapter bars)
 # 8:19-8:36 (film time)  closing montage, one photo per second
 L(Sweep(CL, 1.0))
-MONT = ["n-sigandurbridge", "n-robring", "n-trainhills", "air1", "pmvisit", "loksabha", "n-kollur-court", "portrait3", "n-iruvakki", "n-jog", "n-udutadi", "smartcity", "n-kadadakatte", "rally", "greet1"]
+MONT = ["n-sigandurbridge", "n-robring", "n-trainhills", "air1", "pmvisit", "loksabha", "n-kollur-court", "portrait3", "n-iruvakki", "n-jog", "n-udutadi", "sc-speech", "n-kadadakatte", "rally", "greet1"]
 MONT_TR = ("dissolve", "slide", "dissolve", "wipe")
 for i, n in enumerate(MONT):
     a = CL - .15 + i
@@ -1758,7 +1759,7 @@ def door_turn(prev, new, e):
 
 
 def render(f):
-    t = f / (FPS * SLOW)            # timeline time
+    t = BT.unwarp(f / (FPS * SLOW))  # timeline time as written
     if t < MAP_AT: return render_t(t, shots, overlays, lights)
     if t < INS_AT: return render_t(t, *intro_parts)
     if t < INS_AT + INS: return render_t(t, *rss_parts)

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Two-pass H.264 copies of the Blender masters (Kannada and English), each zipped for the repository.
-# Each zip stays under GitHub's 100 MB file limit: 8:49 at 1300 + 128 kbit/s is about 94 MB.      sh make_share.sh [kn|en]   (no argument: both)
+# Each zip stays under GitHub's 100 MB file limit: 8:44 at 1300 + 128 kbit/s is about 94 MB.      sh make_share.sh [kn|en]   (no argument: both)
 set -e
 cd "$(dirname "$0")"
 one() {

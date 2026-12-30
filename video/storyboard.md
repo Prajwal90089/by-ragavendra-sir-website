@@ -128,17 +128,26 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
   - **Airport:** chapter 2 showed the airport photos under the "28 ರೈಲುಗಳು" headline, so the airport did not stand out. The chapter's facts panel now changes with its photos. Over the airport photos: "ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು" with "ವಿಮಾನ ನಿಲ್ದಾಣ" large in gold, then the website's facts (Sogane, ₹449 crore; the State's second longest runway, 3.2 km; opened by the Prime Minister on 27 February 2023; first commercial flight on 31 August 2023). Then "28 ರೈಲುಗಳು" over the railway yard, then the Malgudi Museum. The print of the Prime Minister's visit sits further right, clear of the panel.
   - **Malgudi Museum:** the chapter now shows the museum at Arasalu: B. Y. Raghavendra at the "Museum Malgudi" sign, a photo from the Drive folder "Malgudi" (`img/museum.jpg`, the original file). It takes the place of the Kumsi station photo, which is still in the closing montage. Facts from the Tirthahalli report: the station where Malgudi Days was filmed, opened as a museum in August 2020.
 
-## The film as built (6:56)
+- **Round 8 (film now 8:44):**
+  - **3D map:** the tour of the eight assembly segments plays 1.55 times faster (about 0:57–1:05); the closing caption "ಎರಡು ಜಿಲ್ಲೆಗಳ ಎಂಟು ವಿಧಾನಸಭಾ ಕ್ಷೇತ್ರಗಳು ಸೇರಿ ಒಂದು ಲೋಕಸಭಾ ಕ್ಷೇತ್ರ" keeps its pace. The score's map passage moves with it: a taiko hit and a piano note as each segment is lifted out and named.
+  - **ನಮ್ಮ ‘ರಾಗಣ್ಣ’ (2:30):** the rings round each akshara and the fire-like burst are gone. Chosen from three new versions: the crowd behind him forms out of gold dust blown in from the left, and gold dust spirals into each akshara as it lands.
+  - **Airport:** the photo of the Prime Minister on stage (with B. Y. Raghavendra at the right) is from the inauguration, so it dissolves in on the "27 ಫೆಬ್ರವರಿ 2023 · ಉದ್ಘಾಟನೆ" page after the terminal photo; the "31 ಆಗಸ್ಟ್ 2023 · ಹಾರಾಟ ಆರಂಭ" page shows a 3D airliner, drawn in gold, then turning as a solid model above its shadow.
+  - **Temples:** the last page ("ಜನರ ಜೀವನಮಟ್ಟದ ಉನ್ನತಿಗಾಗಿ") shows B. Y. Raghavendra with the two swamijis among the stone elephants, in place of the soft stone-carving photo.
+  - **Smart City:** every photo replaced with a sharper one (the Prime Minister's visit, his speech, the lamp lighting, his portrait); faces brightened with a soft fill light at the client's request.
+  - **Byndoor:** the Proposals page (₹11 crore seaplane link, the Byndoor marina) shows him at the site with officials and the plans, in place of the temple photo; the grainy harbour photos were replaced by 3D symbols of a boat and a berth.
+
+## The film as built (8:44)
 
 | Time | Section |
 |---|---|
 | 0:00–0:57 | Opening: 3D ಶಿವಮೊಗ್ಗ and Jog Falls, Malenadu, Kuvempu, Sir M. Visvesvaraya and the VISL gate |
-| 0:57–1:12 | The Shivamogga Lok Sabha constituency on the 3D map |
-| 1:12–1:38 | B. Y. Raghavendra: portrait, the Malenadu line, name card with the pencil-sketch lotus, his father's path |
-| 1:38–2:03 | RSS section |
-| 2:03–2:40 | 2009–2024 timeline and the 2024 vote, seva, ನಮ್ಮ ‘ರಾಗಣ್ಣ’ |
-| 2:40–6:25 | Eight development chapters, about 28 s each |
-| 6:25–6:56 | Montage and thanks |
+| 0:57–1:07 | The Shivamogga Lok Sabha constituency on the 3D map, a tour of its eight segments |
+| 1:07–1:33 | B. Y. Raghavendra: his introduction |
+| 1:33–1:58 | RSS section |
+| 1:58–2:35 | 2009–2024 timeline and the 2024 vote, seva, ನಮ್ಮ ‘ರಾಗಣ್ಣ’ (2:30) |
+| 2:35–2:54 | Development: the constituency map |
+| 2:54–8:13 | Nine development chapters: infrastructure, railways, airport, temples, education, tourism, Smart City, VISL, Byndoor port |
+| 8:13–8:44 | Montage and thanks |
 
 ## Data check (every figure in the film, checked against the website before the final render)
 
