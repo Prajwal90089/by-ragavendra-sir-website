@@ -1656,19 +1656,37 @@ RUNWAY_V = (322 / 630, 50 / 300)   # where the runway's edges meet at the horizo
 
 
 def roll_frame(name, lt, dur):
-    """The runway photo on a light page's photo panel as the camera rolls forward along the runway: the ground comes
-    towards the camera, each row by its distance (the threshold stripes, nearest, fastest), while the sky at the
-    horizon stays where it is."""
+    """The runway photo across the full width of a light page, at its own height (not cropped or stretched), as the
+    camera rolls forward along the runway: the ground comes towards the camera, each row by its distance (the
+    threshold stripes, nearest, fastest), while the sky at the horizon stays where it is. Drawn at twice the size and
+    scaled down, so the stripes and the grass stay clean as they move."""
     import cv2
     src = np.asarray(photo(name)); sh, sw = src.shape[:2]
-    pw = W - PX; k = sh / H                                          # the photo's height fills the panel
-    vx, yh = RUNWAY_V[0] * sw, RUNWAY_V[1] * sh / k; xv = pw * .56   # the runway's far end, on the panel
-    c = .45 / (H - yh) * clamp(lt / dur) ** 1.4                      # how far the camera has rolled
-    s = np.arange(H, dtype=np.float32) - yh
+    pw, ph = 2 * W, 2 * round(W * sh / sw); k = sw / pw              # the full width; the height follows the photo
+    vx, yh = RUNWAY_V[0] * sw, RUNWAY_V[1] * sh / k; xv = vx / k     # the runway's far end, where it is in the photo
+    c = .45 / (ph - yh) * clamp(lt / dur) ** 1.4                     # how far the camera has rolled
+    s = np.arange(ph, dtype=np.float32) - yh
     f = np.where(s > 0, 1 / (1 + c * np.maximum(s, 0)), 1).astype(np.float32)   # each ground row comes nearer
     my = np.repeat(((yh + s * f) * k)[:, None], pw, 1).astype(np.float32)
     mx = (vx + (np.arange(pw, dtype=np.float32)[None, :] - xv) * f[:, None] * k).astype(np.float32)
-    return Image.fromarray(cv2.remap(src, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT))
+    out = cv2.remap(src, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+    return Image.fromarray(cv2.resize(out, (pw // 2, ph // 2), interpolation=cv2.INTER_AREA))
+
+
+@functools.lru_cache(2)
+def roll_mask(h, ramp=40):
+    """The full-width photo's mask: solid, softening into the page along its bottom edge."""
+    r = np.clip((h - 1 - np.arange(h, dtype=np.float32)) / ramp, 0, 1) ** 1.3
+    return Image.fromarray((np.repeat(r[:, None], W, 1) * 255).astype(np.uint8), "L")
+
+
+@functools.lru_cache(1)
+def top_veil():
+    """A soft light veil at the top left of a full-width photo, under the chapter line."""
+    y = np.arange(250, dtype=np.float32)[:, None]; x = np.arange(W, dtype=np.float32)[None, :]
+    a = np.clip(1 - y / 250, 0, 1) ** 1.4 * np.clip(1 - (x - 560) / 620, 0, 1) ** 1.2 * .7
+    m = np.zeros((H, W), np.uint8); m[:250] = (a * 255).astype(np.uint8)
+    v = Image.new("RGBA", (W, H), SNOW + (0,)); v.putalpha(Image.fromarray(m, "L")); return v
 
 
 class Page(Shot):
@@ -1700,8 +1718,8 @@ class Page(Shot):
                 paste_print(img, it["pic"], 1350, 540, 880, 780, lt, .15, dur=self.dur)
             elif it.get("wide"):
                 wide_photo(img, it["pic"], it["wide"], it.get("fade", (700, 940)), u)
-            elif it.get("roll"):
-                img.paste(roll_frame(it["pic"], lt, self.dur), (PX, 0), fade_mask(W - PX, H))
+            elif it.get("roll"):                             # the photo across the full width at its own height; the text in a band under it
+                rf = roll_frame(it["pic"], lt, self.dur); img.paste(rf, (0, 0), roll_mask(rf.height)); img.alpha_composite(top_veil())
             else:
                 src = cover(it["pic"], round((W - PX) * 1.12), round(H * 1.12), it.get("fx", .5), it.get("fy", .5))
                 ph = push(src, lerp(1.0, 1.07, eio(u)), .5, .5, (W - PX, H))
@@ -1740,8 +1758,22 @@ class Page(Shot):
                     else: img = p2
                 img.alpha_composite(dark_grad(side))
         if it.get("panel"): img = PANELS[it["panel"][0]](img, lt, it["panel"][1], light, self.dur)
-        self.text(img, lt, light, side)
+        self.strip(img, lt) if it.get("roll") else self.text(img, lt, light, side)
         return img.convert("RGB")
+
+    def strip(self, img, lt):
+        """The text of a page whose photo runs the full width (the runway): the chapter line at the top, as on every
+        page; under the photo, in one band, the kick over the number, a gold hairline, and the caption."""
+        it = self.it; im = photo(it["pic"]); yb = round(W * im.height / im.width); x = 120
+        rise(img, f"{self.num:02d}  ·  {L(self.chap)}", "sansb", 30, STEEL, 120, 92, lt, .1, .5, dist=10)
+        if lt > .3: ImageDraw.Draw(img).rectangle((122, 144, 122 + int(90 * ease((lt - .3) / .6)), 147), fill=CGOLD)
+        rise(img, L(it["kick"]), "sansb", 28, STEEL, x, yb + 14, lt, .35, .5, dist=14)
+        pre, v, suf, dec = it["big"][:4]; zb = 96; us = (70 if not KN_RE.search(L(suf)) else 62) * zb / 150
+        self.big(img, x, yb + 40, lt, .55, NAVY, True, zb=zb, lim=900)
+        xc = x + round(tw(L(pre) + num(v, dec), "serif", zb) + (10 + tw(L(suf), "serif2", round(us)) if L(suf) else 0)) + 84
+        e = ease((lt - 1.0) / .6)
+        if e > 0: ImageDraw.Draw(img).rectangle((xc - 42, yb + 54 + round(46 * (1 - e)), xc - 41, yb + 146 - round(46 * (1 - e))), fill=CGOLD)
+        cap = L(it["cap"]); rise(img, cap, "sansb", fit(cap, "sansb", 40, W - 120 - xc, 30), NAVY, xc, yb + 74, lt, 1.1, .55, dist=18)
 
     def text(self, img, lt, light, side):
         it = self.it
@@ -1830,16 +1862,16 @@ class Page(Shot):
             lw = int((right - x) * ease((lt - t0 - .2 * i - .1) / .7))
             if lw > 1: img.alpha_composite(Image.new("RGBA", (lw, 2), (NAVY2 + (60,)) if light else (255, 255, 255, 46)), (x, yy + 64))
 
-    def big(self, img, x, y, lt, t0, col, light):
+    def big(self, img, x, y, lt, t0, col, light, zb=150, lim=None):
         b = self.it["big"]; pre, v, suf, dec = b[:4]; v0 = b[4] if len(b) > 4 else 0
         e = eio((lt - t0) / 1.4); val = lerp(v0, v, e) if e < 1 else v
         s = L(pre) + num(val, dec); a = clamp((lt - t0) / .3)
         if a <= 0: return
-        suf = L(suf); lim = 760 if light else (820 if self.it.get("panel") else 960)   # the number and its unit shrink together to stay clear of the photo or graph
-        us = 70 if not KN_RE.search(suf) else 62
-        w0 = tw(L(pre) + num(v, dec), "serif", 150) + (10 + tw(suf, "serif2", us) if suf else 0)
-        k = min(1.0, lim / w0); z = round(150 * k); us = round(us * k)
-        put(img, s, "serif", z, col, x - 4, y + round((150 - z) * .55), a)
+        suf = L(suf); lim = lim or (760 if light else (820 if self.it.get("panel") else 960))   # the number and its unit shrink together to stay clear of the photo or graph
+        us = (70 if not KN_RE.search(suf) else 62) * zb / 150          # zb: the number's size before it shrinks to fit
+        w0 = tw(L(pre) + num(v, dec), "serif", zb) + (10 + tw(suf, "serif2", round(us)) if suf else 0)
+        k = min(1.0, lim / w0); z = round(zb * k); us = round(us * k)
+        put(img, s, "serif", z, col, x - 4, y + round((zb - z) * .55), a)
         sw = tw(L(pre) + num(v, dec), "serif", z)
         if suf:
-            put(img, suf, "serif2", us, STEEL if light else GOLD, x - 4 + sw + 10, y + round((150 - z) * .55) + round((68 + (6 if KN_RE.search(suf) else 0)) * k), clamp((lt - t0 - .9) / .4))
+            put(img, suf, "serif2", us, STEEL if light else GOLD, x - 4 + sw + 10, y + round((zb - z) * .55) + round((68 + (6 if KN_RE.search(suf) else 0)) * k * zb / 150), clamp((lt - t0 - .9) / .4))
