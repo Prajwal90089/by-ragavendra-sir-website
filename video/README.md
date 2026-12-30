@@ -2,7 +2,7 @@
 
 An 8 min 44 s film (1920×1080, 30 fps) in two versions, **Kannada** and **English**. The storyboard, Kannada text and the source of every figure are in `storyboard.md`; the English text is in `film_en.py`.
 
-**The finished films:** `shivamogga-film-kannada.zip` and `shivamogga-film-english.zip` (one MP4 in each; one zip per language keeps each file under GitHub's 100 MB limit).
+**The finished films:** `shivamogga-development-raghavendra-kannada.mp4` and `shivamogga-development-raghavendra-english.mp4`, plain MP4s in this folder (1920×1080, H.264 and AAC, 8:44). GitHub refuses any file over 100 MiB, so each is the best copy that fits under that; the full-quality masters that `edit.py` writes (about 630 MB each) stay in `render/`, which is not committed.
 Every figure comes from the website's reports. One unit was added at the client's request: the trains at Shivamogga are given as a week ("28 trains per week", from 8–10 before 2009); the website gives the figures without a unit.
 Two more things were added at the client's request. The opening carries a recording of Kuvempu's words on Malenadu (`audio/kuvempu-malnad.mp3`, as sent by the client), with the music arranged round it. In the opening collage, Kuvempu's photo is shown as a pencil sketch made from that photo (`sketch.py`): the drawing comes from the photo's own pixels and nothing in the face is changed.
 
@@ -18,9 +18,9 @@ Two more things were added at the client's request. The opening carries a record
 | | `sketch.py` | The pencil portrait of Kuvempu, made from his photo (`img/u-kuvempu.jpg`) at the client's request. Its lines follow the photo's own edges, gathered along eight directions and drawn back as pencil strokes (Lu, Xu and Jia, 2012), and its tones become pencil hatching and blended graphite on cream paper. On screen the sheet's border is drawn first. The lines then grow from the eyes outwards, the hatching and the tone fill in, and the deepest darks are pressed in last. Nothing in the face is moved or redrawn. |
 | | `beats.py` | The tempo map shared by `music.py` and `compose.py`: every section has its own tempo, so cuts, titles and hits fall on the beat. `SLOW` (1.25) plays the whole film, picture and music, that much slower than this timeline, except the tour of the 3D map, which `warp()` plays 1.55 times faster (`MAP_A` to `MAP_B`), so the film lasts 8 min 44 s. |
 | 6 | `edit.py` | **Blender Video Sequence Editor**: joins the frames and the music, encodes the master MP4 (`--lang en` for the English one). |
-| 7 | `make_share.sh` | Two-pass H.264 copies under 100 MB, zipped: `shivamogga-film-kannada.zip`, `shivamogga-film-english.zip`. |
+| 7 | `make_share.sh` | Two-pass H.264 copies of the masters, each under GitHub's 100 MiB limit (x264 slower at 1380 kbit/s, with 160 kbit/s AAC sound straight from `music.wav`): `shivamogga-development-raghavendra-kannada.mp4`, `shivamogga-development-raghavendra-english.mp4`. |
 
-Requirements: `pip install bpy uharfbuzz fonttools numpy pillow scipy opencv-python-headless` (Python 3.13 for `bpy`), ffmpeg and zip. `rembg` only if the cut-outs in `img/mattes/` are to be remade.
+Requirements: `pip install bpy uharfbuzz fonttools numpy pillow scipy opencv-python-headless` (Python 3.13 for `bpy`) and ffmpeg. `rembg` only if the cut-outs in `img/mattes/` are to be remade.
 
 ```bash
 python3 opening.py --samples 8 && python3 lotus3d.py && python3 map3d.py && python3 compose.py && FILM_LANG=en python3 compose.py && python3 music.py && python3 edit.py && python3 edit.py --lang en && sh make_share.sh
