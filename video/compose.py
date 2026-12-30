@@ -92,31 +92,27 @@ def cover(name, cw, ch, focus=0.5, blur=0, dim=0.0):
 CW, CH = 2400, 1350   # working canvas, 1.25 x the frame, so zooms never upscale past it
 
 
-def kb(name, u, z0, z1, p0, p1, focus=0.5, blur=0, dim=0.0, rot=(0, 0)):
-    """Ken Burns: slow zoom, pan and a gentle roll across a cover-cropped photo."""
-    src = cover(name, CW, CH, focus, blur, dim)
-    z = lerp(z0, z1, eio(u)) * (1.05 if rot != (0, 0) else 1); px = lerp(p0[0], p1[0], u); py = lerp(p0[1], p1[1], u)
-    vw, vh = CW / z, CH / z
-    cx, cy = (CW - vw) * px + vw / 2, (CH - vh) * py + vh / 2
-    th = math.radians(lerp(rot[0], rot[1], u)); k = vw / W
-    a_, b_, d_, e_ = k * math.cos(th), -k * math.sin(th), k * math.sin(th), k * math.cos(th)
-    return src.transform((W, H), Image.AFFINE, (a_, b_, cx - a_ * W / 2 - b_ * H / 2, d_, e_, cy - d_ * W / 2 - e_ * H / 2), Image.BILINEAR)
+def kb(name, u, z0, z1, p0, p1, focus=0.5, blur=0, dim=0.0):
+    """A level, steady camera move (zoom and pan) across a cover-cropped photo: see devfilm.view."""
+    return DF.glide(cover(name, CW, CH, focus, blur, dim), u, z0, z1, p0, p1)
 
 
-@functools.lru_cache(None)
-def framed(name, maxw, maxh, rot=0, border=10):
-    """Photo in a cream border with a soft shadow (presentation only)."""
-    im = photo(name)
-    s = min(maxw / im.width, maxh / im.height, 2.2)
-    im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+FRAME_SS = 1.1        # framed photos are made a little larger than they are shown, so they stay crisp as they grow
+
+
+@functools.lru_cache(16)
+def framed(name, maxw, maxh, border=10):
+    """Photo in a cream border with a soft shadow (presentation only), FRAME_SS times the size it is shown at."""
+    k = FRAME_SS; im = photo(name)
+    s = min(maxw / im.width, maxh / im.height, 2.2) * k
+    im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS); border = round(border * k)
     b = Image.new("RGB", (im.width + 2 * border, im.height + 2 * border), (246, 238, 222)); b.paste(im, (border, border))
-    pad = 50
+    pad = round(50 * k)
     out = Image.new("RGBA", (b.width + 2 * pad, b.height + 2 * pad), (0, 0, 0, 0))
-    sh = Image.new("L", out.size, 0); ImageDraw.Draw(sh).rectangle((pad + 6, pad + 14, pad + b.width + 6, pad + b.height + 14), fill=150)
-    sh = sh.filter(ImageFilter.GaussianBlur(18))
+    sh = Image.new("L", out.size, 0); ImageDraw.Draw(sh).rectangle((pad + 6 * k, pad + 14 * k, pad + b.width + 6 * k, pad + b.height + 14 * k), fill=150)
+    sh = sh.filter(ImageFilter.GaussianBlur(18 * k))
     out.paste(Image.new("RGBA", out.size, (0, 0, 0, 255)), (0, 0), sh)
     out.paste(b, (pad, pad))
-    if rot: out = out.rotate(rot, Image.BICUBIC, expand=True)
     return out
 
 
@@ -127,7 +123,6 @@ def alpha_mul(im, a):
 
 # ------------------------------------------------------------------ shots
 TR_CYCLE = ["dissolve", "slide", "door", "wipe", "lotus", "dissolve", "streak", "slide", "iris", "dissolve", "door", "wipe", "flash", "slide", "lotus", "dissolve"]
-ROLLS = [(-.7, .7), (.7, -.7), (0, .9), (.9, 0)]
 _tr_i = [0]
 class Shot:
     xf = 0.6
@@ -136,17 +131,20 @@ class Shot:
         if tr is None:
             tr = TR_CYCLE[_tr_i[0] % len(TR_CYCLE)]
             if xf >= .45: self.xf = max(xf, .85)
-        self.roll = ROLLS[_tr_i[0] % 4]; _tr_i[0] += 1
+        _tr_i[0] += 1
         self.tr = tr
     def u(self, t): return clamp((t - self.t0) / (self.t1 - self.t0))
 
 
 class Fill(Shot):
-    def __init__(self, name, t0, t1, z=(1.0, 1.12), p0=(.5, .5), p1=(.5, .5), focus=.5, dim=0.0, xf=.6, blur=0, tr=None):
-        super().__init__(t0, t1, xf, tr); self.a = (name, z, p0, p1, focus, blur, dim)
+    """A photo filling the frame under a steady camera. view: where the camera starts and ends on the photo, each
+    (centre x, centre y, width) as fractions of it; without it, zooms z and positions p0, p1 on a cover crop."""
+    def __init__(self, name, t0, t1, z=(1.0, 1.12), p0=(.5, .5), p1=(.5, .5), focus=.5, dim=0.0, xf=.6, blur=0, tr=None, view=None):
+        super().__init__(t0, t1, xf, tr); self.a = (name, z, p0, p1, focus, blur, dim); self.view = view
     def render(self, t):
         n, z, p0, p1, f, b, d = self.a
-        return kb(n, self.u(t), z[0], z[1], p0, p1, f, b, d, self.roll)
+        if self.view: return DF.photo_view(n, self.u(t), *self.view)
+        return kb(n, self.u(t), z[0], z[1], p0, p1, f, b, d)
 
 
 class Item:
@@ -193,16 +191,14 @@ class Collage(Shot):
         for it in self.items:
             if t < it.t_in: continue
             e = 1 - (1 - clamp((t - it.t_in) / 1.2)) ** 3        # eases into place: no overshoot, no stretch
-            card = SKT.card(it.n[7:], it.m[0], it.m[1], it.rot, t - it.t_in) if it.n.startswith("sketch:") else framed(it.n, it.m[0], it.m[1], it.rot)
-            sc = lerp(it.s[0], it.s[1], u) * lerp(.97, 1.0, e)
-            c = card.resize((round(card.width * sc), round(card.height * sc)), Image.BILINEAR)
+            sk = it.n.startswith("sketch:")                      # a sketch comes already turned
+            c = SKT.card(it.n[7:], it.m[0], it.m[1], it.rot, t - it.t_in) if sk else framed(it.n, it.m[0], it.m[1])
+            sc = it.s[0] * (it.s[1] / it.s[0]) ** u * lerp(.97, 1.0, e) / (1 if sk else FRAME_SS)
             sgn = -1 if it.enter[0] > 0 else 1
             ay = sgn * math.radians(20) * (1 - e) + math.radians(1.6) * math.sin(t * .5 + it.c[0])
             ax = math.radians(6) * (1 - e) + math.radians(1.2) * math.sin(t * .4 + it.c[1])
-            c = tilt(c, ay, ax); cw, ch = c.size
-            x = it.c[0] + it.drift[0] * u + it.enter[0] * (1 - e) - cw / 2
-            y = it.c[1] + it.drift[1] * u + it.enter[1] * (1 - e) - ch / 2
-            img.alpha_composite(alpha_mul(c, e), (round(x), round(y))) if 0 <= x and 0 <= y and x + cw <= W and y + ch <= H else img.paste(c, (round(x), round(y)), alpha_mul(c, e))
+            DF.place(img, c, it.c[0] + it.drift[0] * u + it.enter[0] * (1 - e), it.c[1] + it.drift[1] * u + it.enter[1] * (1 - e),
+                     sc, 0 if sk else it.rot, ay, ax, e)
         return img.convert("RGB")
 
 
@@ -308,6 +304,7 @@ class Text:
 def gradient(kind):
     y, x = np.mgrid[0:H, 0:W].astype(np.float32)
     if kind == "left": a = np.clip(1 - x / (W * .62), 0, 1) ** 1.3 * 0.78
+    elif kind == "leftwide": a = np.clip(1 - x / (W * .68), 0, 1) ** .85 * 0.84      # for longer lines on bright photos
     elif kind == "bottom": a = np.clip((y - H * .45) / (H * .55), 0, 1) ** 1.2 * 0.8
     elif kind == "right": a = np.clip((x - W * .4) / (W * .6), 0, 1) ** 1.2 * 0.75
     else: a = np.full((H, W), 0.5, np.float32)
@@ -390,16 +387,16 @@ class Dust:
 
 
 class Sweep:
-    """A bright diagonal band that sweeps across at a scene change."""
+    """A soft, narrow band of warm light that crosses the frame once at a scene change. It lifts the shadows and
+    mid-tones and leaves what is already bright alone, so it never burns out a sky or a face."""
     def __init__(self, tc, dur=1.0): self.t0, self.t1 = tc - dur / 2, tc + dur / 2
     def light(self, a, t):
         if not (self.t0 <= t < self.t1): return
         u = (t - self.t0) / (self.t1 - self.t0)
         x = np.arange(W, dtype=np.float32)[None, :] + np.arange(H, dtype=np.float32)[:, None] * .45
-        c = lerp(-500, W + 900, eio(u))
-        band = np.exp(-((x - c) / 140) ** 2) * math.sin(math.pi * u)
-        a += band[..., None] * np.array((255, 214, 150), np.float32) * .55
-
+        c = lerp(-300, W + 700, eio(u))
+        band = (np.exp(-((x - c) / 60) ** 2) + .45 * np.exp(-((x - c) / 190) ** 2)) * math.sin(math.pi * u)
+        a += band[..., None] * np.array((255, 214, 150), np.float32) * .26 * (1 - np.clip(a, 0, 255) / 255)
 
 
 @functools.lru_cache(None)
@@ -440,37 +437,6 @@ def comp(dst, src, x, y):
     x1, y1 = min(dst.width, x + src.width), min(dst.height, y + src.height)
     if x1 <= x + sx0 or y1 <= y + sy0: return
     dst.alpha_composite(src.crop((sx0, sy0, x1 - x, y1 - y)), (x + sx0, y + sy0))
-
-
-class Depth:
-    """Giant word placed BEHIND the person or object in a Fill shot (subject cut out with rembg, img/mattes/).
-    The word stretches in and out; the subject lifts slowly towards the camera (2.5D parallax)."""
-    def __init__(self, shot, text, fk, size, color, t0, t1, x, y, alpha=.92, pop=.045, maxw=1800):
-        self.sh, self.t0, self.t1, self.x, self.y, self.alpha, self.pop = shot, t0, t1, x, y, alpha, pop
-        w = text_img([(text, fk, size, color)])
-        if w.width > maxw: w = w.resize((maxw, round(w.height * maxw / w.width)), Image.LANCZOS)
-        self.word = w
-    def draw(self, img, t):
-        if not (self.t0 <= t < self.t1): return
-        sh = self.sh; n, z, p0, p1, f, b, d = sh.a; u = sh.u(t)
-        m = kb("m:" + n, u, z[0], z[1], p0, p1, f, 0, 0, sh.roll).getchannel(0)
-        lt, D = t - self.t0, self.t1 - self.t0
-        ei = eio(clamp(lt / 1.0)); eo = eio(clamp((lt - (D - .6)) / .6)); g = 1 + .035 * lt / D
-        sx = lerp(1.9, 1.0, ei) * lerp(1, 1.4, eo) * g; sy = lerp(.55, 1.0, ei) * lerp(1, .8, eo) * g
-        wd = self.word.resize((max(1, round(self.word.width * sx)), max(1, round(self.word.height * sy))), Image.BILINEAR)
-        subj = img.copy()
-        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        comp(layer, alpha_mul(wd, self.alpha * clamp(lt / .45) * (1 - eo)), self.x - wd.width / 2, self.y - wd.height / 2)
-        sm = m.resize((W // 4, H // 4), Image.BILINEAR).transform((W // 4, H // 4), Image.AFFINE, (1, 0, -7, 0, 1, -5)).filter(ImageFilter.GaussianBlur(6))
-        sh_ = np.asarray(sm.resize((W, H), Image.BILINEAR), np.float32)[..., None] / 255
-        la = np.asarray(layer, np.float32).copy(); la[..., :3] *= 1 - .6 * sh_
-        img.alpha_composite(Image.fromarray(la.astype(np.uint8), "RGBA"))
-        ma = np.asarray(m.resize((W // 8, H // 8)), np.float32)
-        if ma.sum() < 1: return
-        ys, xs = np.mgrid[0:H // 8, 0:W // 8]; cx, cy = (ma * xs).sum() / ma.sum() * 8, (ma * ys).sum() / ma.sum() * 8
-        k = 1 + self.pop * eio(clamp(lt / D))
-        co = (1 / k, 0, cx - cx / k, 0, 1 / k, cy - cy / k)
-        img.paste(subj.transform((W, H), Image.AFFINE, co, Image.BILINEAR), (0, 0), m.transform((W, H), Image.AFFINE, co, Image.BILINEAR))
 
 
 @functools.lru_cache(None)
@@ -587,20 +553,29 @@ def word_row(words, size=46, step=.8, idx=True):
 
 
 
-@functools.lru_cache(None)
-def outline_num(sx):
-    f_ = font("serif", 520); d0 = ImageDraw.Draw(Image.new("L", (1, 1))); b = d0.textbbox((0, 0), sx, font=f_)
-    im = Image.new("RGBA", (b[2] - b[0] + 40, b[3] - b[1] + 40), (0, 0, 0, 0))
-    ImageDraw.Draw(im).text((20 - b[0], 20 - b[1]), sx, font=f_, fill=(0, 0, 0, 0), stroke_width=4, stroke_fill=GOLD + (255,))
-    return im
+NUM_YAW, NUM_N = (-80.0, 12.0), 48                                                # the turn vfx_num.py rendered, and its frames
+@functools.lru_cache(200)
+def num_plate(k, i, h):
+    """Frame i of chapter numeral k in gold (vfx_num.py), its digits h px tall, premultiplied."""
+    im = Image.open(V + f"render/vfx/num/{k:02d}/{i:02d}.png").convert("RGBA"); s = h / 310
+    a = np.asarray(im, np.float32) / 255; a = np.dstack([a[..., :3] * a[..., 3:], a[..., 3]])
+    return cv2.resize(a, (round(im.width * s), round(im.height * s)), interpolation=cv2.INTER_AREA)
 
-def big_number(sx):
+def big_number(k, y=836, h=214):
+    """The chapter's number in solid gold under the title: it turns in from edge-on, slows down facing us and drifts on,
+    with "/ 09" beside it."""
+    of = text_img([("/  09", "sansb", 38, GOLD)]); box = num_plate(k, NUM_N - 8, h)[..., 3].max(0) > .5
+    x0, x1 = np.flatnonzero(box)[[0, -1]]; half = (x1 - x0) / 2                  # half the number's own width, facing us
     def fn(img, lt, D):
-        im = outline_num(sx); e = eio(lt / 2.6); sc = lerp(1.5, 1.0, e)
-        im = im.resize((round(im.width * sc), round(im.height * sc)), Image.BILINEAR)
-        im = tilt(im, math.radians(75) * (1 - eio(lt / 1.6)) + math.radians(8) * math.sin(lt * 1.3), math.radians(6) * math.sin(lt * .9))
-        a = .32 * clamp(lt / .6) * clamp((D - lt) / .5)
-        img.alpha_composite(alpha_mul(im, a), (round(W / 2 - im.width / 2), round(H / 2 - im.height / 2)))
+        e = 1 - (1 - clamp(lt / 1.7)) ** 3; yaw = lerp(NUM_YAW[0], -5, e) + 11 * eio(clamp((lt - .9) / max(D - .9, 1)))
+        q = clamp((yaw - NUM_YAW[0]) / (NUM_YAW[1] - NUM_YAW[0])) * (NUM_N - 1); i = min(int(q), NUM_N - 2); f_ = q - i
+        p = num_plate(k, i, h) * (1 - f_) + num_plate(k, i + 1, h) * f_
+        a = clamp(lt / .35) * clamp((D - lt) / .5); al = p[..., 3:]
+        rgb = np.where(al > 0, p[..., :3] / np.maximum(al, 1e-4), 0)
+        im = Image.fromarray((np.clip(np.dstack([rgb, al * a]), 0, 1) * 255 + .5).astype(np.uint8), "RGBA")
+        cx = W / 2 - 62; img.alpha_composite(im, (round(cx - im.width / 2), round(y - im.height / 2)))
+        t2 = eio(clamp((lt - .7) / .7))
+        if t2 > 0: comp(img, alpha_mul(of, a * t2), round(cx + half + 34 + 26 * (1 - t2)), round(y + h / 2 - of.height + 8))
     return fn
 
 def centre_lines(y, w):
@@ -794,7 +769,7 @@ class Parallax(Fill):
     The person holds still while the background pulls back, dims and softens, then comes in again (a 'dolly zoom').
     The photo's content is not changed: both layers are the same photo, only scaled, dimmed and softened."""
     def __init__(self, name, t0, t1, z, out_t, in_t, k=.9, dim=.45, blur=3.0, focus=.5, xf=.6, tr=None):
-        super().__init__(name, t0, t1, z, (.5, .5), (.5, .5), focus, 0, xf, 0, tr); self.roll = (0, 0)
+        super().__init__(name, t0, t1, z, (.5, .5), (.5, .5), focus, 0, xf, 0, tr)
         self.out_t, self.in_t, self.k, self.dimk, self.blurk = out_t, in_t, k, dim, blur
     def amount(self, t):
         (a0, a1), (b0, b1) = self.out_t, self.in_t
@@ -984,7 +959,7 @@ class ProfileCard(Shot):
     up inside it as a light passes over it; later the print turns over in 3D to him speaking in the Lok Sabha. Inside the
     frame a photo only moves slowly (a gentle push towards the face). Photos are only scaled and cropped."""
     def __init__(self, t0, t1, t_open, pics, t_flip, flip_d=.7, box=PROFILE_BOX, xf=.6, tr="flash"):
-        super().__init__(t0, t1, xf, tr); self.roll = (0, 0)
+        super().__init__(t0, t1, xf, tr)
         self.t_open, self.pics, self.t_flip, self.flip_d, self.box = t_open, pics, t_flip, flip_d, box
 
     def inner(self, i, t):
@@ -1079,7 +1054,7 @@ class StageFigure(Shot):
     past him and a soft light passes over him on the groove. On the fourth bar the camera moves in from the full
     figure to three-quarters as his details come in. His photo is only cut out, scaled and moved (never altered)."""
     def __init__(self, t0, t1, t_open, t_sheen, t_move, move_d=1.3, xf=.8, tr="glow"):
-        super().__init__(t0, t1, xf, tr); self.roll = (0, 0)
+        super().__init__(t0, t1, xf, tr)
         self.t_open, self.t_sheen, self.t_move, self.move_d = t_open, t_sheen, t_move, move_d
         rng = np.random.default_rng(41)
         self.sparks = [(rng.uniform(1180, 1780), rng.uniform(0, H), rng.uniform(2, 6), rng.uniform(30, 90), rng.uniform(0, 6.28)) for _ in range(46)]
@@ -1357,6 +1332,7 @@ def settle(shots):
     """Keep each shot on screen until the transition into the next one has finished."""
     sh = sorted(shots, key=lambda s: s.t0)
     for p, q in zip(sh, sh[1:]):
+        p.nx = q
         if q.t0 <= p.t1 + .5 and q.xf > 0: p.t1 = max(p.t1, q.t0 + q.xf + 1 / FPS)
 
 
@@ -1373,38 +1349,35 @@ O(Text([("ಶರಾವತಿ 253 ಮೀಟರ್ ಧುಮುಕುವ", "sans",
 O(gold_line(W // 2 - 160, 1030, 320, 13.4, 18.0))
 
 # 0:18-0:27  Malenadu: nature montage
-S(Fill("dam", 17.6, 21.4, (1.06, 1.18), (.3, .5), (.6, .45), xf=.8))
-gaur = Fill("gaur", BT.bar("nature", 2) - .425, 24.4, (1.0, 1.14), (.6, .5), (.4, .45)); S(gaur)
+S(Fill("dam", 17.6, 21.4, xf=.8, view=((.40, .60, .80), (.45, .608, .765))))          # its gates stand clear above the title
+S(Fill("gaur", BT.bar("nature", 2) - .425, 24.4, view=((.43, .52, .85), (.445, .52, .765))))   # its head is right of the words
 S(Collage("u-coast", 24.0, 27.6, [Item("u-coast", 24.0, 1300, 540, 800, 900, -2, (-30, -10))]))
 L(Leak(17.6, 27.5, .2)); L(Dust(17.6, 45.2, n=34, seed=9, k=.4))
 O(Grad("left", 18.2, 27.4))
 O(Text([("ಮಲೆನಾಡಿನ", "serif2", 64, GOLD), ("ಹೆಬ್ಬಾಗಿಲು", "serif", 128, WHITE)], 18.6, 27.3, 120, 360, anim="wipe", gap=0))
 O(gold_line(124, 700, 380, 19.6, 27.3))
 O(Text([("ಹಸಿರು, ನದಿ, ಕಡಲು —", "sans", 42, CREAM), ("ಪ್ರಕೃತಿಯ ತವರು", "sans", 42, CREAM)], 20.2, 27.3, 120, 730))
-O(Depth(gaur, "ಮಲೆನಾಡು", "serif", 250, CREAM, 21.9, 24.3, 1330, 360, alpha=.85, maxw=1150))
 
 # 0:27-0:37  Kuvempu: layered collage that builds in depth; his portrait is drawn in pencil on the sheet as it comes in
 S(Collage("u-kuppalli", 27.2, 37.4, [
     Item("sketch:u-kuvempu", 27.2, 560, 450, 500, 700, 2, (20, -10), (1.0, 1.06), (-120, 0)),   # drawn in pencil (sketch.py)
     Item("u-kavishaila", 30.6, 1200, 410, 480, 560, -3, (-25, 10), (1.0, 1.05), (120, 0)),
     Item("u-kuppalli", 32.8, 1560, 500, 430, 540, 4, (-40, -10), (1.0, 1.05), (0, 120))], xf=.8, bgdim=.62))
-L(Sweep(27.3, 1.1))
 O(Grad("bottom", 27.6, 37.2))
 O(Kinetic("ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು", "serif", 92, WHITE, BT.beat("nature", 21.5), 37.2, W // 2, 975, "bc"))
 O(Text([("ಕುಪ್ಪಳ್ಳಿ  ·  ಕವಿಶೈಲ", "sansb", 44, GOLD)], 31.2, 37.2, W // 2, 1050, "center", "rise", "bc"))
 O(Text([("ಚಿತ್ರ: ಗೌತಮ್ ಅಪ್ಪಿ", "sans", 20, CREAM)], 33.6, 37.2, 1880, 40, "right", "rise", "tr"))
 
 # 0:37-0:45  Sir M. Visvesvaraya and the Bhadravati steel works
-S(Collage("u-visvesvaraya", BT.beat("nature", 42) - .425, 41.6, [Item("u-visvesvaraya", BT.beat("nature", 42) - .425, 620, 540, 640, 880, -2, (10, -15), (1.0, 1.05), (-100, 0))], bgdim=.6))
-visl = Fill("visl", BT.beat("nature", 52) - .425, MAP_AT + .9, (1.0, 1.12), (.5, .5), (.5, .32)); S(visl)
-L(Sweep(BT.beat("nature", 52), 1.0)); L(Leak(37, 45.2, .18, .7))
+S(Collage("u-visvesvaraya", BT.beat("nature", 42) - .425, 41.6, [Item("u-visvesvaraya", BT.beat("nature", 42) - .425, 620, 540, 640, 880, -2, (10, -15), (1.0, 1.05), (0, 0))], xf=.85, bgdim=.6, tr="slide"))
+visl = Fill("visl", BT.beat("nature", 52) - .425, MAP_AT + .9, view=((.5, .5, 1.0), (.5, .475, .90))); S(visl)
+L(Leak(37, 45.2, .18, .7))
 O(Grad("right", 37.4, 41.4))
 O(Text([("ಸರ್ ಎಂ.", "serif2", 60, GOLD), ("ವಿಶ್ವೇಶ್ವರಯ್ಯ", "serif", 104, WHITE)], 37.6, 41.4, 1060, 380, anim="wipe", gap=0))
 O(Grad("bottom", 41.4, 45.3))
 O(Text([("ಭದ್ರಾವತಿ ಉಕ್ಕಿನ ಕಾರ್ಖಾನೆ  ·  1923", "sansb", 50, GOLD), ("ನಾಡು ಕಟ್ಟಿದ ಮಹನೀಯರ ನೆಲ", "serif", 84, WHITE)], 41.95, 45.3, W // 2, 1020, "center", "rise", "bc"))
 
 # 0:45.5-1:18 (film time): the 3D map and the introduction are built below as intro_parts
-sw_map = Sweep(MAP_AT, 1.0); L(sw_map)
 
 # 1:58-2:11 (film time; main timeline 1:05-1:15.1)  The journey of "Raganna": his namaste portrait (the green screen keyed out
 # into img/mattes/by-namaste.png, its edges despilled; nothing in the photo itself is changed) on a studio backdrop with saffron.
@@ -1836,14 +1809,14 @@ O(Lotus3D(TLT_LOTUS + .1, NM_CUT, TL_LOTUS[0], TL_LOTUS[1], 170, out=0))   # hel
 
 
 JB = lambda n: BT.beat("journey", n) - SH - .425      # main-timeline start of a shot whose cut lands on beat n
-S(Fill("covid1", NM_CUT, 78.7, (1.0, 1.1), (.5, .5), (.5, .45), focus=.35, xf=0, tr="dissolve"))   # on beat 22, behind the orange line wipe (LINE_WIPES)
-S(Fill("covid2", JB(30), 81.9, (1.04, 1.14), (.4, .5), (.6, .5)))
-S(Fill("covid3", JB(36), 85.4, (1.0, 1.12), (.6, .5), (.4, .5)))
+S(Fill("covid1", NM_CUT, 78.7, xf=0, tr="dissolve", view=((.5, .42, 1.0), (.55, .42, .90))))   # on beat 22, behind the orange line wipe (LINE_WIPES)
+S(Fill("covid2", JB(30), 81.9, view=((.54, .45, .88), (.5, .46, .97)), tr="slide", xf=.85))
+S(Fill("covid3", JB(36), 85.4, view=((.5, .47, 1.0), (.555, .46, .88))))
 O(Grad("bottom", 75.4, 85.2))
 O(Kinetic("ಸಂಕಷ್ಟದಲ್ಲಿ ಜನರ ಜೊತೆ", "serif", 84, WHITE, 75.6, 85.2, 120, 930, "bl"))
 O(Text([("1.74 ಲಕ್ಷ ಆಯುಷ್ಮಾನ್ ಕಾರ್ಡ್ ಉಚಿತ ವಿತರಣೆ", "sansb", 44, GOLD)], 77.4, 85.2, 120, 1010, anchor="bl"))
 
-S(Fill("greet1", JB(44), 91.2, (1.0, 1.1), (.5, .5), (.5, .4), focus=.4))
+S(Fill("greet1", JB(44), 91.2, view=((.5, .47, 1.0), (.52, .46, .88))))
 # ನಮ್ಮ ‘ರಾಗಣ್ಣ’: a flash on the music hit, then the crowd pulls back and dims while he stays still, and comes in again
 L(Leak(85, 90.6, .26, .4)); L(Dust(85, 95.3, n=40, seed=5, k=.5))
 
@@ -1855,7 +1828,6 @@ DB = lambda n: BT.bar("devintro", n) - SH
 S(DF.MapCool(DB(0) - .425, DB(3) + .5, xf=.85, tr="wipe"))
 S(DF.DevTitle(DB(3) - .425, DB(5) + .5, xf=.85, tr="dissolve"))
 S(DF.Medallions(DB(5) - .425, DB(8) + .5, xf=.85, tr="dissolve"))
-L(Sweep(DB(0), 1.0))
 
 # 2:08-5:08 (film time; main timeline 1:35-4:35)  Eight development chapters, 22.5 s each
 def bridge(d, lt, D, s):
@@ -1922,7 +1894,7 @@ def services(img, lt, D):
         if L > 2: comp(img, alpha_mul(hair(im.width + 40, 1).crop((0, 0, L, 1)), .8 * a), 120, y + 66)
 
 
-CH_TR = ["wipe", "slide", "door", "iris", "streak", "dissolve", "flash", "lotus", "slide", "wipe", "glow", "door"]
+CH_TR = ["wipe", "slide", "door", "iris", "streak", "dissolve", "flash", "lotus", "rise", "wipe", "glow", "door"]
 for k, (title, items) in enumerate(facts.CHAPTERS):
     assert len(items) == len(BT.CH_ITEMS[k]), k            # music.py puts a crash on each photo cut
     title = DF.L(title)
@@ -1931,41 +1903,41 @@ for k, (title, items) in enumerate(facts.CHAPTERS):
     if k == 3:     # the temple chapter opens with its introduction (namaste) and the blessing of Sri Sigandur Chowdeshwari
         S(DF.TempleIntro(T - .425, CB(4) + .5, k + 1, xf=.85, tr="flash"))
         S(DF.Blessing(CB(4) - .425, CB(8) + .5, xf=.85, tr="glow"))
-        L(Sweep(CB(4), 1.0))
     else:          # title card (bars 0-1): the first photo, blurred and dark; the title builds akshara by akshara
         first = items[0]["pic"]
         S(Fill(first, T - .425, CB(2) + .5, (1.1, 1.16), (.5, .5), (.5, .5), blur=40, dim=.6, xf=.85, tr="dissolve" if k else "wipe"))
         L(Sweep(T + .1, 1.0)); L(RaysL(T, CB(2) - .1, W // 2, 330, .3))
-        O(Fn(big_number(f"{k + 1:02d}"), T - .2, CB(2) - .2))
+        O(Fn(big_number(k + 1), T + .1, CB(2) - .2))
         O(Lotus3D(T + .1, CB(2) - .2, W // 2, 310, 230))
-        O(Text([(f"{k + 1:02d}  /  09", "sansb", 38, GOLD)], T + .2, CB(2) - .2, W // 2, 420, "center", "rise", "tc"))
         O(Kinetic(title, "serif", 104, WHITE, CB(0, 1), CB(2) - .2, W // 2, 540, "cc"))
         O(Fn(centre_lines(640, 520), T + .6, CB(2) - .2))
     cuts = BT.CUTS[k]
     for i, it in enumerate(items):          # one fact per photo, each cut on a bar line
         a = CB(cuts[i]) - .425; b = (CB(cuts[i + 1]) - .425 + .9) if i + 1 < len(items) else t_end + .9
-        S(DF.Page(a, b, it, title, k + 1, it.get("tr") or CH_TR[(3 * k + i) % len(CH_TR)], xf=.85))   # a page may name its own transition
-        if it["mode"] == "dark": L(Sweep(CB(cuts[i]) + .2, 1.0)); L(Dust(a, b, n=26, seed=k * 7 + i, k=.35))
+        S(DF.Page(a, b, it, title, k + 1, it.get("tr") or CH_TR[(3 * k + i) % len(CH_TR)], xf=.85, i=i))   # a page may name its own transition
+        if it["mode"] == "dark": L(Dust(a, b, n=26, seed=k * 7 + i, k=.35))
 
 CL = BT.SECTIONS["closing"][0] - SH      # main time where the closing starts (350 with 128 chapter bars)
-# 8:19-8:36 (film time)  closing montage, one photo per second
-L(Sweep(CL, 1.0))
-MONT = ["n-sigandurbridge", "n-robring", "n-trainhills", "air1", "pmvisit", "loksabha", "n-kollur-court", "portrait3", "n-iruvakki", "n-jog", "n-udutadi", "sc-speech", "n-kadadakatte", "rally", "greet1"]
-MONT_TR = ("dissolve", "slide", "dissolve", "wipe")
-for i, n in enumerate(MONT):
+# 8:19-8:36 (film time)  closing montage, one photo per second. Each has its own steady move, aimed at its subject; the
+# cuts are quick pushes and gold lines, never a dissolve, so no two faces show through each other.
+MONT = [("n-sigandurbridge", (.5, .5, 1.0), (.52, .49, .93)), ("n-robring", (.45, .5, .88), (.48, .5, .98)),
+        ("n-trainhills", (.45, .5, .95), (.54, .53, .87)), ("air1", (.5, .49, .89), (.5, .5, 1.0)),
+        ("pmvisit", (.5, .45, 1.0), (.55, .43, .90)), ("loksabha",), ("n-kollur-court", (.5, .5, 1.0), (.53, .5, .90)), ("portrait3",),
+        ("n-iruvakki", (.45, .5, .85), (.5, .5, 1.0)), ("n-jog", (.5, .55, 1.0), (.54, .59, .87)), ("n-udutadi", (.49, .46, .84), (.5, .47, .97)),
+        ("b-plans", (.5, .47, 1.0), (.485, .45, .92)), ("n-kadadakatte", (.46, .53, .90), (.5, .5, 1.0)),
+        ("rally", (.5, .5, 1.0), (.475, .49, .87)), ("greet1", (.52, .47, .84), (.5, .47, .98))]
+MONT_TR = ("wipe", "slide", "rise", "slideback")
+for i, (n, *v) in enumerate(MONT):
     a = CL - .15 + i
-    if n in ("loksabha", "portrait3"):
-        m_ = Collage(n, a, a + 1.2, [Item(n, a - .6, 960, 540, 1300, 900, 0, (0, -8), (1.0, 1.02), (0, 0))], xf=.3, tr=MONT_TR[i % 4])
-    else:
-        m_ = Fill(n, a, a + 1.2, (1.02, 1.05), (.47, .5), (.53, .5), focus=.35, xf=.3, tr=MONT_TR[i % 4])
-    m_.roll = (0, 0); S(m_)
+    if v: S(Fill(n, a, a + 1.2, xf=.3, tr=MONT_TR[i % 4], view=v))
+    else: S(Collage(n, a, a + 1.2, [Item(n, a - .6, 960, 540, 1300, 900, 0, (0, -14), (1.0, 1.035), (0, 0))], xf=.3, tr=MONT_TR[i % 4]))
 L(Leak(CL, (CL + 15), .2, .5))
 
 # 8:36-8:49 (film time)  final portrait and thanks
 S(Collage("portrait2", (CL + 14.575), (CL + 25), [Item("portrait2", (CL + 14.575), 600, 540, 640, 900, 0, (0, -20), (1.0, 1.05), (-80, 0))], xf=.6, bgdim=.68))
-L(Sweep((CL + 15.1), 1.0)); L(Dust((CL + 15), (CL + 25), n=50, seed=11, k=.55))
+L(Dust((CL + 15), (CL + 25), n=50, seed=11, k=.55))
 O(Grad("right", (CL + 15.4), (CL + 25)))
-O(Lotus3D((CL + 15.6), (CL + 25), 1180, 205, 240))
+O(Lotus3D((CL + 15.6), (CL + 25), 1180, 172, 240))
 O(Text([("ಶಿವಮೊಗ್ಗದ ಜನತೆಗೆ", "serif2", 66, GOLD), ("ಹೃತ್ಪೂರ್ವಕ", "serif", 100, WHITE), ("ಧನ್ಯವಾದಗಳು", "serif", 100, WHITE)], (CL + 15.8), (CL + 25), 1040, 300, anim="wipe", gap=0))
 O(gold_line(1044, 720, 420, (CL + 17.6), (CL + 25)))
 O(Text([("ನಿಮ್ಮ ಸೇವೆಯಲ್ಲಿ — ಬಿ. ವೈ. ರಾಘವೇಂದ್ರ", "sansb", 42, CREAM)], (CL + 18.2), (CL + 25), 1040, 750))
@@ -1977,13 +1949,12 @@ main = (shots, overlays, lights)
 shots, overlays, lights = [], [], []
 S, O, L = shots.append, overlays.append, lights.append
 A = INS_AT
-S(Fill("rss-01-path-sanchalan", A, A + 5.4, (1.0, 1.12), (.4, .5), (.6, .45), focus=.4, xf=0))
-r2 = Fill("rss-02-shakha-seated", A + 4.575, A + 10.4, (1.04, 1.14), (.6, .5), (.4, .5), focus=.4); S(r2)
-S(Fill("rss-03-path-sanchalan-march", A + 9.575, A + 15.4, (1.0, 1.12), (.5, .55), (.5, .4), focus=.4))
-S(Fill("rss-04-path-sanchalan-procession", A + 14.575, A + 20.0, (1.02, 1.14), (.4, .5), (.6, .5), focus=.4))
-L(Sweep(A, 1.0)); L(Dust(A, A + 20, n=30, seed=4, k=.35)); L(Leak(A, A + 20, .18, .35))
-O(Grad("left", A + .2, A + 19.8))
-O(Depth(r2, "ಸಂಕಲ್ಪ", "serif", 220, WHITE, A + 5.9, A + 10.2, 1655, 185, alpha=.92, maxw=520))
+S(Fill("rss-01-path-sanchalan", A, A + 5.4, xf=0, view=((.5, .45, 1.0), (.545, .44, .90))))
+S(Fill("rss-02-shakha-seated", A + 4.575, A + 10.4, tr="slide", xf=.85, view=((.485, .44, .97), (.435, .43, .87))))
+S(Fill("rss-03-path-sanchalan-march", A + 9.575, A + 15.4, view=((.40, .52, .80), (.39, .51, .755))))   # he is right of the words
+S(Fill("rss-04-path-sanchalan-procession", A + 14.575, A + 20.0, view=((.47, .5, .90), (.5, .5, 1.0))))
+L(Dust(A, A + 20, n=30, seed=4, k=.35)); L(Leak(A, A + 20, .18, .35))
+O(Grad("leftwide", A + .2, A + 19.8))
 O(Text([("ರಾಷ್ಟ್ರೀಯ ಸ್ವಯಂಸೇವಕ ಸಂಘ", "sansb", 40, GOLD)], A + .4, A + 10.0, 120, 300))
 O(Text([("ಸಂಕಲ್ಪ ಮತ್ತು", "serif2", 70, WHITE), ("ನಿಷ್ಠೆ", "serif", 140, WHITE)], A + .8, A + 10.0, 120, 370, anim="wipe", gap=0))
 O(gold_line(124, 720, 380, A + 1.6, A + 10.0))
@@ -2001,7 +1972,7 @@ rss_parts = (shots, overlays, lights)
 # 0:45.5-1:18 (film time)  Shivamogga Lok Sabha constituency on the 3D map, then B Y Raghavendra
 shots, overlays, lights = [], [], []
 S, O, L = shots.append, overlays.append, lights.append
-S(visl); L(sw_map)
+S(visl)
 S(MapShot(MAP_AT, 57.9, xf=.9, tr="pullout"))           # the VISL photo shrinks onto Bhadravati on the map
 L(Dust(MAP_AT, INS_AT, n=28, seed=21, k=.28)); L(Dust(MAP_AT, 57.6, n=24, seed=13, k=.3))
 if map_tour():   # each segment in turn is lifted out of the map and named large with its district
@@ -2027,20 +1998,20 @@ O(Kinetic("ಒಂದು ಲೋಕಸಭಾ ಕ್ಷೇತ್ರ", "serif", 96, 
 IB = lambda n, b=0: BT.beat("intro", 4 * n + b)                 # bar n, beat b of the intro section
 L(Leak(57.6, IB(7), .1, .3)); L(Dust(57.6, IB(7), n=30, seed=17, k=.3))
 S(ParticleFigure(57.2, IB(7) - .425, 57.6, IB(2) + .1, IB(3), xf=.8, tr="glow"))
-O(Lotus3D(57.9, IB(7) + .2, 268, 150, 212))
-nc = NameCard(IB(0, 1), IB(1), BT.spb("intro") / (2 if LANG == "kn" else 4), IB(2), IB(7) + .2, 140, 262, width=860); O(nc)
+O(Lotus3D(57.9, IB(7) - .2, 268, 150, 212))
+nc = NameCard(IB(0, 1), IB(1), BT.spb("intro") / (2 if LANG == "kn" else 4), IB(2), IB(7) - .2, 140, 262, width=860); O(nc)
 ty = nc.rule_y + 44                                             # the lines under the rule
 # "from and for the land of this prosperous Malenadu"
 O(Text([("ಈ ಸಮೃದ್ಧ ಮಲೆನಾಡಿನ ನೆಲದಿಂದ,", "serif2", 54, CREAM)], IB(2), IB(4) - .1, 140, ty, anim="wipe"))
 O(Text([("ಈ ನೆಲಕ್ಕಾಗಿ", "serif2", 54, GOLD)], IB(2, 1), IB(4) - .1, 140, ty + 88, anim="wipe"))
 # his details: MP for Shivamogga; born 16 August 1973, Shikaripura; four Lok Sabha terms
-O(Text([("ಶಿವಮೊಗ್ಗ ಲೋಕಸಭಾ ಕ್ಷೇತ್ರದ ಸಂಸದರು", "sansb", 48, GOLD)], IB(4), IB(7) + .2, 140, ty))
-O(Text([("ಜನನ: 16 ಆಗಸ್ಟ್ 1973, ಶಿಕಾರಿಪುರ", "sans", 44, CREAM)], IB(4, 1), IB(7) + .2, 140, ty + 84))
-O(Fn(ss_layer(word_row(["15ನೇ", "16ನೇ", "17ನೇ", "18ನೇ ಲೋಕಸಭೆ"], 44, .7, idx=False), (140, ty + 156, 1060, ty + 296)), IB(4, 2), IB(7) + .2))
+O(Text([("ಶಿವಮೊಗ್ಗ ಲೋಕಸಭಾ ಕ್ಷೇತ್ರದ ಸಂಸದರು", "sansb", 48, GOLD)], IB(4), IB(7) - .2, 140, ty))
+O(Text([("ಜನನ: 16 ಆಗಸ್ಟ್ 1973, ಶಿಕಾರಿಪುರ", "sans", 44, CREAM)], IB(4, 1), IB(7) - .2, 140, ty + 84))
+O(Fn(ss_layer(word_row(["15ನೇ", "16ನೇ", "17ನೇ", "18ನೇ ಲೋಕಸಭೆ"], 44, .7, idx=False), (140, ty + 156, 1060, ty + 296)), IB(4, 2), IB(7) - .2))
 
 # in his father's footsteps
-S(Fill("temple", IB(7) - .425, IB(9.5) + .5, (1.0, 1.1), (.5, .4), (.5, .5), focus=.3, xf=.85, tr="dissolve"))
-S(Fill("partymeet", IB(9.5) - .425, 78.4, (1.02, 1.12), (.3, .5), (.5, .5), focus=.3, xf=.85, tr="wipe"))
+S(Fill("temple", IB(7) - .425, IB(9.5) + .5, xf=.85, tr="wipe", view=((.5, .40, 1.0), (.47, .41, .90))))
+S(Fill("partymeet", IB(9.5) - .425, 78.4, xf=.85, tr="slide", view=((.47, .43, .90), (.5, .43, 1.0))))
 O(Grad("bottom", IB(7), 78.0))
 O(Text([("ತಂದೆ ಶ್ರೀ ಬಿ. ಎಸ್. ಯಡಿಯೂರಪ್ಪ ಅವರ ಹಾದಿಯಲ್ಲಿ", "serif2", 60, WHITE)], IB(7, 1), 78.0, 120, 900, anim="wipe", anchor="bl"))
 O(Text([("1993  ·  ಕುವೆಂಪು ವಿಶ್ವವಿದ್ಯಾಲಯ ಸೆನೆಟ್", "sans", 40, GOLD)], IB(8), 78.0, 120, 960, anchor="bl"))
@@ -2051,96 +2022,118 @@ for _sh in (shots, rss_parts[0], intro_parts[0]): settle(_sh)
 
 
 
-def scale_center(im, z):
-    vw, vh = W / z, H / z; x0, y0 = (W - vw) / 2, (H - vh) / 2
-    return im.transform((W, H), Image.AFFINE, (vw / W, 0, x0, 0, vh / H, y0), Image.BILINEAR)
-
-
-@functools.lru_cache(None)
-def dist():
-    y, x = np.mgrid[0:H, 0:W].astype(np.float32); return np.sqrt((x - W / 2) ** 2 + (y - H / 2) ** 2)
-
-
 @functools.lru_cache(None)
 def diag():
     y, x = np.mgrid[0:H, 0:W].astype(np.float32); return (x + .55 * y) / (W + .55 * H)
 
 
-def transition(prev, new, a, kind):
-    """Calm, official transitions: nothing zooms in or out."""
+def tof(im): return np.asarray(im, np.float32)
+def img8(a): return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+def edge_line(out, d, core, glow, k=1.0, col=(255, 205, 116)):
+    """A fine line of gold light where d = 0 (px), with a soft glow round it. It is laid over the picture, not added
+    to it, so it keeps its colour on bright pictures."""
+    m = (np.clip(core / 2 + .5 - np.abs(d), 0, 1) + .34 * np.exp(-(d / glow) ** 2)) * k
+    m = np.clip(m, 0, 1)[..., None]; return out * (1 - m) + np.array(col, np.float32) * m
+
+
+LIN = np.power(np.arange(256, dtype=np.float32) / 255, 2.2)
+INV = (np.power(np.arange(4096, dtype=np.float32) / 4095, 1 / 2.2) * 255).astype(np.float32)
+def fade_mix(prev, new, s):
+    """prev dissolving into new the way film does, by amounts of light: the middle of the fade stays clear, not grey."""
+    return INV[((LIN[np.asarray(prev)] * (1 - s) + LIN[np.asarray(new)] * s) * 4095).astype(np.uint16)]
+
+
+def bloom(x, k, veil=.55):
+    """The picture (0-255) as a burst of warm light passes through the lens: k 0 none, 1 full. Its own bright parts
+    glow outwards and its exposure rises, so it stays a picture instead of sinking under a flat colour."""
+    if k <= .002: return x
+    x = np.clip(x / 255, 0, 1); g = cv2.resize(x * x, (W // 8, H // 8), interpolation=cv2.INTER_AREA)
+    g = cv2.resize(cv2.GaussianBlur(g, (0, 0), 9), (W, H), interpolation=cv2.INTER_LINEAR) * np.array((1.0, .90, .72), np.float32)
+    y = 1 - (1 - x) ** (1 + 2.6 * k) * (1 - np.clip(g * 1.3 * k, 0, 1))
+    y += (np.array((1.0, .965, .90), np.float32) - y) * (veil * k * k)
+    return y * 255
+
+
+def push_in(prev, new, e, blur, axis, sgn):
+    """The new picture pushes in from one side over the old one, which gives way more slowly; both blur along the
+    move, as they would in a camera (blur: px the new one travels while the shutter is open)."""
+    n = W if axis else H; off = n * (1 - e) * sgn; back_ = -n * .35 * e * sgn
+    def moved(im, d, b):
+        q = np.clip(np.arange(n) - int(round(d)), 0, n - 1); a = np.asarray(im); a = a[:, q] if axis else a[q]; b = int(b) | 1
+        return a if b < 3 else cv2.blur(a, (b, 1) if axis else (1, b), borderType=cv2.BORDER_REPLICATE)
+    P, N = moved(prev, back_, blur * .35).astype(np.float32), moved(new, off, blur).astype(np.float32)
+    q = np.arange(n, dtype=np.float32); d = (q - off) if sgn > 0 else (off + n - q)      # px inside the new picture's leading edge
+    d = d[None, :] if axis else d[:, None]; soft = max(1.5, blur * .5)
+    m = np.clip(d / soft + .5, 0, 1); shade = 1 - .34 * np.exp(-np.clip(-d, 0, None) / 70) * (d < 0) * math.sin(math.pi * min(1, e * 1.02))
+    out = P * shade[..., None] * (1 - m[..., None]) + N * m[..., None]
+    return edge_line(out, np.broadcast_to(d, (H, W)), 4 + blur * .05, 9 + blur * .25, .9 * math.sin(math.pi * clamp(e)) ** .4)
+
+
+LOTUS_N = 33
+@functools.lru_cache(3)
+def lotus_plate(i):
+    """Frame i of the 3D lotus that closes and blooms (Blender: vfx_lotus.py): its light (premultiplied) and its cover."""
+    im = np.asarray(Image.open(V + "render/vfx/lotus/%02d.png" % i).convert("RGBA").resize((W, H), Image.LANCZOS), np.float32)
+    al = im[..., 3:] / 255; pm = im[..., :3] * al
+    if al.min() < .999:                                 # smooth the grain where its moving edges are see-through
+        solid = cv2.erode((al[..., 0] > .99).astype(np.float32), np.ones((5, 5), np.uint8))[..., None]
+        pm = pm * solid + cv2.GaussianBlur(pm, (0, 0), 3.2) * (1 - solid)
+        al = al * solid + cv2.GaussianBlur(al, (0, 0), 3.2)[..., None] * (1 - solid)
+    return pm, al
+
+
+def transition(prev, new, a, kind, sh=None):
+    """Calm, official transitions: nothing zooms in or out. sh: the shot coming in (its transition's length, and "at",
+    the point a circle opens from)."""
+    xf = sh.xf if sh else .85; da = 1 / max(1.0, xf * SLOW * FPS)          # how much of the transition one frame is
     if kind == "pullout":    # the old shot shrinks into a framed print and drops onto the new one
         e = eio(a); k = 1 - smooth((a - .72) / .28); out = new.copy()
         if k <= 0: return out
         sc = 1 - .84 * e; w, h = max(2, round(W * sc)), max(2, round(H * sc)); bd = round(12 * e)
-        card = Image.new("RGB", (w + 2 * bd, h + 2 * bd), (246, 238, 222)); card.paste(prev.resize((w, h), Image.BILINEAR), (bd, bd))
+        card = Image.new("RGB", (w + 2 * bd, h + 2 * bd), (246, 238, 222)); card.paste(prev.resize((w, h), Image.LANCZOS), (bd, bd))
         x0, y0 = round(W / 2 - card.width / 2), round(H / 2 + 60 * e - card.height / 2)
         shd = Image.new("L", (W // 4, H // 4), 0)
         ImageDraw.Draw(shd).rectangle(((x0 + 10) // 4, (y0 + 18) // 4, (x0 + card.width + 10) // 4, (y0 + card.height + 18) // 4), fill=int(170 * k * e))
         out.paste((0, 0, 0), (0, 0), shd.filter(ImageFilter.GaussianBlur(4)).resize((W, H), Image.BILINEAR))
         out.paste(card, (x0, y0), Image.new("L", card.size, int(255 * k)))
         return out
-    if kind == "slide":      # parallax push with a gold seam
-        e = eio(a); out = Image.new("RGB", (W, H)); xn = round(W * (1 - e))
-        out.paste(prev, (round(-W * .35 * e), 0)); out.paste(new, (xn, 0))
-        ImageDraw.Draw(out).rectangle((xn - 3, 0, xn + 3, H), fill=GOLD); return out
-    if kind == "wipe":       # diagonal reveal with a glowing edge
-        e = eio(a); d = diag(); edge = -.08 + 1.16 * e
-        m = np.clip((edge - d) / .05, 0, 1)[..., None]
-        out = np.asarray(prev, np.float32) * (1 - m) + np.asarray(new, np.float32) * m
-        out += np.exp(-((d - edge) / .012) ** 2)[..., None] * np.array((255, 190, 90), np.float32) * .8
-        return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+    if kind in ("slide", "slideback", "rise"):   # the new shot pushes in from the right, the left or below
+        ax, sgn = (1, -1) if kind == "slideback" else (1, 1) if kind == "slide" else (0, 1)
+        speed = (eio(a + da / 2) - eio(a - da / 2)) * (W if ax else H)
+        return img8(push_in(prev, new, eio(a), .5 * speed, ax, sgn))
+    if kind == "wipe":       # a fine line of gold light crosses on the diagonal; the new shot is behind it, over the old one
+        e = eio(a); d = (diag() - (-.06 + 1.12 * e)) * (W + .55 * H) / math.hypot(1, .55)      # px ahead of the line
+        m = np.clip(.5 - d / 2, 0, 1)[..., None]; shade = (1 - .32 * np.exp(-np.clip(d, 0, None) / 60))[..., None]
+        return img8(edge_line(tof(prev) * shade * (1 - m) + tof(new) * m, d, 3.0, 20))
     if kind == "door":       # 3D page turn: the old shot swings away on a hinge at its left edge, the new one is behind it
         return door_turn(prev, new, eio(a))
-    if kind == "iris":       # circle opens from the centre with a gold ring
-        e = eio(a); r = e * 1150; dd = dist()
-        m = np.clip((r - dd) / 18, 0, 1)[..., None]
-        out = np.asarray(prev, np.float32) * (1 - m) + np.asarray(new, np.float32) * m
-        out += np.exp(-((dd - r) / 7) ** 2)[..., None] * np.array((255, 196, 90), np.float32) * .95 * (1 - e * .6)
-        return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
-    if kind == "lotus":      # the new shot opens out of a growing lotus, with a gold rim
-        e = eio(a); sz = round(lerp(30, 5200, e ** 1.6))
-        if sz >= 5000: return new
-        m = Image.new("L", (W, H), 0); lm = lotus_mask(sz); comp_l(m, lm, W / 2 - lm.width / 2, H * .56 - lm.height * .62)
-        out = Image.composite(new, prev, m)
-        rim = np.clip(np.asarray(m.resize((W // 4, H // 4), Image.BILINEAR).filter(ImageFilter.GaussianBlur(3)), np.float32) / 255 * 2 -
-                      np.asarray(m.resize((W // 4, H // 4), Image.BILINEAR), np.float32) / 255 * 1.6, 0, 1)
-        o = np.asarray(out, np.float32) + np.asarray(Image.fromarray((rim * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR), np.float32)[..., None] / 255 * np.array((255, 196, 90), np.float32) * (1 - e * .5)
-        return Image.fromarray(np.clip(o, 0, 255).astype(np.uint8))
+    if kind == "iris":       # a circle with a fine gold edge opens from the subject
+        e = eio(a); x0, y0 = getattr(sh, "at", None) or (W / 2, H / 2); dd = dist_from(x0, y0)
+        r = e * (dd.max() + 30) - 8; d = dd - r; m = np.clip(.5 - d / 3, 0, 1)[..., None]
+        shade = (1 - .30 * np.exp(-np.clip(d, 0, None) / 55) * clamp(a * 6))[..., None]
+        return img8(edge_line(tof(prev) * shade * (1 - m) + tof(new) * m, d, 4.0, 22, clamp(a * 8) * (1 - .5 * e)))
+    if kind == "lotus":      # a 3D lotus closes over the old shot and blooms open on the new one
+        pm, al = lotus_plate(int(round(clamp(a) * (LOTUS_N - 1)))); base = tof(prev if a < .5 else new)
+        if al.min() < .999:                              # its petals throw a soft shadow on the shot under them
+            sd = cv2.GaussianBlur(cv2.resize(al, (W // 8, H // 8), interpolation=cv2.INTER_AREA), (0, 0), 7)
+            base = base * (1 - .42 * cv2.resize(sd, (W, H), interpolation=cv2.INTER_LINEAR))[..., None]
+        return img8(base * (1 - al) + pm)
     if kind == "streak":     # a line of light opens into a slit that grows over the frame
-        e = eio(a); hh = H / 2 * clamp(e * 1.1); y = np.arange(H, dtype=np.float32)[:, None, None]
-        m = np.clip((hh - np.abs(y - H / 2)) / 6, 0, 1)
-        out = np.asarray(prev, np.float32) * (1 - m) * (1 - .55 * e) + np.asarray(new, np.float32) * m
-        edge = np.exp(-((np.abs(y - H / 2) - hh) / 5) ** 2) * (1 - e * .7)
-        x = np.arange(W, dtype=np.float32)[None, :, None]; core = np.exp(-np.abs(x - W / 2) / 700)
-        out += edge * core * np.array((255, 222, 170), np.float32) * 1.2
-        return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
-    if kind == "flash":      # a dip through warm light (the picture itself holds still)
-        if a < .5: k = smooth(a / .5); out = np.asarray(prev, np.float32)
-        else: k = 1 - smooth((a - .5) / .5); out = np.asarray(new, np.float32)
-        out = out + (np.array((255, 236, 200), np.float32) - out) * (k * .85)
-        return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
-    if kind == "glow":       # dissolve through a soft warm bloom
-        out = np.asarray(Image.blend(prev, new, smooth(a)), np.float32)
-        out = out + (np.array((255, 226, 180), np.float32) - out) * (.42 * math.sin(math.pi * a) ** 2)
-        return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
-    return Image.blend(prev, new, smooth(a))        # "dissolve"
-
-@functools.lru_cache(None)
-def lotus_shape():
-    """The lotus (petals and leaves) as a white silhouette, 1000 px tall, for the lotus transition."""
-    return lotus(1000).getchannel("A")
+        e = eio(a); hh = H / 2 * clamp(e * 1.1); y = np.abs(np.arange(H, dtype=np.float32)[:, None, None] - H / 2)
+        m = np.clip((hh - y) / 6, 0, 1); out = tof(prev) * (1 - m) * (1 - .55 * e) + tof(new) * m
+        x = np.arange(W, dtype=np.float32)[None, :, None]
+        k = np.clip((np.exp(-((y - hh) / 3) ** 2) + .4 * np.exp(-((y - hh) / 16) ** 2)) * np.exp(-np.abs(x - W / 2) / 760) * (1 - e * .6), 0, 1)
+        return img8(out * (1 - k) + np.array((255, 226, 170), np.float32) * k)
+    if kind == "flash":      # a burst of warm light through the lens; the picture changes inside it and holds still
+        return img8(bloom(fade_mix(prev, new, smooth((a - .32) / .36)), smooth(a / .5) if a < .5 else 1 - smooth((a - .5) / .5), .62))
+    if kind == "glow":       # a dissolve through a soft glow
+        return img8(bloom(fade_mix(prev, new, smooth(a)), .5 * math.sin(math.pi * clamp(a)) ** 2, .2))
+    return img8(fade_mix(prev, new, smooth(a)))      # "dissolve"
 
 
-def lotus_mask(sz):
-    m = lotus_shape(); return m.resize((max(1, round(m.width * sz / m.height)), max(1, sz)), Image.BILINEAR)
-
-
-def comp_l(dst, src, x, y):
-    """paste an L mask that may hang off the frame (max with what is there)."""
-    x, y = round(x), round(y); sx0, sy0 = max(0, -x), max(0, -y)
-    x1, y1 = min(dst.width, x + src.width), min(dst.height, y + src.height)
-    if x1 <= x + sx0 or y1 <= y + sy0: return
-    dst.paste(src.crop((sx0, sy0, x1 - x, y1 - y)), (x + sx0, y + sy0))
+@functools.lru_cache(8)
+def dist_from(x0, y0):
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32); return np.hypot(x - x0, y - y0)
 
 
 @functools.lru_cache(None)
@@ -2182,8 +2175,8 @@ def line_wipe(old, new, a):
 
 
 # Cuts made as an orange line wipe (written time of the cut, length): the old scene holds its last frame while the line
-# sweeps across and the new one plays behind it. Into the journey (the end of the RSS section) and out of it (beat 22).
-LINE_WIPES = [(INS_AT + INS, .7), (NM_CUT + SH, .7)]
+# sweeps across and the new one plays behind it. Into the RSS section, from it into the journey, and out of that (beat 22).
+LINE_WIPES = [(INS_AT, .7), (INS_AT + INS, .7), (NM_CUT + SH, .7)]
 @functools.lru_cache(4)
 def held(t): return render_plain(t)
 
@@ -2208,7 +2201,7 @@ def render_t(t, shots, overlays, lights):
     img = act[0].render(t) if act else Image.new("RGB", (W, H))
     for s in act[1:]:
         a = clamp((t - s.t0) / s.xf) if s.xf > 0 else 1
-        img = transition(img, s.render(t), a, s.tr) if a < 1 else s.render(t)
+        img = transition(img, s.render(t), a, s.tr, s) if a < 1 else s.render(t)
     vk = 1.0                                   # light pages (devfilm) are not vignetted
     if act and getattr(act[-1], "bright", False) or (len(act) > 1 and getattr(act[-2], "bright", False)):
         top = act[-1]; a_ = clamp((t - top.t0) / top.xf) if top.xf > 0 else 1

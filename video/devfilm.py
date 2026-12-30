@@ -137,7 +137,61 @@ def push(src, z, px=.5, py=.5, size=(W, H)):
     """A view into src zoomed by z (>= 1) about (px, py), returned at size."""
     sw, sh = src.size; vw, vh = sw / z, sh / z
     cx = (sw - vw) * px + vw / 2; cy = (sh - vh) * py + vh / 2; k = vw / size[0]
-    return src.transform(size, Image.AFFINE, (k, 0, cx - k * size[0] / 2, 0, vh / size[1], cy - vh / 2), Image.BILINEAR)
+    return src.transform(size, Image.AFFINE, (k, 0, cx - k * size[0] / 2, 0, vh / size[1], cy - vh / 2), Image.BICUBIC)
+
+
+def view(src, u, a, b, size=(W, H)):
+    """The camera: a level move over src from the view a to the view b, each (centre x, centre y, width) as fractions of
+    src. The width changes by the same factor every moment and the centre keeps pace with it, so the move holds one
+    steady speed: it never starts, stops or lurches while the shot is on screen."""
+    sw, sh = src.size; w = a[2] * (b[2] / a[2]) ** u
+    k = (w - a[2]) / (b[2] - a[2]) if abs(b[2] - a[2]) > 1e-4 else u
+    vw = w * sw; vh = vw * size[1] / size[0]
+    cx = max(vw / 2, min(sw - vw / 2, lerp(a[0], b[0], k) * sw)); cy = max(vh / 2, min(sh - vh / 2, lerp(a[1], b[1], k) * sh))
+    f = vw / size[0]
+    return src.transform(size, Image.AFFINE, (f, 0, cx - vw / 2, 0, f, cy - vh / 2), Image.BICUBIC)
+
+
+@functools.lru_cache(6)
+def view_src(name, w):
+    """The whole photo at w px across: the size at which the tightest view of a move fills the frame."""
+    im = photo(name); return im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+
+
+def photo_view(name, u, a, b, size=(W, H)):
+    return view(view_src(name, round(size[0] / min(a[2], b[2]))), u, a, b, size)
+
+
+def glide(src, u, z0, z1, p0, p1, size=(W, H)):
+    """The same steady move, given as zooms (1 = the whole of src, already at the frame's shape) and where the view
+    sits in the free play at each end (0-1 across, 0-1 down)."""
+    v = lambda z, p: (p[0] * (1 - 1 / z) + .5 / z, p[1] * (1 - 1 / z) + .5 / z, 1 / z)
+    return view(src, u, v(z0, p0), v(z1, p1), size)
+
+
+def place(dst, card, cx, cy, s=1.0, rot=0.0, ay=0.0, ax=0.0, alpha=1.0, f=1600.0):
+    """Draw card (RGBA) on dst centred at (cx, cy), scaled by s, turned by rot degrees and tilted in 3D by ay and ax
+    (radians, about its vertical and horizontal axes). It is resampled once, at fractions of a pixel, so slow moves
+    glide; a tilted card catches the light from the front left."""
+    if alpha <= 0: return
+    w, h = card.size; pts = []; c0, s0 = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    cy_, sy_, cx_, sx_ = math.cos(ay), math.sin(ay), math.cos(ax), math.sin(ax)
+    for x, y in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)):
+        x, y = (x * c0 + y * s0) * s, (-x * s0 + y * c0) * s
+        X, Z = x * cy_, x * sy_; Y, Z = y * cx_ - Z * sx_, y * sx_ + Z * cx_
+        k = f / (f + Z); pts.append((cx + X * k, cy + Y * k))
+    x0, y0 = max(0, math.floor(min(p[0] for p in pts))), max(0, math.floor(min(p[1] for p in pts)))
+    x1, y1 = min(dst.width, math.ceil(max(p[0] for p in pts))), min(dst.height, math.ceil(max(p[1] for p in pts)))
+    if x1 <= x0 or y1 <= y0: return
+    if abs(ay) > .01 or abs(ax) > .01:
+        a = np.asarray(card, np.float32).copy(); xs = np.linspace(-1, 1, w, dtype=np.float32)[None, :, None]
+        light = 1 - .42 * math.sin(ay) * xs - .15 * abs(math.sin(ax)); gx = -.9 * math.sin(ay) * 2.2      # a glint follows the turn
+        a[..., :3] = np.clip(a[..., :3] * light + np.exp(-((xs - gx) / .22) ** 2) * 70 * min(1, abs(ay) * 3), 0, 255)
+        card = Image.fromarray(a.astype(np.uint8), "RGBA")
+    co = _persp([(0, 0), (w, 0), (w, h), (0, h)], [(px - x0, py - y0) for px, py in pts])
+    out = card.transform((x1 - x0, y1 - y0), Image.PERSPECTIVE, co, Image.BICUBIC)
+    if alpha < .999: out.putalpha(out.getchannel("A").point(lambda v: int(v * alpha)))
+    dst.alpha_composite(out, (x0, y0))
 
 
 @functools.lru_cache(64)
@@ -156,12 +210,8 @@ def paste_print(img, name, cx, cy, maxw, maxh, lt, t0=0.0, rot=-1.5, drift=(-14,
     e = ease((lt - t0) / .9)
     if e <= 0: return
     p = framed(name, maxw, maxh); u = clamp(lt / dur)
-    s = lerp(.94, 1.0, e) * lerp(1.0, 1.03, u)
-    p = p.resize((max(2, round(p.width * s)), max(2, round(p.height * s))), Image.BICUBIC)
-    p = p.rotate(rot * (1 - .4 * e) + 2.5 * (1 - e), Image.BICUBIC, expand=True)
-    if e < .999: p.putalpha(p.getchannel("A").point(lambda v: int(v * e)))
-    x = cx - p.width / 2 + drift[0] * u; y = cy - p.height / 2 + drift[1] * u + 50 * (1 - e)
-    img.alpha_composite(p, (int(x), int(y)))
+    place(img, p, cx + drift[0] * u, cy + drift[1] * u + 50 * (1 - e), lerp(.94, 1.0, e) * lerp(1.0, 1.03, u),
+          rot * (1 - .4 * e) + 2.5 * (1 - e), alpha=e)
 
 
 @functools.lru_cache(None)
@@ -191,7 +241,7 @@ class Shot:
     """t0, t1 are main-timeline times; lt (local time) inside render is in film seconds."""
     bright = False
     def __init__(self, t0, t1, xf=.6, tr="dissolve"):
-        self.t0, self.t1, self.xf, self.tr, self.roll = t0, t1, xf, tr, (0, 0)
+        self.t0, self.t1, self.xf, self.tr = t0, t1, xf, tr
     def lt(self, t): return (t - self.t0) * SLOW
     @property
     def dur(self): return (self.t1 - self.t0) * SLOW
@@ -379,9 +429,8 @@ class Raaganna(Shot):
 
     def crowd(self, lt, blur=9):
         z = 1 + .06 * (.5 - .5 * math.cos(lt / 5 * math.pi * 2)); w, h = 600 / z, 400 / z; cx, cy = 700 + 6 * lt, 270
-        im = _crowd().crop((int(cx - w / 2), int(cy - h / 2), int(cx + w / 2), int(cy + h / 2)))
-        sc = max(W / im.width, H / im.height); im = im.resize((int(im.width * sc) + 1, int(im.height * sc) + 1), Image.BILINEAR)
-        im = im.crop(((im.width - W) // 2, (im.height - H) // 2, (im.width - W) // 2 + W, (im.height - H) // 2 + H)).filter(ImageFilter.GaussianBlur(blur))
+        k = min(w / W, h / H)
+        im = _crowd().transform((W, H), Image.AFFINE, (k, 0, cx - k * W / 2, 0, k, cy - k * H / 2), Image.BICUBIC).filter(ImageFilter.GaussianBlur(blur))
         a = np.asarray(im).astype(np.float32) * _crowd_grade()
         return a + gauss(1250, 420, 330)[..., None] * (95 * ease(lt / 1.0)) * np.array([255, 140, 40], np.float32) / 255
 
@@ -843,7 +892,7 @@ def sym_mask(kind, px, solid=False):
     """A symbol as a px x px mask: "station" (a station building with its clock tower, and its track), "plane" (an
     airliner taking off, over its runway), "riverwall" (a river's stone retaining wall with a railed walk, lamps and
     a tree on top, and the river in front), "parking" (a multi-level car park with cars on its decks, and its P sign),
-    "park" (a tree and a bench), "bicycle", "depot"
+    "park" (a tree and a bench), "bicycle", "campus" (a university), "mill" (a paper mill and a tree), "mortar", "flask", "cap", "depot"
     (a train in its shed) or "ring" (a ring road where three roads meet, round a station). The solid version, for
     the 3D model, leaves out the station's track (the model lies it on the floor) and the ring's lane marks (painted on)."""
     K = K8; m = Image.new("L", (100 * K, 100 * K), 0); d = ImageDraw.Draw(m)
@@ -963,6 +1012,32 @@ def sym_mask(kind, px, solid=False):
         d.ellipse(E(44, 59, 54, 69), fill=255)                                                 # the chainring
         d.line(P([(42, 38), (40, 29)]), fill=255, width=int(3.4 * K)); d.rounded_rectangle(E(31, 26, 48, 31), radius=2.5 * K, fill=255)   # saddle
         d.line(P([(70, 38), (68, 27)]), fill=255, width=int(3.4 * K)); d.rounded_rectangle(E(62, 24, 76, 28.5), radius=2 * K, fill=255)  # handlebar
+    elif kind == "campus":                                                                     # a university: columns, pediment and flag
+        d.rectangle(E(5, 82, 95, 87), fill=255); d.rectangle(E(9, 77, 91, 82.5), fill=255)     # its steps
+        for x in (15, 27.6, 40.2, 54.8, 67.4, 80):                                             # the columns
+            d.rectangle(E(x, 47, x + 5, 78), fill=255); d.rectangle(E(x - 1.2, 45.5, x + 6.2, 49), fill=255)
+        d.rectangle(E(10, 40, 90, 46), fill=255); d.polygon(P([(7, 40.5), (50, 19), (93, 40.5)]), fill=255)
+        d.ellipse(E(45.5, 27.5, 54.5, 36.5), fill=0)                                           # a round window
+        d.rectangle(E(49.1, 4, 50.9, 21), fill=255); d.polygon(P([(50.5, 4), (63, 7.6), (50.5, 11.5)]), fill=255)
+    elif kind == "mill":                                                                       # a paper mill, still, with a tree beside it
+        d.rectangle(E(2, 84, 98, 88), fill=255)
+        d.polygon(P([(6, 85), (6, 52), (22, 39), (22, 52), (38, 39), (38, 52), (54, 39), (54, 85)]), fill=255)   # its saw-tooth roof
+        for x in (10.5, 26.5, 42.5): d.rectangle(E(x, 60, x + 7.5, 70), fill=0)                 # windows
+        d.polygon(P([(58.5, 85), (60.5, 13), (68.5, 13), (70.5, 85)]), fill=255); d.rectangle(E(58.8, 10, 70.2, 14.5), fill=255)  # the chimney
+        d.ellipse(E(74, 44, 97, 70), fill=255); d.rectangle(E(83.9, 66, 87.1, 85), fill=255)     # the tree
+        d.polygon(P([(85.5, 77), (78.5, 69.5), (80.5, 68), (86, 73)]), fill=255)
+    elif kind == "mortar":                                                                     # Ayush: a mortar, its pestle and a leaf
+        d.rounded_rectangle(E(12, 44, 82, 52), radius=3 * K, fill=255)
+        d.polygon(P([(18, 51), (76, 51), (69, 74), (58, 82), (36, 82), (25, 74)]), fill=255)
+        d.rounded_rectangle(E(30, 82, 64, 90), radius=2 * K, fill=255)
+        d.line(P([(52, 45), (72, 12)]), fill=255, width=int(8 * K)); d.ellipse(E(66.5, 5.5, 78.5, 17.5), fill=255)
+        d.polygon(P([(31, 45), (15, 34), (12, 15), (28, 21), (35, 34)]), fill=255); d.line(P([(33, 44), (18, 21)]), fill=0, width=int(1.8 * K))
+    elif kind == "flask":                                                                      # science: a flask with bubbles
+        d.rounded_rectangle(E(36, 6, 64, 14), radius=3 * K, fill=255); d.rectangle(E(42, 12, 58, 40), fill=255)
+        d.polygon(P([(42, 38), (58, 38), (85, 82), (81, 91), (19, 91), (15, 82)]), fill=255)
+        d.line(P([(28, 66), (72, 66)]), fill=0, width=int(3 * K))
+        for x, y, r in ((40, 78, 4.2), (56, 75, 5.4), (64, 85, 3.4)): d.ellipse(E(x - r, y - r, x + r, y + r), fill=0)
+    elif kind == "cap": m = glyph("edu", 100 * K)                                             # colleges: a graduation cap
     if kind in SEA and not solid:                                                              # water under it (the model has waves)
         for yy in (86, 93):
             d.line([(x * K, (yy + 1.7 * math.sin(x / 3.6)) * K) for x in np.arange(4, 96.5, .5)], fill=255, width=int(2.2 * K))
@@ -1071,7 +1146,7 @@ def sym_bg_light():
 _R2 = np.random.default_rng(31)
 SYM_GLINT = [(_R2.uniform(-380, 380), _R2.uniform(-300, 260), _R2.uniform(0, 6.28), _R2.uniform(2.0, 3.6)) for _ in range(9)]
 SYM_FLOOR = {"station": -.54, "depot": -.9, "ring": -1.0, "boat": -.56, "berth": -.6, "plane": -.86, "riverwall": -.6,
-             "parking": -.72, "park": -.78, "bicycle": -.62}   # the plane flies above its shadow      # where each model's foot is (y, in model units)
+             "parking": -.72, "park": -.78, "bicycle": -.62, "campus": -.74, "mill": -.76}   # the plane flies above its shadow      # where each model's foot is (y, in model units)
 SYM_SEGS = ((0.0, 3.4), (4.1, 5.5), (6.2, 99.0))             # when each of a page's symbols holds the stage (film s)
 SYM_REST = ((-.44, -.12), (-.38, .06), (-.30, .16))          # and how it turns while it does
 FLIP = .7
@@ -1302,8 +1377,8 @@ class TempleIntro(Shot):
         R = R.filter(ImageFilter.GaussianBlur(8)).resize((W, H), Image.BILINEAR)
         img.alpha_composite(Image.merge("RGBA", [Image.new("L", (W, H), c) for c in (255, 214, 140)] + [R]))
         img.alpha_composite(mandala(lt, ease(lt / 2.0), 1400, 470))
-        if lt > .6:
-            u = ease((lt - .6) / 1.1); p = _namaste(); h = p.height; al = p.getchannel("A")
+        if lt > .45:
+            u = ease((lt - .45) / 1.1); p = _namaste(); h = p.height; al = p.getchannel("A")
             sh = Image.new("RGBA", (W, H)); sh.paste((70, 40, 10, int(70 * u)), (1400 - p.width // 2 + 18, H - h + 30), al.filter(ImageFilter.GaussianBlur(14)))
             img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
             Pp = Image.new("RGBA", (W, H)); Pp.paste(p, (1400 - p.width // 2, H - h + int((1 - u) * 60) + 20), p)
@@ -1316,15 +1391,13 @@ class TempleIntro(Shot):
         rise(img, T1, "serif", 132 if LANG == "kn" else 140, MAROON, 130, 390, lt, 1.9, .7, dist=30)
         rise(img, T2, "serif2", 62, DEEP, 140, 575 if LANG == "kn" else 580, lt, 2.6, .7)
         if lt > 1.0: img = petals(img, lt, 5, 26, (0, 1100))
-        z = 1 + .035 * eio(lt / self.dur)
-        return push(img.convert("RGB"), z, .62, .45)
+        return push(img.convert("RGB"), 1.035 ** clamp(lt / self.dur), .62, .45)
 
 
 class Blessing(Shot):
     WORDS = "ಶ್ರೀ ಸಿಗಂದೂರು ಚೌಡೇಶ್ವರಿ ಅಮ್ಮನವರ ಆಶೀರ್ವಾದದೊಂದಿಗೆ".split()
     def render(self, t):
-        lt = self.lt(t); z = 1.0 + .05 * ease(lt / self.dur)
-        img = push(photo("n-blessing"), z, .5 + .06 * lt / self.dur, .5 - .04 * lt / self.dur).convert("RGBA")
+        lt = self.lt(t); img = glide(photo("n-blessing"), clamp(lt / self.dur), 1.0, 1.06, (.5, .5), (.56, .46)).convert("RGBA")
         fl = 1 - ease(lt / .8)
         if fl > 0: img.alpha_composite(Image.new("RGBA", (W, H), (255, 236, 190, int(255 * fl))))
         k = .25 + .06 * math.sin(lt * 9) + .04 * math.sin(lt * 17)
@@ -1378,23 +1451,23 @@ def wide_photo(img, name, hf, fade, u):
     """A group photo at nearly the full height of a light page, its right edge on the frame's right edge, so the
     people standing at that edge stay in the picture; it fades into the page on the left (fade: x where it starts
     and where it is solid) and softly at its top, and grows slowly about the bottom right corner."""
-    z = lerp(1.0, 1.04, eio(u)); base = _wide_base(name, round(H * hf * 1.04))
-    ph_ = round(H * hf * z); pw = round(base.width * ph_ / base.height)
-    ph = base.resize((pw, ph_), Image.BICUBIC); x0, y0 = W - pw, H - ph_
-    xs = np.arange(x0, W, dtype=np.float32); ys = np.arange(y0, H, dtype=np.float32)
-    ax = np.clip((xs - fade[0]) / (fade[1] - fade[0]), 0, 1) ** 1.6
-    ay = np.clip((ys - y0) / 120.0, 0, 1) ** 1.3
-    m = Image.fromarray((ay[:, None] * ax[None, :] * 255).astype(np.uint8), "L")
-    img.paste(ph, (x0, y0), m)
+    z = 1.04 ** u; base = _wide_base(name, round(H * hf * 1.04)); k = base.height / (H * hf * z); y0 = H - H * hf * z
+    ph = base.transform((W, H), Image.AFFINE, (k, 0, base.width - W * k, 0, k, base.height - H * k), Image.BICUBIC)
+    ax = np.clip((np.arange(W, dtype=np.float32) - fade[0]) / (fade[1] - fade[0]), 0, 1) ** 1.6
+    ay = np.clip((np.arange(H, dtype=np.float32) - y0) / 120.0, 0, 1) ** 1.3
+    img.paste(ph, (0, 0), Image.fromarray((ay[:, None] * ax[None, :] * 255).astype(np.uint8), "L"))
 
 
 @functools.lru_cache(None)
-def dark_grad(side):
+def dark_grad(side, y0=700):
+    """The shade under a dark page's text: from the left or right, or from just above the text block (y0, its top) when
+    the text runs along the bottom, so the faces above it stay clear; and a soft corner under the chapter line."""
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     if side == "left": a = .14 + .82 * np.clip(1 - xx / (W * .74), 0, 1) ** 1.05
     elif side == "right": a = .14 + .82 * np.clip((xx - W * .26) / (W * .74), 0, 1) ** 1.05
-    else: a = .1 + .86 * np.clip((yy - H * .38) / (H * .62), 0, 1) ** 1.0
-    a = np.maximum(a, np.clip((140 - yy) / 140, 0, 1) * .45)       # a little shade under the chapter line at the top
+    else:
+        q = np.clip((yy - (y0 - 175)) / 235, 0, 1); a = .04 + .58 * q * q * (3 - 2 * q) + .30 * np.clip((yy - y0) / (H - y0), 0, 1)
+    a = np.maximum(a, .68 * np.clip(1 - np.hypot(xx / 1060, yy / 370), 0, 1) ** .72)
     g = np.zeros((H, W, 4), np.uint8); g[..., :3] = (10, 14, 32); g[..., 3] = (a * 255).astype(np.uint8)
     return Image.fromarray(g, "RGBA")
 
@@ -1733,14 +1806,35 @@ def top_veil():
     v = Image.new("RGBA", (W, H), SNOW + (0,)); v.putalpha(Image.fromarray(m, "L")); return v
 
 
+# How the camera moves over a page's photo when the page does not say (zoom and place at the start, then at the end):
+# in or out, and from either side, turn by turn.
+MOVES = [((1.02, (.35, .55)), (1.11, (.6, .45))), ((1.11, (.6, .5)), (1.02, (.4, .5))),
+         ((1.02, (.65, .5)), (1.11, (.4, .5))), ((1.11, (.4, .45)), (1.02, (.6, .55)))]
+
+
 class Page(Shot):
     """One fact. it: dict(mode "light"/"dark", pic, print (small photo shown as a framed print), side, fx, fy,
-    kick, big (prefix, value, suffix, decimals[, from]) or title, cap, lines, glyph; or panel (kind, spec): a graph
-    ("stems") or bars on one scale ("hbars") drawn on the right instead of a photo, with pic as a blurred backdrop, and
-    rows (figure, text) under the text)."""
-    def __init__(self, t0, t1, it, chap, num, tr, xf=.85):
-        super().__init__(t0, t1, xf, tr); self.it, self.chap, self.num = it, chap, num
-        self.bright = it["mode"] == "light"
+    view (the camera's start and end on the photo: see view()), kick, big (prefix, value, suffix, decimals[, from]) or
+    title, cap, lines; or sym (3D models instead of a photo); or panel (kind, spec): a graph ("stems") or bars on one
+    scale ("hbars") drawn on the right instead of a photo, with pic as a blurred backdrop, and rows (figure, text) under
+    the text). i: the page's place in its chapter; nx, set by the compositor: the shot that follows."""
+    nx = None
+    def __init__(self, t0, t1, it, chap, num, tr, xf=.85, i=0):
+        super().__init__(t0, t1, xf, tr); self.it, self.chap, self.num, self.i = it, chap, num, i
+        self.bright = it["mode"] == "light"; self.move = MOVES[(3 * num + i) % 4]
+        self.at = (1440, 560) if self.bright or it.get("sym") or it.get("panel") else (1180, 520)      # where a circle opens from
+    def text_k(self, t):
+        """1, falling to 0 as the next shot starts to dissolve in, so the two pages' words are never read through each other."""
+        q = self.nx; return 1.0 if q is None or q.tr not in ("dissolve", "glow") else 1 - eio((t - q.t0) / q.xf / .36)
+    def photo_(self, u, size=(W, H)):
+        """The page's photo under its camera move."""
+        it = self.it
+        if it.get("view"): return photo_view(it["pic"], u, *it["view"], size)
+        k = 1.15 if size[0] == W else 1.12; src = cover(it["pic"], round(size[0] * k), round(size[1] * k), it.get("fx", .5), it.get("fy", .5))
+        (z0, p0), (z1, p1) = self.move
+        if not it.get("pan", 1): z0, z1, p0, p1 = (1.0, 1.08, (.5, .55), (.5, .45)) if z1 > z0 else (1.08, 1.0, (.5, .45), (.5, .55))
+        elif size[0] != W: z0, z1 = (1.0, 1.08) if z1 > z0 else (1.08, 1.0)
+        return glide(src, u, z0, z1, p0, p1, size)
     def render(self, t):
         lt = self.lt(t); it = self.it; u = clamp(lt / max(self.dur, 1))
         light = self.bright; side = it.get("side", "left")
@@ -1752,44 +1846,37 @@ class Page(Shot):
                     bgp = cover(it["pic"], W - PX, H, it.get("fx", .5), it.get("fy", .5), blur=40)
                     bgp = Image.blend(bgp, Image.new("RGB", bgp.size, SNOW), .72)
                     img.paste(bgp, (PX, 0), fade_mask(W - PX, H))
-            elif it.get("glyph"):
-                g = glyph(it["glyph"], 520); e = ease((lt - .2) / 1.0)
-                Lr = Image.new("RGBA", (W, H)); Lr.paste(NAVY2 + (int(255 * e * .9),), (1080, 260), g); img.alpha_composite(Lr)
             elif it.get("print"):
                 bgp = cover(it["pic"], W - PX, H, .5, .5, blur=40)
                 bgp = Image.blend(bgp, Image.new("RGB", bgp.size, SNOW), .55)
                 img.paste(bgp, (PX, 0), fade_mask(W - PX, H))
-                paste_print(img, it["pic"], 1350, 540, 880, 780, lt, .15, dur=self.dur)
+                paste_print(img, it["pic"], 1384, 540, 880, 780, lt, .15, dur=self.dur)
             elif it.get("wide"):
                 wide_photo(img, it["pic"], it["wide"], it.get("fade", (700, 940)), u)
             elif it.get("roll"):                             # the photo across the full width at its own height; the text in a band under it
                 rf = roll_frame(it["pic"], lt, self.dur); img.paste(rf, (0, 0), roll_mask(rf.height)); img.alpha_composite(top_veil())
             else:
-                src = cover(it["pic"], round((W - PX) * 1.12), round(H * 1.12), it.get("fx", .5), it.get("fy", .5))
-                ph = push(src, lerp(1.0, 1.07, eio(u)), .5, .5, (W - PX, H))
-                img.paste(ph, (PX, 0), fade_mask(W - PX, H))
+                img.paste(self.photo_(u, (W - PX, H)), (PX, 0), fade_mask(W - PX, H))
         else:
+            shade = dark_grad(side, self.layout[0] // 10 * 10) if side == "bottom" else dark_grad(side)
             if it.get("sym"):
                 img = sym_stage(it.get("models") or it.get("icons") or [it["sym"]], lt, self.dur)
             elif it.get("panel"):
                 img = Image.blend(cover(it["pic"], W, H, it.get("fx", .5), it.get("fy", .5), blur=50), Image.new("RGB", (W, H), NAVY), .62).convert("RGBA")
-                img.alpha_composite(dark_grad(side))
+                img.alpha_composite(shade)
                 img = add_glow(img, 1430, 520, 420, (60, 80, 140), .35)
             elif it.get("print"):
                 img = Image.blend(cover(it["pic"], W, H, .5, .5, blur=50), Image.new("RGB", (W, H), NAVY), .55).convert("RGBA")
-                img.alpha_composite(dark_grad(side))
+                img.alpha_composite(shade)
                 paste_print(img, it["pic"], 1330 if side == "left" else 590, 520, 900, 760, lt, .15, dur=self.dur)
             elif it.get("dolly"):
-                img = dolly_frame(it["pic"], lt, self.dur); img.alpha_composite(dark_grad(side))
+                img = dolly_frame(it["pic"], lt, self.dur); img.alpha_composite(shade)
             else:
-                src = cover(it["pic"], round(W * 1.15), round(H * 1.15), it.get("fx", .5), it.get("fy", .5))
-                z = lerp(1.0, 1.10, eio(u)); px = lerp(.4, .6, u) if it.get("pan", 1) else .5
-                img = push(src, z, px, lerp(.55, .45, u)).convert("RGBA")
+                img = self.photo_(u).convert("RGBA")
                 w2 = eio((lt - .45 * self.dur) / .9) if it.get("pic2") else 0
                 if w2 > 0:                                   # halfway, a second photo of the same moment wipes in from the right behind a gold seam
                     s2 = cover(it["pic2"], round(W * 1.15), round(H * 1.15), it.get("fx2", .5), it.get("fy2", .5))
-                    u2 = clamp((lt - .45 * self.dur) / (.55 * self.dur))
-                    p2 = push(s2, lerp(1.0, 1.06, eio(u2)), .5, lerp(.52, .46, u2)).convert("RGBA")
+                    p2 = glide(s2, clamp((lt - .45 * self.dur) / (.55 * self.dur)), 1.0, 1.06, (.5, .54), (.5, .46)).convert("RGBA")
                     if w2 < 1:
                         xb = lerp(W + 40, -40, w2)
                         m2 = np.clip((np.arange(W, dtype=np.float32) - xb) / 36 + .5, 0, 1)
@@ -1800,10 +1887,19 @@ class Page(Shot):
                         dg = ImageDraw.Draw(G2); dg.rectangle((78, 0, 81, H), fill=GOLD + (int(235 * k2),))
                         img.alpha_composite(G2, (sx - 80, 0)) if -80 < sx < W + 80 else None
                     else: img = p2
-                img.alpha_composite(dark_grad(side))
+                img.alpha_composite(shade)
+        if it.get("roll"): self.strip(img, lt); return img.convert("RGB")
+        self.tag(img, lt if self.i == 0 else 9.0, light)
+        k = self.text_k(t); base = img.copy() if k < 1 else None
         if it.get("panel"): img = PANELS[it["panel"][0]](img, lt, it["panel"][1], light, self.dur)
-        self.strip(img, lt) if it.get("roll") else self.text(img, lt, light, side)
+        self.text(img, lt, light)
+        if base is not None: img = Image.blend(base, img, k)
         return img.convert("RGB")
+
+    def tag(self, img, lt, light):
+        """The chapter line at the top. It draws in on a chapter's first page and stands still on the others."""
+        rise(img, f"{self.num:02d}  ·  {L(self.chap)}", "sansb", 30, STEEL if light else GOLD, 120, 92, lt, .1, .5, dist=10)
+        if lt > .3: ImageDraw.Draw(img).rectangle((122, 144, 122 + int(90 * ease((lt - .3) / .6)), 147), fill=CGOLD if light else GOLD)
 
     def strip(self, img, lt):
         """The text of a page whose photo runs the full width (the runway): the chapter line at the top, as on every
@@ -1819,41 +1915,36 @@ class Page(Shot):
         if e > 0: ImageDraw.Draw(img).rectangle((xc - 42, yb + 54 + round(46 * (1 - e)), xc - 41, yb + 146 - round(46 * (1 - e))), fill=CGOLD)
         cap = L(it["cap"]); rise(img, cap, "sansb", fit(cap, "sansb", 40, W - 120 - xc, 30), NAVY, xc, yb + 74, lt, 1.1, .55, dist=18)
 
-    def text(self, img, lt, light, side):
-        it = self.it
-        c_k, c_big, c_cap, c_ln = (STEEL, NAVY, NAVY, NAVY2) if light else (GOLD, WHITE, CREAM, (232, 226, 214))
-        maxw = 780 if light else (700 if it.get("print") else 980)
+    @functools.cached_property
+    def layout(self):
+        """Where the text goes: its top, left edge and width, and its blocks with their heights."""
+        it, light, side = self.it, self.bright, self.it.get("side", "left")
+        maxw = (750 if it.get("print") else 780) if light else (700 if it.get("print") else 980)
         if it.get("panel"): maxw = 800
-        if it.get("sym"): maxw = 1006                    # the lines with symbols may run up to the model's floor
+        if it.get("sym"): maxw = 972                    # the lines with symbols may run up to the model's floor
         x = 120 if side != "right" else W - 120 - maxw
         if side == "bottom": maxw = 1500
-        # the chapter line at the top
-        top = f"{self.num:02d}  ·  {L(self.chap)}"
-        rise(img, top, "sansb", 30, STEEL if light else GOLD, 120, 92, lt, .1, .5, dist=10)
-        if lt > .3: ImageDraw.Draw(img).rectangle((122, 144, 122 + int(90 * ease((lt - .3) / .6)), 147), fill=CGOLD if light else GOLD)
-        # the block, built from the bottom for "bottom" pages
         blocks = []
         if it.get("kick"): blocks.append(("kick", L(it["kick"]), "sansb", fit(L(it["kick"]), "sansb", 36, maxw, 28) if it.get("panel") else 36))
         if it.get("big"):
             blocks.append(("big",))
         if it.get("title"):
-            tt = L(it["title"])
+            tt = L(it["title"]); tm = 900 if it.get("sym") else maxw                 # a title stops well short of the model
             if "\n" in tt:                    # a chosen line break: the size is the largest that fits every line
-                parts = tt.split("\n"); ts = min(fit(p, "serif", 84, maxw, 60) for p in parts)
+                parts = tt.split("\n"); ts = min(fit(p, "serif", 84, tm, 60) for p in parts)
                 for ln in parts: blocks.append(("title", ln, "serif", ts))
             else:
-                ts = fit(tt, "serif", 92 if side == "bottom" else 84, maxw, 66)
-                for ln in wrap(tt, "serif", ts, maxw): blocks.append(("title", ln, "serif", ts))
+                ts = fit(tt, "serif", 92 if side == "bottom" else 84, tm, 66)
+                for ln in wrap(tt, "serif", ts, tm): blocks.append(("title", ln, "serif", ts))
         if it.get("cap"):
             cs = fit(L(it["cap"]), "sansb", 44, maxw, 34)
             for ln in wrap(L(it["cap"]), "sansb", cs, maxw): blocks.append(("cap", ln, "sansb", cs))
         lines = []; icons = it.get("icons") or []; ix = 66 if icons else 0
-        ls0 = min([fit(L(ln), "sans", 36, maxw - ix, 28) for ln in it.get("lines", [])] or [36]) if icons else None   # one size for the lines with symbols
+        ls_ = min([fit(L(ln), "sans", 36, maxw - ix, 28 if icons else 30) for ln in it.get("lines", [])] or [36])   # one size for all its lines
         for j, ln in enumerate(it.get("lines", [])):
-            ls_ = ls0 or fit(L(ln), "sans", 36, maxw - ix, 30); ws_ = wrap(L(ln), "sans", ls_, maxw - ix)
+            ws_ = wrap(L(ln), "sans", ls_, maxw - ix)
             lines += [(w_, ls_, (icons[j], j) if q == 0 and j < len(icons) else None) for q, w_ in enumerate(ws_)]
         for w_, ls_, ic in lines: blocks.append(("line", w_, "sans", ls_, ic))
-        GAP = {"kick": 58, "big": 190, "title": None, "cap": None, "line": None}
         hs = []
         for b in blocks:
             if b[0] == "big": hs.append(190)
@@ -1861,9 +1952,13 @@ class Page(Shot):
             elif b[0] == "title": hs.append(int(b[3] * 1.32))
             elif b[0] == "cap": hs.append(int(b[3] * 1.45))
             else: hs.append(int(b[3] * 1.5))
-        rows = it.get("rows", []); RH = 74
-        total = sum(hs) + (len(rows) * RH + 24 if rows else 0)
+        rows = it.get("rows", []); total = sum(hs) + (len(rows) * 74 + 24 if rows else 0)
         y = (H - 90 - total) if side == "bottom" else max(230 if rows else 250, min(330, 560 - total // 2))
+        return y, x, maxw, blocks, hs, ix
+
+    def text(self, img, lt, light):
+        it = self.it; y, x, maxw, blocks, hs, ix = self.layout; icons = it.get("icons") or []; rows = it.get("rows", [])
+        c_k, c_big, c_cap, c_ln = (STEEL, NAVY, NAVY, NAVY2) if light else (GOLD, WHITE, CREAM, (232, 226, 214))
         tl = .35; ln_i = 0
         M = it.get("models")                    # a page whose 3D models are not its lines' symbols: each lights with its model
         foc = [sym_focus(len(M), lt)[M.index(k)] if k in M else 0.0 for k in icons] if M else sym_focus(len(icons), lt)
