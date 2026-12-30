@@ -1621,7 +1621,7 @@ PANELS = {"stems": panel_stems, "hbars": panel_hbars, "rails": panel_rails}
 
 # ------------------------------------------------------------------ the airport's opening picture (the client's own edited picture)
 DOLLY_C = (1000, 800)        # the centre of the camera move in the picture (2000 x 1125): the airliner, where the runway's lines meet
-DOLLY_GLOW = (1442, 240)     # the brightest light in its clouds
+DOLLY_GLOW = (1400, 210)     # the brightest light in its clouds, where the sun breaks through
 DUST = [((i * 0.6180339) % 1.0, (i * 0.4142136) % 1.0, 1.4 + (i * 7 % 5) * .5, (i * 2.399) % 6.283) for i in range(40)]
 
 
@@ -1642,7 +1642,7 @@ def dolly_frame(name, lt, dur):
     zu = 1 + u * (.07 + .12 * .3); gx_, gy_ = (cx + (DOLLY_GLOW[0] - cx) * zu) / k, (cy + (DOLLY_GLOW[1] - cy) * zu) / k
     gx = np.arange(W, dtype=np.float32)[None, :] - gx_; gy = np.arange(H, dtype=np.float32)[:, None] - gy_
     g = np.exp(-(gx * gx + gy * gy) / (2 * 190 ** 2)) * (.12 + .06 * math.sin(2 * math.pi * lt / 2.6))
-    out = 1 - (1 - out) * (1 - g[..., None] * np.array((1.0, .8, .5), np.float32))       # screen: a soft warm glow
+    out = 1 - (1 - out) * (1 - g[..., None] * np.array((1.0, .88, .68), np.float32))     # screen: a soft warm glow
     img = Image.fromarray(np.clip(out * 255, 0, 255).astype(np.uint8)).convert("RGBA")
     dl = Image.new("RGBA", (W, H)); dd = ImageDraw.Draw(dl)
     for fx, fy, r, ph in DUST:                                                       # warm dust drifting in the light
