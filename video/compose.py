@@ -13,6 +13,7 @@ V = os.path.dirname(os.path.abspath(__file__)) + "/"
 W, H, FPS = 1920, 1080, 30
 import beats as BT
 import devfilm as DF, facts
+import sketch as SKT
 SLOW = BT.SLOW              # the film plays 1.25x slower than its timeline: frame f shows timeline time f / (FPS * SLOW)
 TOTAL = round(BT.ENDF * FPS * SLOW)  # 15728 frames (8:44); every time below is timeline time as written (beats.py: the
                                      # 3D map plays faster, so frame f shows written time unwarp(f / (FPS * SLOW)))
@@ -192,7 +193,7 @@ class Collage(Shot):
         for it in self.items:
             if t < it.t_in: continue
             e = 1 - (1 - clamp((t - it.t_in) / 1.2)) ** 3        # eases into place: no overshoot, no stretch
-            card = framed(it.n, it.m[0], it.m[1], it.rot)
+            card = SKT.card(it.n[7:], it.m[0], it.m[1], it.rot, t - it.t_in) if it.n.startswith("sketch:") else framed(it.n, it.m[0], it.m[1], it.rot)
             sc = lerp(it.s[0], it.s[1], u) * lerp(.97, 1.0, e)
             c = card.resize((round(card.width * sc), round(card.height * sc)), Image.BILINEAR)
             sgn = -1 if it.enter[0] > 0 else 1
@@ -1382,9 +1383,9 @@ O(gold_line(124, 700, 380, 19.6, 27.3))
 O(Text([("ಹಸಿರು, ನದಿ, ಕಡಲು —", "sans", 42, CREAM), ("ಪ್ರಕೃತಿಯ ತವರು", "sans", 42, CREAM)], 20.2, 27.3, 120, 730))
 O(Depth(gaur, "ಮಲೆನಾಡು", "serif", 250, CREAM, 21.9, 24.3, 1330, 360, alpha=.85, maxw=1150))
 
-# 0:27-0:37  Kuvempu: layered collage that builds in depth
+# 0:27-0:37  Kuvempu: layered collage that builds in depth; his portrait is drawn in pencil on the sheet as it comes in
 S(Collage("u-kuppalli", 27.2, 37.4, [
-    Item("u-kuvempu", 27.2, 560, 450, 500, 700, 2, (20, -10), (1.0, 1.06), (-120, 0)),
+    Item("sketch:u-kuvempu", 27.2, 560, 450, 500, 700, 2, (20, -10), (1.0, 1.06), (-120, 0)),   # drawn in pencil (sketch.py)
     Item("u-kavishaila", 30.6, 1200, 410, 480, 560, -3, (-25, 10), (1.0, 1.05), (120, 0)),
     Item("u-kuppalli", 32.8, 1560, 500, 430, 540, 4, (-40, -10), (1.0, 1.05), (0, 120))], xf=.8, bgdim=.62))
 L(Sweep(27.3, 1.1))

@@ -143,6 +143,10 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
   - **Runway:** the runway page ("3.2 ಕಿ.ಮೀ.") shows the runway photo sent for the film (630×300, enlarged four times with EDSR to 2520×1200) in place of the photo of the terminal canopy. The camera rolls forward along the runway, each row of the ground by its distance, while the sky stays still.
   - **Trains:** the railway chapter's first page now reads "28 ರೈಲುಗಳು ಪ್ರತಿ ವಾರ" (28 trains per week), as the client asked; the website gives 28 trains at Shivamogga, from 8–10 before 2009, without a unit. Beside it a graph draws the two figures as two trains on one scale, each as long as its figure, with no boxes: a short blue train stops at 8–10 for before 2009, then today's long gold train comes out from behind the baseline, runs past a dotted mark at the old figure to 28 and lights its windows as it pulls in.
 
+- **Round 10 (client's requests):**
+  - **Opening:** Kuvempu's recorded words on Malenadu (the clip sent by the client) play over the first 40 seconds, from the 3D Shivamogga title to his portrait. The music is arranged round them: a soft drone under his lines, answers from the bansuri, bells and piano in his pauses, and the drop on Jog Falls and the hit into Malenadu in pauses. The groove returns after his last line.
+  - **Kuvempu:** his photo in the collage is drawn on screen as a pencil sketch on cream paper, made from the photo itself (lines, hatching and tone). Nothing in the face is changed.
+
 ## The film as built (8:44)
 
 | Time | Section |
