@@ -146,6 +146,7 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
 - **Round 10 (client's requests):**
   - **Opening:** Kuvempu's recorded words on Malenadu (the clip sent by the client) play over the first 40 seconds, from the 3D Shivamogga title to his portrait. The music is arranged round them: a soft drone under his lines, answers from the bansuri, tabla and piano in his pauses (no bells), and the drop on Jog Falls and the hit into Malenadu in pauses. At 0:19–0:23 the music plays off his words: the tabla's bass drum on his stressed syllables, the tabla and bansuri answering in his pause, and toms carrying the rhythm of his next line into the hit on Malenadu. The groove returns after his last line.
   - **Kuvempu:** his photo in the collage is drawn on screen as a pencil sketch on cream paper, made from the photo itself (lines, hatching and tone). Nothing in the face is changed.
+  - **Sharper photos:** every photo that looked soft on a full frame is enlarged with Real-ESRGAN, 39 in all: first the inauguration photo of the Prime Minister on stage, then every photo that the film showed larger than the detail it holds (by up to 2.65 times), the seven enlarged earlier with EDSR and the nine enlarged from small originals among them, now enlarged from their originals. Each is matched back to the photo the film used, so faces keep their shape, shading and expression and only finer detail is added (hair, fabric, leaves, stone).
 
 ## The film as built (8:44)
 
