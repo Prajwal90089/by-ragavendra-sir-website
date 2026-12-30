@@ -1943,7 +1943,7 @@ for k, (title, items) in enumerate(facts.CHAPTERS):
     cuts = BT.CUTS[k]
     for i, it in enumerate(items):          # one fact per photo, each cut on a bar line
         a = CB(cuts[i]) - .425; b = (CB(cuts[i + 1]) - .425 + .9) if i + 1 < len(items) else t_end + .9
-        S(DF.Page(a, b, it, title, k + 1, CH_TR[(3 * k + i) % len(CH_TR)], xf=.85))
+        S(DF.Page(a, b, it, title, k + 1, it.get("tr") or CH_TR[(3 * k + i) % len(CH_TR)], xf=.85))   # a page may name its own transition
         if it["mode"] == "dark": L(Sweep(CB(cuts[i]) + .2, 1.0)); L(Dust(a, b, n=26, seed=k * 7 + i, k=.35))
 
 CL = BT.SECTIONS["closing"][0] - SH      # main time where the closing starts (350 with 128 chapter bars)
