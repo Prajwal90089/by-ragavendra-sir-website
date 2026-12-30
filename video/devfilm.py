@@ -1505,47 +1505,31 @@ PANELS = {"stems": panel_stems, "hbars": panel_hbars}
 
 # ------------------------------------------------------------------ the airport's opening picture (the client's own edited picture)
 DOLLY_C = (1000, 800)        # the centre of the camera move in the picture (2000 x 1125): the airliner, where the runway's lines meet
-MANDALA = (500, 166, 162)    # the larger mandala drawn in the picture: centre and radius
+DOLLY_GLOW = (1442, 240)     # the brightest light in its clouds
 DUST = [((i * 0.6180339) % 1.0, (i * 0.4142136) % 1.0, 1.4 + (i * 7 % 5) * .5, (i * 2.399) % 6.283) for i in range(40)]
-
-
-@functools.lru_cache(None)
-def mandala_layers(name):
-    """The picture with the larger mandala's lines filled in from the sky around them, and the lines on their own."""
-    import cv2
-    im = np.asarray(photo(name)).copy(); cx, cy, r = MANDALA
-    x0, y0, x1, y1 = cx - r - 8, max(0, cy - r - 8), cx + r + 8, cy + r + 8
-    R = im[y0:y1, x0:x1].copy(); bg = cv2.medianBlur(R, 21)
-    yy, xx = np.mgrid[y0:y1, x0:x1]
-    m = np.clip(((R.astype(np.float32) - bg).mean(2) - 12) / 35, 0, 1) * (np.hypot(xx - cx, yy - cy) < r + 3)
-    hole = cv2.dilate((m > .02).astype(np.uint8) * 255, np.ones((3, 3), np.uint8))
-    im[y0:y1, x0:x1] = cv2.inpaint(R, hole, 4, cv2.INPAINT_TELEA)
-    lines = np.zeros((y1 - y0, x1 - x0, 4), np.uint8); lines[..., :3] = np.median(R[m > .8], 0); lines[..., 3] = (m * 255).astype(np.uint8)
-    return Image.fromarray(im), Image.fromarray(lines, "RGBA"), (x0, y0)
 
 
 def dolly_frame(name, lt, dur):
     """The picture as the camera moves in towards the airliner and back out again: the runway in front grows faster than
-    the terminal and the sky behind it, which gives the picture depth. The larger mandala turns slowly, the low sun glows
-    and warm dust drifts in its light."""
+    the terminal and the sky behind it, which gives the picture depth. The light in the clouds glows softly and warm dust
+    drifts in it."""
     import cv2
-    clean, lines, (x0, y0) = mandala_layers(name); src = clean.copy(); cx_, cy_, _ = MANDALA
-    rot = lines.rotate(-16 * lt / dur, resample=Image.BICUBIC, center=(cx_ - x0, cy_ - y0)); src.paste(rot, (x0, y0), rot)
+    src = np.asarray(photo(name))
     p = clamp(lt / dur); u = .5 - .5 * math.cos(2 * math.pi * p)                 # in, then back out
-    k = src.width / W; cx, cy = DOLLY_C
+    k = src.shape[1] / W; cx, cy = DOLLY_C
     def z(y): q = np.clip((y - 860) / 265, 0, 1); return 1 + u * (.07 + .12 * (.3 + .7 * q * q * (3 - 2 * q)))   # nearer rows grow more
     Y = (np.arange(H, dtype=np.float32) + .5) * k - .5; sy = cy + (Y - cy) / z(Y)
     for _ in range(3): sy = cy + (Y - cy) / z(sy)
     X = (np.arange(W, dtype=np.float32) + .5) * k - .5
     mx = (cx + (X[None, :] - cx) / z(sy)[:, None]).astype(np.float32); my = np.repeat(sy[:, None], W, 1).astype(np.float32)
-    out = cv2.remap(np.asarray(src), mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT).astype(np.float32) / 255
-    zu = 1 + u * (.07 + .12 * .3); sx_, sy_ = (cx + (1670 - cx) * zu) / k, (cy + (255 - cy) * zu) / k   # where the sun is now
-    gx = np.arange(W, dtype=np.float32)[None, :] - sx_; gy = np.arange(H, dtype=np.float32)[:, None] - sy_
-    g = np.exp(-(gx * gx + gy * gy) / (2 * 150 ** 2)) * (.16 + .08 * math.sin(2 * math.pi * lt / 2.6))
-    out = 1 - (1 - out) * (1 - g[..., None] * np.array((1.0, .78, .45), np.float32))      # screen: a soft warm glow, no rays
+    out = cv2.remap(src, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT).astype(np.float32) / 255
+    zu = 1 + u * (.07 + .12 * .3); gx_, gy_ = (cx + (DOLLY_GLOW[0] - cx) * zu) / k, (cy + (DOLLY_GLOW[1] - cy) * zu) / k
+    gx = np.arange(W, dtype=np.float32)[None, :] - gx_; gy = np.arange(H, dtype=np.float32)[:, None] - gy_
+    g = np.exp(-(gx * gx + gy * gy) / (2 * 190 ** 2)) * (.12 + .06 * math.sin(2 * math.pi * lt / 2.6))
+    out = 1 - (1 - out) * (1 - g[..., None] * np.array((1.0, .8, .5), np.float32))       # screen: a soft warm glow
     img = Image.fromarray(np.clip(out * 255, 0, 255).astype(np.uint8)).convert("RGBA")
     dl = Image.new("RGBA", (W, H)); dd = ImageDraw.Draw(dl)
-    for fx, fy, r, ph in DUST:                                                       # warm dust drifting in the sunlight
+    for fx, fy, r, ph in DUST:                                                       # warm dust drifting in the light
         x = 900 + ((fx * 1100 - 26 * lt) % 1100); y = 40 + ((fy * 620 - 9 * lt) % 620); tw = .5 + .5 * math.sin(lt * 1.9 + ph)
         dd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 220, 160, int(150 * tw)))
     img.alpha_composite(dl.filter(ImageFilter.GaussianBlur(1.2)))
