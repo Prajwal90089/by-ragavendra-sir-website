@@ -215,6 +215,11 @@ def dhol(side):
 
 @functools.lru_cache(None)
 def tabla(stroke):
+    if stroke in ("te", "ka"):   # dry, damped strokes with no ring: "te" on the dayan, "ka" a flat slap on the bayan
+        r2 = np.random.default_rng(23 if stroke == "te" else 29)          # their own noise, so rng keeps its sequence
+        if stroke == "te":
+            t = tt(.07); return bp(r2.standard_normal(len(t)), 700, 3200) * np.exp(-t * 85) * .55
+        t = tt(.09); return (lp(r2.standard_normal(len(t)), 700) * .8 + np.sin(2 * np.pi * 150 * t) * .35) * np.exp(-t * 55) * .7
     if stroke == "ge":      # the bayan: a low stroke whose pitch rises
         t = tt(.5); f = 95 * (1 + .25 * (1 - np.exp(-t * 12)))
         s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 6) + lp(rng.standard_normal(len(t)), 500) * np.exp(-t * 60) * .3
@@ -432,14 +437,16 @@ for j in range(17): add(DROP + (j + .5) * sp / 2, drum("shaker"), (.3, -.3)[j % 
 nt = (64, 71, 76, 78, 76, 71, 69, 71)
 for j in range(17): add(DROP + j * sp / 2, pluck(nt[j % 8]), (-.35, .35)[j % 2], .045, rev=.4)
 # 0:18.8-0:22.5  his last two lines over Jog Falls, played with: the bayan (the tabla's bass drum) on the stressed
-# syllables of his line and a swell rising with it; in his pause the tabla answers his rhythm and the bansuri replies;
+# syllables of his line and a swell rising with it; in his pause the tabla answers his rhythm with dry strokes only
+# (its ringing "na" and "tin" and a quick bansuri reply here sounded like a phone's notification, so they are gone);
 # under his short next line the pulse drops out, toms take up its rhythm and carry it into the hit on Malenadu (18.0)
 POEM_STRESS = (18.88, 19.20, 19.53, 20.03, 20.47)                     # syllable onsets, clip seconds (measured)
 POEM_QUICK = (21.50, 21.57, 21.74, 21.82)
 for i, c in enumerate(POEM_STRESS): add(pw(c), tabla("ge"), -.1, .45 + .07 * i, bus="post", rev=.2)
 bed(pw(18.87), (59, 66, 71), pw(20.9) - pw(18.87), .12, 2600); air(pw(18.87), (71, 78), pw(20.9) - pw(18.87), .05)
-for j, k in enumerate(("na", "tin", "na", "tin", "ge")): add(pw(20.86 + j * .12), tabla(k), (.2, -.1)[j % 2], (.34, .2, .3, .2, .4)[j] * 1.9, bus="post", rev=.2)
-flute([(78, .25), (81, .25), (83, .75)], pw(21.02), sp, gain=.22)
+for j, k in enumerate(("ge", "te", "te", "ka", "ge")): add(pw(20.86 + j * .12), tabla(k), (.2, -.1)[j % 2], (.5, .42, .34, .4, .6)[j], bus="post", rev=.12)
+_ = tabla("na"), tabla("tin")                  # still made here (tabla_bar plays them later), and the old reply's breath
+rng.standard_normal(int((sum((.25, .25, .75)) * (sp * SLOW) + .8) * SR))   # is still drawn: the rest of the score is unchanged
 for c, f in zip(POEM_QUICK, (196, 165, 147, 131)): add(pw(c), tom(f), (-.25, .25)[f % 2], .32, bus="post", rev=.25)
 # into the Malenadu montage: a swell, and a tom fill straight after his line, landing on 18.0
 nsp = BT.spb("nature"); add(16.95, whoosh(1.1), 0, .16); swell_to(18.0, 1.0, .26); toms(18.0, nsp, 4, .55)

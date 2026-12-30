@@ -150,7 +150,7 @@ CHAPTERS = [
         dict(mode="dark", pic="sc-pm", side="bottom", pan=0, kick=("ಶಿವಮೊಗ್ಗ", "Shivamogga"), big=("", 73, (" ಯೋಜನೆಗಳು", " projects"), 0),
              cap=("ಸ್ಮಾರ್ಟ್ ಸಿಟಿ ಯೋಜನೆಯಡಿ  ·  ₹990 ಕೋಟಿ", "under the Smart City scheme  ·  ₹990 crore"),
              lines=[("27 ಫೆಬ್ರವರಿ 2023: 44 ಯೋಜನೆಗಳು ಪ್ರಧಾನ ಮಂತ್ರಿಗಳಿಂದ ಉದ್ಘಾಟನೆ", "27 February 2023: 44 of them opened by the Prime Minister")]),
-        dict(mode="light", pic="sc-speech", fx=.2, fy=.4, kick=("ಸ್ಮಾರ್ಟ್ ಸಿಟಿ ಕಾಮಗಾರಿಗಳು", "Smart City works"),
+        dict(mode="light", sym="parking", icons=["parking", "park", "bicycle"], models=["parking"], kick=("ಸ್ಮಾರ್ಟ್ ಸಿಟಿ ಕಾಮಗಾರಿಗಳು", "Smart City works"),
              lines=[("ಶಿವಪ್ಪ ನಾಯಕ ವೃತ್ತದ ಬಳಿ ಬಹುಮಹಡಿ ವಾಹನ ನಿಲುಗಡೆ", "Multi-level parking near Shivappa Nayaka Circle"),
                     ("ತುಂಗಾ ತಡೆಗೋಡೆ ಬಳಿ ವಾಕಿಂಗ್ ಟ್ರ್ಯಾಕ್, ಉದ್ಯಾನ, ಜಿಮ್, ಗ್ರಂಥಾಲಯ", "Walking track, park, gym and library by the Tunga retaining wall"),
                     ("ಸಾರ್ವಜನಿಕ ಬೈಸಿಕಲ್  ·  ಕುಡಿಯುವ ನೀರು", "Public bicycles  ·  drinking water")]),

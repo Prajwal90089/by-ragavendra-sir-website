@@ -834,13 +834,16 @@ def glyph(kind, px):
 
 # ------------------------------------------------------------ symbols: one set of shapes, shown flat (2D) or as solid models (3D)
 SEA = ("boat", "berth", "riverwall")
+PARK_CARS = ((13, 39), (13, 56), (43, 56), (43, 73))          # the car park's cars: their left end, the deck they stand on
+PARK_LAMPS = [(x + 19.4, yb - 5.4) for x, yb in PARK_CARS[::-1]]  # and their headlights, from the lowest car up
 
 
 @functools.lru_cache(None)
 def sym_mask(kind, px, solid=False):
     """A symbol as a px x px mask: "station" (a station building with its clock tower, and its track), "plane" (an
     airliner taking off, over its runway), "riverwall" (a river's stone retaining wall with a railed walk, lamps and
-    a tree on top, and the river in front), "depot"
+    a tree on top, and the river in front), "parking" (a multi-level car park with cars on its decks, and its P sign),
+    "park" (a tree and a bench), "bicycle", "depot"
     (a train in its shed) or "ring" (a ring road where three roads meet, round a station). The solid version, for
     the 3D model, leaves out the station's track (the model lies it on the floor) and the ring's lane marks (painted on)."""
     K = K8; m = Image.new("L", (100 * K, 100 * K), 0); d = ImageDraw.Draw(m)
@@ -928,6 +931,38 @@ def sym_mask(kind, px, solid=False):
         d.rectangle(E(84, 40, 95, 60), fill=255); d.rectangle(E(82.5, 37, 96.5, 41), fill=255)        # the bridge
         for x in (85.5, 89.5): d.rectangle(E(x, 43.5, x + 2.6, 47), fill=0)
         d.rectangle(E(88, 30, 91, 37), fill=255)                                                       # its funnel
+    elif kind == "parking":                                                                    # a multi-level car park and its P sign
+        for y0, y1 in ((20, 26), (39, 43), (56, 60), (73, 77)): d.rectangle(E(6, y0, 70, y1), fill=255)   # the roof and decks
+        for x0 in (6, 36, 66): d.rectangle(E(x0, 20, x0 + 4, 86), fill=255)                   # on columns
+        for x, yb in PARK_CARS:                                                                # cars parked on the decks
+            d.rounded_rectangle(E(x, yb - 7.2, x + 20, yb - 2.4), radius=2.2 * K, fill=255)
+            d.polygon(P([(x + 4.5, yb - 7), (x + 7.5, yb - 11), (x + 14, yb - 11), (x + 17, yb - 7)]), fill=255)
+            if solid:                                                                          # their windows (too small on a line)
+                d.polygon(P([(x + 6.3, yb - 7.7), (x + 8.2, yb - 10.2), (x + 10.3, yb - 10.2), (x + 10.3, yb - 7.7)]), fill=0)
+                d.polygon(P([(x + 11.3, yb - 7.7), (x + 11.3, yb - 10.2), (x + 13.5, yb - 10.2), (x + 15.4, yb - 7.7)]), fill=0)
+            for wx in (x + 5, x + 15): d.ellipse(E(wx - 2.6, yb - 5.2, wx + 2.6, yb), fill=255)
+        d.rectangle(E(14, 77, 17, 86), fill=255); d.rectangle(E(17, 79.2, 34, 81), fill=255)  # the barrier at the way in
+        d.rectangle(E(82.5, 26, 85.5, 86), fill=255)                                           # the pylon
+        d.rounded_rectangle(E(73, 5, 95, 27), radius=3.5 * K, fill=255)                         # and its sign, the P cut through it
+        fP = ImageFont.truetype(V + "fonts/" + FONT_FILES["en"]["sansb"], int(23 * K))
+        bb = d.textbbox((0, 0), "P", font=fP); d.text((84 * K - (bb[0] + bb[2]) / 2, 16 * K - (bb[1] + bb[3]) / 2), "P", font=fP, fill=0)
+    elif kind == "park":                                                                       # a park: a tree, a bench, the ground
+        d.ellipse(E(5, 6, 47, 46), fill=255); d.rectangle(E(23.5, 40, 28.5, 84), fill=255)    # the tree on its trunk
+        d.polygon(P([(26, 62), (15.5, 50.5), (18, 48.5), (27, 57.5)]), fill=255)              # a branch
+        d.rounded_rectangle(E(52, 50, 94, 56), radius=1.5 * K, fill=255)                        # the bench's back
+        d.rounded_rectangle(E(50, 63, 96, 68), radius=1.5 * K, fill=255)                        # its seat
+        for x in (55, 88): d.rectangle(E(x, 56, x + 3, 63), fill=255); d.rectangle(E(x, 68, x + 3, 84), fill=255)
+        d.rectangle(E(2, 84, 98, 89), fill=255)
+    elif kind == "bicycle":                                                                    # a bicycle
+        for wx in (23, 77):
+            d.ellipse(E(wx - 17, 47, wx + 17, 81), fill=255); d.ellipse(E(wx - 12.5, 51.5, wx + 12.5, 76.5), fill=0)   # the wheels
+            d.ellipse(E(wx - 3, 61, wx + 3, 67), fill=255)                                     # their hubs
+        Rh, Bb, Sc, Hd, Fh = (23, 64), (49, 64), (42, 38), (70, 38), (77, 64)
+        for a_, b_ in ((Rh, Bb), (Bb, Sc), (Sc, Rh), (Sc, Hd), (Hd, Bb), (Hd, Fh)): d.line(P([a_, b_]), fill=255, width=int(4 * K))
+        for q in (Bb, Sc, Hd): d.ellipse(E(q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2), fill=255)
+        d.ellipse(E(44, 59, 54, 69), fill=255)                                                 # the chainring
+        d.line(P([(42, 38), (40, 29)]), fill=255, width=int(3.4 * K)); d.rounded_rectangle(E(31, 26, 48, 31), radius=2.5 * K, fill=255)   # saddle
+        d.line(P([(70, 38), (68, 27)]), fill=255, width=int(3.4 * K)); d.rounded_rectangle(E(62, 24, 76, 28.5), radius=2 * K, fill=255)  # handlebar
     if kind in SEA and not solid:                                                              # water under it (the model has waves)
         for yy in (86, 93):
             d.line([(x * K, (yy + 1.7 * math.sin(x / 3.6)) * K) for x in np.arange(4, 96.5, .5)], fill=255, width=int(2.2 * K))
@@ -1035,7 +1070,8 @@ def sym_bg_light():
 
 _R2 = np.random.default_rng(31)
 SYM_GLINT = [(_R2.uniform(-380, 380), _R2.uniform(-300, 260), _R2.uniform(0, 6.28), _R2.uniform(2.0, 3.6)) for _ in range(9)]
-SYM_FLOOR = {"station": -.54, "depot": -.9, "ring": -1.0, "boat": -.56, "berth": -.6, "plane": -.86, "riverwall": -.6}   # the plane flies above its shadow      # where each model's foot is (y, in model units)
+SYM_FLOOR = {"station": -.54, "depot": -.9, "ring": -1.0, "boat": -.56, "berth": -.6, "plane": -.86, "riverwall": -.6,
+             "parking": -.72, "park": -.78, "bicycle": -.62}   # the plane flies above its shadow      # where each model's foot is (y, in model units)
 SYM_SEGS = ((0.0, 3.4), (4.1, 5.5), (6.2, 99.0))             # when each of a page's symbols holds the stage (film s)
 SYM_REST = ((-.44, -.12), (-.38, .06), (-.30, .16))          # and how it turns while it does
 FLIP = .7
@@ -1130,6 +1166,14 @@ def sym_stage(kinds, lt, D, cx=1440, fy=770, size=600, pitch=.2, light=False):
             x, y = _sym_pt(size, yaw, pitch, .55 * math.cos(th), .55 * math.sin(th), dz + .01)
             dl.ellipse((cx + x - 7, cy + y - 7, cx + x + 7, cy + y + 7), fill=(255, 244, 214, int(255 * kk)))
         img.alpha_composite(Lr.filter(ImageFilter.GaussianBlur(6))); img.alpha_composite(Lr.filter(ImageFilter.GaussianBlur(1.5)))
+    if kind == "parking" and rest > .6:                                            # the cars' headlights come on, one by one
+        Lh = Image.new("RGBA", (W, H)); dh = ImageDraw.Draw(Lh); kk = clamp((rest - .6) / .4)
+        for i, (hx, hy) in enumerate(PARK_LAMPS):
+            q = ease((lt - 2.45 - .3 * i) / .3) * kk
+            if q <= 0: continue
+            x, y = _sym_pt(size, yaw, pitch, hx / 50 - 1, 1 - hy / 50, dz + .01); r = 6 + 3 * q
+            dh.ellipse((cx + x - r, cy + y - r, cx + x + r, cy + y + r), fill=(255, 244, 214, int(255 * q)))
+        img.alpha_composite(Lh.filter(ImageFilter.GaussianBlur(10))); img.alpha_composite(Lh.filter(ImageFilter.GaussianBlur(1.5)))
     if 0 < u < 1:                                                                  # a flash as it turns edge-on
         k = math.exp(-((u - .5) / .13) ** 2)
         G = Image.new("RGBA", (W, H)); ImageDraw.Draw(G).ellipse((cx - 70, cy - 220, cx + 70, cy + 220), fill=((255, 214, 140) if light else (255, 240, 205)) + (int(230 * k),))
@@ -1821,6 +1865,8 @@ class Page(Shot):
         total = sum(hs) + (len(rows) * RH + 24 if rows else 0)
         y = (H - 90 - total) if side == "bottom" else max(230 if rows else 250, min(330, 560 - total // 2))
         tl = .35; ln_i = 0
+        M = it.get("models")                    # a page whose 3D models are not its lines' symbols: each lights with its model
+        foc = [sym_focus(len(M), lt)[M.index(k)] if k in M else 0.0 for k in icons] if M else sym_focus(len(icons), lt)
         for b, h in zip(blocks, hs):
             if b[0] == "kick": rise(img, b[1], b[2], b[3], c_k, x, y, lt, tl, .5); tl += .2
             elif b[0] == "big": self.big(img, x, y, lt, tl, c_big, light); tl += .5
@@ -1829,7 +1875,7 @@ class Page(Shot):
             elif b[0] == "cap": rise(img, b[1], b[2], b[3], c_cap, x, y + 6, lt, tl + .35, .55); tl += .15
             else:
                 if b[4]: self.icon(img, b[4][0], x, y + 10, b[3], lt, tl + .6 + .22 * ln_i, light,
-                                   sym_focus(len(icons), lt)[b[4][1]] if it.get("sym") else 0)
+                                   foc[b[4][1]] if it.get("sym") else 0)
                 rise(img, b[1], b[2], b[3], c_ln, x + ix, y + 10, lt, tl + .6 + .22 * ln_i, .55); ln_i += 1
             y += h
         if rows: self.rows(img, rows, x, y + 24, lt, tl + .5, light, maxw)
@@ -1839,7 +1885,7 @@ class Page(Shot):
         e = ease((lt - t0) / .55)
         if e <= 0: return
         g = sym_mask(kind, 48); a = g.point(lambda v: int(v * clamp(e * 1.4)))
-        col = mix(CGOLD if light else GOLD, (255, 246, 224), .7 * focus)
+        col = mix(CGOLD, DGOLD, focus) if light else mix(GOLD, (255, 246, 224), .7 * focus)   # lit: deeper on light pages
         Lr = Image.new("RGBA", g.size, col + (0,)); Lr.putalpha(a)
         pos = (int(x), int(y + size * .62 - 24 + 26 * (1 - e)))
         if not light:
