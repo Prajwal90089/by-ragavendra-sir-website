@@ -833,13 +833,14 @@ def glyph(kind, px):
 
 
 # ------------------------------------------------------------ symbols: one set of shapes, shown flat (2D) or as solid models (3D)
-SEA = ("boat", "berth")
+SEA = ("boat", "berth", "riverwall")
 
 
 @functools.lru_cache(None)
 def sym_mask(kind, px, solid=False):
     """A symbol as a px x px mask: "station" (a station building with its clock tower, and its track), "plane" (an
-    airliner taking off, over its runway), "depot"
+    airliner taking off, over its runway), "riverwall" (a river's stone retaining wall with a railed walk, lamps and
+    a tree on top, and the river in front), "depot"
     (a train in its shed) or "ring" (a ring road where three roads meet, round a station). The solid version, for
     the 3D model, leaves out the station's track (the model lies it on the floor) and the ring's lane marks (painted on)."""
     K = K8; m = Image.new("L", (100 * K, 100 * K), 0); d = ImageDraw.Draw(m)
@@ -871,6 +872,22 @@ def sym_mask(kind, px, solid=False):
         if not solid:                                                                          # the runway under it
             d.rectangle(E(3, 88, 97, 90), fill=255)
             for x in range(6, 95, 9): d.rectangle(E(x, 93.5, x + 5, 95), fill=255)
+    elif kind == "riverwall":                                                                  # a river's stone retaining wall, its walk on top
+        d.ellipse(E(39, 2, 61, 24), fill=255); d.rectangle(E(48.2, 22, 51.8, 46), fill=255)      # a tree on its trunk
+        d.polygon(P([(50, 31), (44.5, 25.5), (46, 24.5), (50, 28.5)]), fill=255)                  # and a branch
+        for x in (16, 84):                                                                       # lamp posts
+            d.rectangle(E(x - 1.2, 18, x + 1.2, 46), fill=255); d.ellipse(E(x - 4.2, 11, x + 4.2, 19.5), fill=255)
+            d.rectangle(E(x - 3, 9, x + 3, 11.5), fill=255)
+        d.rectangle(E(5, 33, 95, 35.5), fill=255); d.rectangle(E(5, 39.5, 95, 40.8), fill=255)   # the railing
+        for x in np.arange(6, 94, 6.9): d.rectangle(E(x, 33, x + 1.6, 46), fill=255)
+        d.polygon(P([(5, 46), (95, 46), (98, 80), (2, 80)]), fill=255)                           # the wall, leaning back
+        rows = (46, 53, 60, 67, 74, 80)
+        for i in range(5):                                                                       # its courses of stone
+            if i: d.line(P([(2, rows[i]), (98, rows[i])]), fill=0, width=int(1.1 * K))
+            for x in np.arange(9 + 6 * (i % 2), 93, 12): d.line(P([(x, rows[i] + .7), (x, rows[i + 1] - .7)]), fill=0, width=int(1.1 * K))
+        if not solid:                                                                            # the river in front
+            for y in (86.5, 93.5):
+                d.line(P([(x, y + 1.5 * math.sin(x / 4.0)) for x in np.arange(3, 97.1, .7)]), fill=255, width=int(2.2 * K), joint="curve")
     elif kind == "depot":
         d.ellipse(E(6, 8, 94, 78), fill=255); d.rectangle(E(6, 43, 94, 90), fill=255)    # the shed
         d.ellipse(E(14, 16, 86, 70), fill=0); d.rectangle(E(14, 43, 86, 90), fill=0)
@@ -1018,7 +1035,7 @@ def sym_bg_light():
 
 _R2 = np.random.default_rng(31)
 SYM_GLINT = [(_R2.uniform(-380, 380), _R2.uniform(-300, 260), _R2.uniform(0, 6.28), _R2.uniform(2.0, 3.6)) for _ in range(9)]
-SYM_FLOOR = {"station": -.54, "depot": -.9, "ring": -1.0, "boat": -.56, "berth": -.6, "plane": -.86}   # the plane flies above its shadow      # where each model's foot is (y, in model units)
+SYM_FLOOR = {"station": -.54, "depot": -.9, "ring": -1.0, "boat": -.56, "berth": -.6, "plane": -.86, "riverwall": -.6}   # the plane flies above its shadow      # where each model's foot is (y, in model units)
 SYM_SEGS = ((0.0, 3.4), (4.1, 5.5), (6.2, 99.0))             # when each of a page's symbols holds the stage (film s)
 SYM_REST = ((-.44, -.12), (-.38, .06), (-.30, .16))          # and how it turns while it does
 FLIP = .7
@@ -1534,11 +1551,21 @@ class Page(Shot):
                 src = cover(it["pic"], round(W * 1.15), round(H * 1.15), it.get("fx", .5), it.get("fy", .5))
                 z = lerp(1.0, 1.10, eio(u)); px = lerp(.4, .6, u) if it.get("pan", 1) else .5
                 img = push(src, z, px, lerp(.55, .45, u)).convert("RGBA")
-                w2 = eio((lt - .45 * self.dur) / .8) if it.get("pic2") else 0
-                if w2 > 0:                                   # a second photo of the same moment dissolves in halfway
+                w2 = eio((lt - .45 * self.dur) / .9) if it.get("pic2") else 0
+                if w2 > 0:                                   # halfway, a second photo of the same moment wipes in from the right behind a gold seam
                     s2 = cover(it["pic2"], round(W * 1.15), round(H * 1.15), it.get("fx2", .5), it.get("fy2", .5))
                     u2 = clamp((lt - .45 * self.dur) / (.55 * self.dur))
-                    img = Image.blend(img, push(s2, lerp(1.0, 1.06, eio(u2)), .5, lerp(.52, .46, u2)).convert("RGBA"), w2)
+                    p2 = push(s2, lerp(1.0, 1.06, eio(u2)), .5, lerp(.52, .46, u2)).convert("RGBA")
+                    if w2 < 1:
+                        xb = lerp(W + 40, -40, w2)
+                        m2 = np.clip((np.arange(W, dtype=np.float32) - xb) / 36 + .5, 0, 1)
+                        img = Image.composite(p2, img, Image.fromarray(np.repeat((m2 * 255).astype(np.uint8)[None, :], H, 0), "L"))
+                        k2 = math.sin(math.pi * w2) ** .6; sx = int(round(xb))
+                        G2 = Image.new("RGBA", (160, H)); dg = ImageDraw.Draw(G2)
+                        dg.rectangle((74, 0, 86, H), fill=GOLD + (int(110 * k2),)); G2 = G2.filter(ImageFilter.GaussianBlur(14))
+                        dg = ImageDraw.Draw(G2); dg.rectangle((78, 0, 81, H), fill=GOLD + (int(235 * k2),))
+                        img.alpha_composite(G2, (sx - 80, 0)) if -80 < sx < W + 80 else None
+                    else: img = p2
                 img.alpha_composite(dark_grad(side))
         if it.get("panel"): img = PANELS[it["panel"][0]](img, lt, it["panel"][1], light, self.dur)
         self.text(img, lt, light, side)

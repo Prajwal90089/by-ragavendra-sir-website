@@ -47,6 +47,7 @@ EN = {
     "ಮೊದಲ ಬಾರಿಗೆ ಲೋಕಸಭೆಗೆ": "First elected to the Lok Sabha",
     "ಶಿಕಾರಿಪುರ ಶಾಸಕ": "MLA, Shikaripura",
     "ನಾಲ್ಕನೇ ಬಾರಿ ಸಂಸದ": "MP for the fourth time",
+    "ಮತ್ತೆ ಲೋಕಸಭೆಗೆ": "Back in the Lok Sabha",
     "ಮತಗಳು · 2024": "votes · 2024",
     "ಸಂಕಷ್ಟದಲ್ಲಿ ಜನರ ಜೊತೆ": "With the people in hard times",
     "1.74 ಲಕ್ಷ ಆಯುಷ್ಮಾನ್ ಕಾರ್ಡ್ ಉಚಿತ ವಿತರಣೆ": "1.74 lakh Ayushman cards issued free",

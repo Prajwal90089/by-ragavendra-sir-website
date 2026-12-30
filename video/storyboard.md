@@ -26,7 +26,7 @@
 |---|---|---|---|
 | 0:45–0:55 | Best formal portrait, slow push-in. Name builds letter by letter. | **ಬಿ. ವೈ. ರಾಘವೇಂದ್ರ** <br> ಜನನ: 16 ಆಗಸ್ಟ್ 1973, ಶಿಕಾರಿಪುರ | [Family page] |
 | 0:55–1:05 | With his father on a temple visit; family meeting photo. | ತಂದೆ ಶ್ರೀ ಬಿ. ಎಸ್. ಯಡಿಯೂರಪ್ಪ ಅವರ ಹಾದಿಯಲ್ಲಿ <br> 1993 · ಕುವೆಂಪು ವಿಶ್ವವಿದ್ಯಾಲಯ ಸೆನೆಟ್ <br> 2007 · ಶಿಕಾರಿಪುರ ಪುರಸಭೆ | [Family and Sangathan pages] |
-| 1:05–1:15 | Animated timeline in saffron: 2009 → 2014 → 2018 → 2019 → 2024, with a stage-speech photo behind. | 2009 · ಮೊದಲ ಬಾರಿಗೆ ಲೋಕಸಭೆಗೆ <br> 2014 · ಶಿಕಾರಿಪುರ ಶಾಸಕ <br> 2024 · ನಾಲ್ಕನೇ ಬಾರಿ ಸಂಸದ <br> 7,78,721 ಮತಗಳು | [Sangathan page] |
+| 1:05–1:15 | Animated timeline in saffron and gold on ivory: 2009 → 2014 → 2018 → 2019 → 2024, beside a cut-out portrait of B. Y. Raghavendra with folded hands; the constituency map draws itself behind the timeline. | 2009 · ಮೊದಲ ಬಾರಿಗೆ ಲೋಕಸಭೆಗೆ <br> 2014 · ಶಿಕಾರಿಪುರ ಶಾಸಕ <br> 2018–2019 · ಮತ್ತೆ ಲೋಕಸಭೆಗೆ <br> 2024 · ನಾಲ್ಕನೇ ಬಾರಿ ಸಂಸದ <br> 7,78,721 ಮತಗಳು | [Sangathan page] |
 | 1:15–1:25 | Seva: COVID relief kits, oxygen concentrators, the MY SEVA ambulance. | ಸಂಕಷ್ಟದಲ್ಲಿ ಜನರ ಜೊತೆ <br> 1.74 ಲಕ್ಷ ಆಯುಷ್ಮಾನ್ ಕಾರ್ಡ್ ಉಚಿತ ವಿತರಣೆ | [Sangathan page] |
 | 1:25–1:35 | Heartfelt moment: him greeting people, then a crowd. Music swells, warm light. | ಜನರ ಮನದಲ್ಲಿ ಒಬ್ಬರೇ… <br> **ನಮ್ಮ ‘ರಾಗಣ್ಣ’** | Your brief |
 
@@ -131,10 +131,15 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
 - **Round 8 (film now 8:44):**
   - **3D map:** the tour of the eight assembly segments plays 1.55 times faster (about 0:57–1:05); the closing caption "ಎರಡು ಜಿಲ್ಲೆಗಳ ಎಂಟು ವಿಧಾನಸಭಾ ಕ್ಷೇತ್ರಗಳು ಸೇರಿ ಒಂದು ಲೋಕಸಭಾ ಕ್ಷೇತ್ರ" keeps its pace. The score's map passage moves with it: a taiko hit and a piano note as each segment is lifted out and named.
   - **ನಮ್ಮ ‘ರಾಗಣ್ಣ’ (2:30):** the rings round each akshara and the fire-like burst are gone. Chosen from three new versions: the crowd behind him forms out of gold dust blown in from the left, and gold dust spirals into each akshara as it lands.
-  - **Airport:** the photo of the Prime Minister on stage (with B. Y. Raghavendra at the right) is from the inauguration, so it dissolves in on the "27 ಫೆಬ್ರವರಿ 2023 · ಉದ್ಘಾಟನೆ" page after the terminal photo; the "31 ಆಗಸ್ಟ್ 2023 · ಹಾರಾಟ ಆರಂಭ" page shows a 3D airliner, drawn in gold, then turning as a solid model above its shadow.
+  - **Airport:** the photo of the Prime Minister on stage (with B. Y. Raghavendra at the right) is from the inauguration, so it wipes in behind a gold seam on the "27 ಫೆಬ್ರವರಿ 2023 · ಉದ್ಘಾಟನೆ" page after the terminal photo (enlarged two times with EDSR); the "31 ಆಗಸ್ಟ್ 2023 · ಹಾರಾಟ ಆರಂಭ" page shows a 3D airliner, drawn in gold, then turning as a solid model above its shadow.
+  - **Tourism:** the Jog Falls viewpoint photo on the ₹480.85 crore page is shown wide, so B. Y. Raghavendra, pointing at the falls, is no longer cut off at the edge.
   - **Temples:** the last page ("ಜನರ ಜೀವನಮಟ್ಟದ ಉನ್ನತಿಗಾಗಿ") shows B. Y. Raghavendra with the two swamijis among the stone elephants, in place of the soft stone-carving photo.
-  - **Smart City:** every photo replaced with a sharper one (the Prime Minister's visit, his speech, the lamp lighting, his portrait); faces brightened with a soft fill light at the client's request.
+  - **Smart City:** sharper photos (the Prime Minister's visit, his speech, his portrait), with the faces brightened by a soft fill light at the client's request; the Tunga river page (₹70 crore, retaining wall, Shivamogga city and Mattur) shows a 3D stone retaining wall with its railed walk, lamps and a tree, standing in the river, in place of a photo.
   - **Byndoor:** the Proposals page (₹11 crore seaplane link, the Byndoor marina) shows him at the site with officials and the plans, in place of the temple photo; the grainy harbour photos were replaced by 3D symbols of a boat and a berth.
+
+- **Round 9:**
+  - **Timeline (1:58–2:11):** the stage-speech photo is replaced by the portrait sent for the film, B. Y. Raghavendra with folded hands, cut out from its green screen. The scene is ivory with saffron and gold, to go with his blue vest and white shirt. The Shivamogga Lok Sabha constituency (its eight segments, from the website's map) draws itself in fine saffron lines behind the timeline, with gold sparkles. A straight orange line draws down the timeline; each year rolls in on it like an odometer, each label writes on behind a saffron streak, and 2018–2019 is marked "ಮತ್ತೆ ಲೋಕಸಭೆಗೆ" (back in the Lok Sabha). The 7,78,721 votes roll up beside the lotus. A thin orange line sweeps across the frame into the scene from the RSS section, and out of it to the seva photos.
+  - **Airport:** the inauguration page ("27 ಫೆಬ್ರವರಿ 2023 · ಉದ್ಘಾಟನೆ") opens on the client's own edited picture of the airport (an airliner under a water salute at sunset) in place of the terminal photo, then wipes to the Prime Minister on stage as before.
 
 ## The film as built (8:44)
 
@@ -159,6 +164,7 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
 | Born 16 August 1973, Shikaripura · 1993 Kuvempu University Senate · 2007 Shikaripura town council | Family page |
 | MP in the 15th, 16th, 17th and 18th Lok Sabha · 2009 first elected · 2014 MLA, Shikaripura · 2024 fourth time | Family and Sansad pages |
 | 7,78,721 votes in 2024 | Family and Sansad pages |
+| 2018–19 back in the Lok Sabha | Home page (timeline and Sansad) |
 | 1970 Shri B. S. Yediyurappa Karyavah of the Sangh's Shikaripura unit · 2008 B. Y. Raghavendra joins the Sangh | Sangathan page |
 | 1.74 lakh Ayushman Bharat cards | Pragati Patra |
 | Sigandur bridge 2.25 km, ₹423.15 crore, opened 14 July 2025 · 15 major road and bridge works, about ₹8,846 crore | Pragati Patra, Constituency report |
