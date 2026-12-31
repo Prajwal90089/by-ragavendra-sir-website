@@ -3,7 +3,7 @@ Sources: chapters 1, 2, 4-8 the Development Report (the two PM-USP pages in chap
 of Education's answer to his Lok Sabha question No. 1034, 28.12.2026), sector-wise (BJP Lok Sabha 2024 flyers: campaign claims, not
 checked against government records); chapter 9 the report's section 8 (government pages: proposals only, not linked
 to the MP); chapter 3 the airport facts used in the earlier film. The Kadadakatte opening date is printed on the
-banner in the user's photo. The bars each fact stays on screen are in beats.CH_ITEMS (same order).
+banner in the user's photo of the opening (the page now shows the user's photo of the flyover). The bars each fact stays on screen are in beats.CH_ITEMS (same order).
 big = (prefix, value, suffix, decimals[, counts up from])."""
 CR = (" ಕೋಟಿ", " crore")
 LAKH = (" ಲಕ್ಷ", " lakh")
@@ -19,7 +19,7 @@ CHAPTERS = [
                     ("ಹೊಸೂರು ಮತ್ತು ತಾಳಗುಪ್ಪ  ·  ₹198.38 ಕೋಟಿ", "Hosur and Talaguppa  ·  ₹198.38 crore"),
                     ("ವಿದ್ಯಾನಗರ, ರಾ.ಹೆ. 13  ·  ₹43.96 ಕೋಟಿ", "Vidyanagar, NH 13  ·  ₹43.96 crore"),
                     ("ಸಾಗರ–ಸೊರಬ ರಸ್ತೆ ₹25 ಕೋಟಿ  ·  ಅರಸಾಳು ₹2.17 ಕೋಟಿ", "Sagara–Soraba road ₹25 crore  ·  Arasalu ₹2.17 crore")]),
-        dict(mode="dark", pic="n-kadadakatte", side="bottom", fy=.3, pan=0, kick=("ಭದ್ರಾವತಿ", "Bhadravathi"),
+        dict(mode="dark", pic="n-kadadakatte", side="bottom", fy=.85, pan=0, kick=("ಭದ್ರಾವತಿ", "Bhadravathi"),
              title=("ಕಡದಕಟ್ಟೆ ರೈಲ್ವೆ ಮೇಲ್ಸೇತುವೆ", "Kadadakatte railway overbridge"),
              cap=("ಲೋಕಾರ್ಪಣೆ  ·  26 ಏಪ್ರಿಲ್ 2025", "Opened  ·  26 April 2025")),
         dict(mode="light", pic="n-robdusk", kick=("ಕೆಳಸೇತುವೆಗಳು", "Underpasses"),

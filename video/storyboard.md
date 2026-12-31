@@ -152,6 +152,7 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
   - **Smart City works (7:00):** 2D and 3D symbols in place of the photo of his speech, as on the railway stations page. A multi-level car park with its P sign is drawn in gold, then pulled out into a turning 3D model, and its cars' headlights come on one by one. Each line has its own symbol: the car park, a park (a tree and a bench), and a bicycle.
   - **Symbols on light pages:** the symbol of the line whose 3D model is on screen now turns a deeper gold; before, it faded on light pages. This also shows on the Gangolli coastal berth page.
 - **Round 12 (client's request):** the speech photo is also taken out of the closing montage (8:26); the photo of B. Y. Raghavendra looking over plans at Byndoor takes its place. A fine-tune of the camera moves and transitions (with a 3D lotus from Blender) was tried and set aside at the client's request, so the film keeps the camera moves and transitions above.
+- **Round 13 (client's request):** the Kadadakatte railway overbridge page (3:15) and the closing montage (8:28) show the client's new photo of the flyover in place of the photo of its opening. The road's patches are covered (tar streaks, joint lines, repair patches, worn paint), and the photo is enlarged 2x with Real-ESRGAN.
 
 ## The film as built (8:44)
 

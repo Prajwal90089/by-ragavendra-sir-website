@@ -1952,12 +1952,13 @@ CL = BT.SECTIONS["closing"][0] - SH      # main time where the closing starts (3
 L(Sweep(CL, 1.0))
 MONT = ["n-sigandurbridge", "n-robring", "n-trainhills", "air1", "pmvisit", "loksabha", "n-kollur-court", "portrait3", "n-iruvakki", "n-jog", "n-udutadi", "b-plans", "n-kadadakatte", "rally", "greet1"]
 MONT_TR = ("dissolve", "slide", "dissolve", "wipe")
+MONT_FOCUS = {"n-kadadakatte": .85}       # where a tall photo is cropped (the rest .35)
 for i, n in enumerate(MONT):
     a = CL - .15 + i
     if n in ("loksabha", "portrait3"):
         m_ = Collage(n, a, a + 1.2, [Item(n, a - .6, 960, 540, 1300, 900, 0, (0, -8), (1.0, 1.02), (0, 0))], xf=.3, tr=MONT_TR[i % 4])
     else:
-        m_ = Fill(n, a, a + 1.2, (1.02, 1.05), (.47, .5), (.53, .5), focus=.35, xf=.3, tr=MONT_TR[i % 4])
+        m_ = Fill(n, a, a + 1.2, (1.02, 1.05), (.47, .5), (.53, .5), focus=MONT_FOCUS.get(n, .35), xf=.3, tr=MONT_TR[i % 4])
     m_.roll = (0, 0); S(m_)
 L(Leak(CL, (CL + 15), .2, .5))
 
