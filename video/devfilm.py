@@ -1355,17 +1355,27 @@ def _bless_grad():
 
 # ============================================================ chapter pages
 @functools.lru_cache(None)
-def light_bg():
+def light_bg(mirror=False):
+    """The light page's backdrop: cool light, brightest behind the text. mirror: for a page whose photo is on the left and
+    its text on the right (the drawn backdrop is mirrored; the photo never is)."""
+    if mirror: return _light_bg_r()
     img = cool_bg((500, 400)).copy(); a = np.asarray(img).astype(np.float32); g = gauss(420, 520, 520)[..., None] * .35
     a[..., :3] = a[..., :3] * (1 - g) + 255 * g; return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+@functools.lru_cache(None)
+def _light_bg_r(): return light_bg().transpose(Image.FLIP_LEFT_RIGHT)
 
 
 PX = 880
 
 
 @functools.lru_cache(None)
-def fade_mask(w, h, ramp=220):
-    r = np.clip(np.arange(w) / ramp, 0, 1) ** 1.6; return Image.fromarray((np.repeat(r[None, :], h, 0) * 255).astype(np.uint8), "L")
+def fade_mask(w, h, ramp=220, right=False):
+    """The photo's alpha: it fades into the page over ramp px at its left edge (right=True: at its right edge)."""
+    r = np.clip(np.arange(w) / ramp, 0, 1) ** 1.6
+    if right: r = r[::-1]
+    return Image.fromarray((np.repeat(r[None, :], h, 0) * 255).astype(np.uint8), "L")
 
 
 @functools.lru_cache(4)
@@ -1745,7 +1755,8 @@ class Page(Shot):
         lt = self.lt(t); it = self.it; u = clamp(lt / max(self.dur, 1))
         light = self.bright; side = it.get("side", "left")
         if light:
-            img = sym_stage(it.get("models") or it.get("icons") or [it["sym"]], lt, self.dur, light=True) if it.get("sym") else light_bg().copy()
+            pl = side == "right"                         # the photo on the left, the text on the right (plain photo pages)
+            img = sym_stage(it.get("models") or it.get("icons") or [it["sym"]], lt, self.dur, light=True) if it.get("sym") else light_bg(pl).copy()
             if it.get("sym"): pass
             elif it.get("panel"):
                 if it.get("pic"):
@@ -1767,7 +1778,8 @@ class Page(Shot):
             else:
                 src = cover(it["pic"], round((W - PX) * 1.12), round(H * 1.12), it.get("fx", .5), it.get("fy", .5))
                 ph = push(src, lerp(1.0, 1.07, eio(u)), .5, .5, (W - PX, H))
-                img.paste(ph, (PX, 0), fade_mask(W - PX, H))
+                if pl: img.paste(ph, (0, 0), fade_mask(W - PX, H, right=True))
+                else: img.paste(ph, (PX, 0), fade_mask(W - PX, H))
         else:
             if it.get("sym"):
                 img = sym_stage(it.get("models") or it.get("icons") or [it["sym"]], lt, self.dur)
@@ -1781,6 +1793,11 @@ class Page(Shot):
                 paste_print(img, it["pic"], 1330 if side == "left" else 590, 520, 900, 760, lt, .15, dur=self.dur)
             elif it.get("dolly"):
                 img = dolly_frame(it["pic"], lt, self.dur); img.alpha_composite(dark_grad(side))
+            elif it.get("seq") == "cablecar":                # our own 3D illustration of the proposed ropeway (cablecar.py, cablecar_fx.py)
+                import cablecar_fx
+                img = cablecar_fx.frame(lt, self.dur).convert("RGBA"); img.alpha_composite(dark_grad(side))
+                tag = L(("ಕಲ್ಪನಾ ಚಿತ್ರ", "Artist's impression"))        # it is not a photo: the ropeway is proposed
+                rise(img, tag, "sansb", 26, CREAM, W - 70 - round(tw(tag, "sansb", 26)), H - 78, lt, .7, .6, dist=8)
             else:
                 src = cover(it["pic"], round(W * 1.15), round(H * 1.15), it.get("fx", .5), it.get("fy", .5))
                 z = lerp(1.0, 1.10, eio(u)); px = lerp(.4, .6, u) if it.get("pan", 1) else .5
@@ -1827,10 +1844,10 @@ class Page(Shot):
         if it.get("sym"): maxw = 1006                    # the lines with symbols may run up to the model's floor
         x = 120 if side != "right" else W - 120 - maxw
         if side == "bottom": maxw = 1500
-        # the chapter line at the top
-        top = f"{self.num:02d}  ·  {L(self.chap)}"
-        rise(img, top, "sansb", 30, STEEL if light else GOLD, 120, 92, lt, .1, .5, dist=10)
-        if lt > .3: ImageDraw.Draw(img).rectangle((122, 144, 122 + int(90 * ease((lt - .3) / .6)), 147), fill=CGOLD if light else GOLD)
+        # the chapter line at the top (over the text column on a light page whose photo is on the left)
+        top = f"{self.num:02d}  ·  {L(self.chap)}"; tx = x if light and side == "right" else 120
+        rise(img, top, "sansb", 30, STEEL if light else GOLD, tx, 92, lt, .1, .5, dist=10)
+        if lt > .3: ImageDraw.Draw(img).rectangle((tx + 2, 144, tx + 2 + int(90 * ease((lt - .3) / .6)), 147), fill=CGOLD if light else GOLD)
         # the block, built from the bottom for "bottom" pages
         blocks = []
         if it.get("kick"): blocks.append(("kick", L(it["kick"]), "sansb", fit(L(it["kick"]), "sansb", 36, maxw, 28) if it.get("panel") else 36))

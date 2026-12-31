@@ -376,17 +376,20 @@ class Leak:
 
 
 class Dust:
-    """Slow golden dust / bokeh, drifting upward."""
-    def __init__(self, t0, t1, n=46, seed=3, k=.55):
-        self.t0, self.t1, self.k = t0, t1, k; rng = np.random.default_rng(seed)
+    """Slow golden dust / bokeh, drifting upward. behind(t): None, or a mask (H x W, 1 = a figure in front) that the dust
+    passes behind, so no light falls on him."""
+    def __init__(self, t0, t1, n=46, seed=3, k=.55, behind=None):
+        self.t0, self.t1, self.k, self.behind = t0, t1, k, behind; rng = np.random.default_rng(seed)
         self.p = [(rng.uniform(0, W), rng.uniform(0, H), rng.uniform(4, 22), rng.uniform(10, 40), rng.uniform(0, 6.28)) for _ in range(n)]
     def light(self, a, t):
         if not (self.t0 <= t < self.t1): return
         f = clamp((t - self.t0) / 1.2) * clamp((self.t1 - t) / 1.2)
+        m = self.behind(t) if self.behind else None; dst = a if m is None else np.zeros_like(a)
         for x, y, r, sp, ph in self.p:
             yy = (y - sp * t) % (H + 100) - 50; xx = x + 30 * math.sin(t * .4 + ph)
             tw = .55 + .45 * math.sin(t * 1.3 + ph)
-            add_light(a, xx, yy, int(r), (255, 200, 120), self.k * f * tw)
+            add_light(dst, xx, yy, int(r), (255, 200, 120), self.k * f * tw)
+        if m is not None: a += dst * (1 - m)[..., None]
 
 
 class Sweep:
@@ -1408,8 +1411,9 @@ sw_map = Sweep(MAP_AT, 1.0); L(sw_map)
 
 # 1:58-2:11 (film time; main timeline 1:05-1:15.1)  The journey of "Raganna": his namaste portrait (the green screen keyed out
 # into img/mattes/by-namaste.png, its edges despilled; nothing in the photo itself is changed) on a studio backdrop with saffron.
-# Parliament's round colonnade rises and turns faintly behind, silk flows along the floor, and the timeline runs down the left
-# to the lotus and the 2024 votes. NM_THEME picks the backdrop: A warm ivory, B deep saffron, C charcoal.
+# Parliament's round colonnade rises and turns faintly behind, silk flows along the floor. He stands on the left (the photo is
+# moved, never flipped) and the timeline runs down the right to the lotus and the 2024 votes. NM_THEME picks the backdrop:
+# A warm ivory, B deep saffron, C charcoal.
 SKY = (125, 175, 240); NAVY = (7, 18, 48); ROYAL = (20, 58, 130); ORANGE = (247, 137, 30); SILK = (246, 248, 252)
 DEEP = (206, 82, 10); INK = (46, 36, 30)
 NM_THEMES = {
@@ -1435,7 +1439,7 @@ NM_THEMES = {
 }
 NP = NM_THEMES[os.environ.get("NM_THEME", "A")]
 NM_BG = os.environ.get("NM_BG", "map")             # the backdrop's motif: map, jaali or light (pillars: the first version)
-NM_S, NM_R = .81, 1860                            # his scale (the photo's foot is the frame's foot); the right edge of his figure
+NM_S, NM_X = .81, 40                              # his scale (the photo's foot is the frame's foot); the left edge of his figure
 NM_BB = (828, 85, 1805, 1332)                     # his figure in the photo (2000 x 1333)
 NM_IN = 65.0                                      # the cut into the scene (on the hit); the cut out is on beat 22
 NM_CUT = BT.beat("journey", 22) - SH
@@ -1458,16 +1462,17 @@ def nm_figure():
     kind, col, k, off = NP["halo"]
     g = g1 * .5 + g2 * .55 if kind == "glow" else g1 * .35 + g2 * .65
     halo = Image.new("RGBA", im.size, col + (0,)); halo.putalpha(Image.fromarray(np.clip(g * k, 0, 255).astype(np.uint8)))
-    return im, halo, off, (NM_R - NM_BB[2] * NM_S, H - im.height + 2)
+    return im, halo, off, (NM_X - NM_BB[0] * NM_S, H - im.height + 2)
 
 
 @functools.lru_cache(None)
 def nm_base():
-    """The backdrop: a gradient across the frame, a soft light behind his shoulders, the floor and fine pinstripes."""
-    y, x = np.mgrid[0:H, 0:W].astype(np.float32); u = (x / W)[..., None]
+    """The backdrop: a gradient across the frame (lightest behind him, on the left), a soft light behind his shoulders,
+    the floor and fine pinstripes."""
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32); u = (1 - x / W)[..., None]
     (c0, c1), (gc, gk), (fc, fk), (sc, sk) = NP["bg"], NP["glow"], NP["floor"], NP["stripe"]
     a = np.array(c0, np.float32) * (1 - u) + np.array(c1, np.float32) * u
-    blend(a, np.exp(-(((x - 1480) / 640) ** 2 + ((y - 380) / 540) ** 2)) * gk, gc)
+    blend(a, np.exp(-(((x - (NM_X + 414)) / 640) ** 2 + ((y - 380) / 540) ** 2)) * gk, gc)
     blend(a, fk * np.clip((y / H - .62) / .38, 0, 1) ** 1.4, fc)
     if NM_BG == "pillars": blend(a, (((x + y) % 18) < 1.2).astype(np.float32) * np.clip(1 - x / 1150, 0, 1) * np.clip(1 - y / 820, 0, 1) * sk, sc)
     return a
@@ -1534,9 +1539,10 @@ def nm_map():
     segs = [pl(d) for n, d in re.findall(r'data-seg="(\w+)"[^>]*>\s*<g class="lsm__walls">.*?</g>\s*<path class="lsm__top" d="([^"]+)"', svg, re.S)]
     rail = [pl(d) for d in re.findall(r'class="lsm__rail" d="([^"]+)"', svg)]
     pts = [p for s in segs for p in s]; x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts); y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
-    bx0, by0, bx1, by1 = 40, 60, 1060, 1040; sc = min((bx1 - bx0) / (x1 - x0), (by1 - by0) / (y1 - y0))
+    bx0, by0, bx1, by1 = 860, 60, 1880, 1040; sc = min((bx1 - bx0) / (x1 - x0), (by1 - by0) / (y1 - y0))   # behind the timeline, on the right
     ox = bx0 + ((bx1 - bx0) - (x1 - x0) * sc) / 2 - x0 * sc; oy = by0 + ((by1 - by0) - (y1 - y0) * sc) / 2 - y0 * sc
     f = lambda s: [(ox + x * sc, oy + y * sc) for x, y in s]
+    segs = sorted(segs, key=lambda s: -sum(p[0] for p in s) / len(s))          # drawn on from the right, towards him
     return [f(s) for s in segs], [f(s) for s in rail]
 
 
@@ -1566,8 +1572,8 @@ def nm_bg_map(a, t, lt):
             for i, (p0, p1) in enumerate(zip(part(r, er), part(r, er)[1:])):
                 if i % 2 == 0: d.line((p0, p1), fill=150, width=2)
     x = np.arange(W, dtype=np.float32)[None, :]; y = np.arange(H, dtype=np.float32)[:, None]
-    fade = np.clip(1.25 - x / 1150, 0, 1)                                                     # it fades out towards him
-    glint = np.exp(-((x + .5 * y - lerp(-600, 2300, ((lt - 2.0) / 3.2) % 1.0)) / 110) ** 2)  # a soft light passing over it
+    fade = np.clip(1.25 - (W - x) / 1150, 0, .85)                                             # it fades out towards him (and stays soft behind the labels)
+    glint = np.exp(-(((W - x) + .5 * y - lerp(-600, 2300, ((lt - 2.0) / 3.2) % 1.0)) / 110) ** 2)  # a soft light passing over it, towards him
     mm = np.asarray(m, np.float32) / 255; ff = np.asarray(f, np.float32) / 255
     blend(a, (mm * (.34 + .5 * glint) + ff * .07) * fade, (214, 120, 40))
 
@@ -1620,7 +1626,7 @@ def nm_glitter(a, t, k):
     for x, y, r, sp, ph in NM_GLIT:
         tw = math.sin(t * 2.3 + ph) * .5 + .5
         if tw < .15: continue
-        rr = max(2, int(r * (.5 + .5 * tw))); g = glint_star(rr); cx, cy = x, (y - sp * t) % (H - 60) + 30
+        rr = max(2, int(r * (.5 + .5 * tw))); g = glint_star(rr); cx, cy = W - .913 * x, (y - sp * t) % (H - 60) + 30   # behind the timeline (x 870-1920), clear of him
         x0, y0 = int(cx - rr), int(cy - rr); xs, ys = max(0, x0), max(0, y0); xe, ye = min(W, x0 + g.shape[1]), min(H, y0 + g.shape[0])
         if xs < xe and ys < ye: blend(a[ys:ye, xs:xe], g[ys - y0:ye - y0, xs - x0:xe - x0] * k * tw * .85, (226, 150, 40))
 
@@ -1636,19 +1642,42 @@ class Journey(Shot):
         else:
             {"map": nm_bg_map, "jaali": nm_bg_jaali, "light": nm_bg_light}[NM_BG](a, t, lt); nm_glitter(a, t, clamp((lt - .2) / .8))
         img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
-        fig, halo, (ox, oy), (fx, fy) = nm_figure()
-        e = eio((lt - .05) / 1.2); dx = -14 * self.u(t); dy = 70 * (1 - e); al = clamp((lt - .02) / .6)   # he rises gently into place
+        fig, halo, (ox, oy), (fx, fy) = nm_figure(); dx, dy, al = self.place(t)
         comp(img, alpha_mul(halo, al * (.88 + .12 * math.sin(lt * 1.4))), fx + dx + ox, fy + dy + oy)
         comp(img, alpha_mul(fig, al), fx + dx, fy + dy)
         return img.convert("RGB")
 
+    def place(self, t):
+        """His offset and opacity: he rises gently into place, nearly whole by the time the orange line (wiping in from
+        the left) uncovers him, and drifts slowly towards the timeline."""
+        lt = t - self.t0; e = eio((lt - .05) / 1.2)
+        return 14 * self.u(t), 70 * (1 - e), clamp((lt + .1) / .4)
 
-S(Journey(NM_IN, 75.4, xf=0))
+
+NM_SHOT = Journey(NM_IN, 75.4, xf=0); S(NM_SHOT)
+
+
+@functools.lru_cache(None)
+def nm_outline():
+    """His outline, a little wider and soft at the edge (1 = him)."""
+    a = nm_figure()[0].getchannel("A").filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(3))
+    return np.asarray(a, np.float32) / 255
+
+
+def nm_behind(t):
+    """While he stands in the journey scene (up to the cut on beat 22), the film's drifting dust passes behind him."""
+    if not NM_IN <= t < NM_CUT: return None
+    (fx, fy), (dx, dy, al) = nm_figure()[3], NM_SHOT.place(t); o = nm_outline()
+    x, y = round(fx + dx), round(fy + dy); m = np.zeros((H, W), np.float32)
+    xs, ys, xe, ye = max(0, x), max(0, y), min(W, x + o.shape[1]), min(H, y + o.shape[0])
+    if xs < xe and ys < ye: m[ys:ye, xs:xe] = o[ys - y:ye - y, xs - x:xe - x] * al
+    return m
 TL = [(2009, "ಮೊದಲ ಬಾರಿಗೆ ಲೋಕಸಭೆಗೆ"), (2014, "ಶಿಕಾರಿಪುರ ಶಾಸಕ"), (2018, ""), (2019, ""), (2024, "ನಾಲ್ಕನೇ ಬಾರಿ ಸಂಸದ")]
 TL_BACK = "ಮತ್ತೆ ಲೋಕಸಭೆಗೆ"          # 2018 and 2019 together (the website: "2018–19 Back in the Lok Sabha")
-TLX, TLY = 150, (140, 252, 364, 476, 588)
+TLX, TLY = 1040, (140, 252, 364, 476, 588)          # the timeline on the right, clear of his figure (x 37-849 as he drifts)
 TLT = [BT.beat("journey", n) - SH for n in (2, 4, 6, 8, 10)]     # each year lands on a beat
 TL_LOTUS = (TLX, 772); TLT_LOTUS = BT.beat("journey", 13) - SH
+NM_SLIDE = 36                                        # the labels glide in this far from the right as they write on
 
 
 def flat_text(s, key, size, col):
@@ -1737,11 +1766,12 @@ def streak_bar(h, col):
     return Image.fromarray(a, "RGBA")
 
 
-def streak_on(dst, im, x, y, e):
-    """Write-on behind a saffron streak of light: the letters appear left to right as the streak passes."""
+def streak_on(dst, im, x, y, e, slide=0):
+    """Write-on behind a saffron streak of light: the letters appear left to right as the streak passes (slide: and
+    glide that many px in from the right as they do)."""
     if e <= 0: return
     if e >= 1: dst.alpha_composite(im, (int(x), int(y))); return
-    w = im.width; edge = -.08 * w + 1.12 * w * eio(e)
+    x += slide * (1 - eio(e)); w = im.width; edge = -.08 * w + 1.12 * w * eio(e)
     arr = np.array(im); arr[..., 3] = (arr[..., 3] * np.clip((edge - np.arange(w, dtype=np.float32)) / 22 + .5, 0, 1)[None, :]).astype(np.uint8)
     dst.alpha_composite(Image.fromarray(arr), (int(x), int(y)))
     comp(dst, alpha_mul(streak_bar(im.height - 34, NP["streak"]), math.sin(math.pi * e)), x + edge - 24, y + 17)
@@ -1807,14 +1837,14 @@ def journey_tl(img, lt, D):
         yi = odo_roll(str(yr), 74, t, ti - .05)
         if t > ti + .6: yi = shine(yi, (t - ti - .6) / .7)
         img.alpha_composite(alpha_mul(yi, clamp((t - ti + .05) / .18)), (int(TL_YX), int(ys - ODO_GH / 2 - 2)))
-        if lb: streak_on(img, tl_labels[i], TL_LX - 30, ys - tl_labels[i].height / 2 + 2, (t - ti - .32) / .55)
+        if lb: streak_on(img, tl_labels[i], TL_LX - 30, ys - tl_labels[i].height / 2 + 2, (t - ti - .32) / .55, NM_SLIDE)
     eb = clamp((t - TLT[3] - .15) / .45)                                                             # 2018 and 2019: back in the Lok Sabha
     if eb > 0:
         xb = TL_LX - 8; y0, y1 = TLY[2], TLY[3]; ym = (y0 + y1) / 2; k = int(230 * eb); bc = NP["bracket"]
         d.line((xb - 14, y0, xb, y0, xb, lerp(y0, ym, eb)), fill=bc + (k,), width=3)
         d.line((xb - 14, y1, xb, y1, xb, lerp(y1, ym, eb)), fill=bc + (k,), width=3)
         d.line((xb, ym, xb + 12 * eb, ym), fill=bc + (k,), width=3)
-        streak_on(img, tl_back, xb + 26 - 30, ym - tl_back.height / 2 + 2, (t - TLT[3] - .35) / .55)
+        streak_on(img, tl_back, xb + 26 - 30, ym - tl_back.height / 2 + 2, (t - TLT[3] - .35) / .55, NM_SLIDE)
 
 
 O(Fn(journey_tl, NM_IN + .3, NM_CUT))
@@ -1827,7 +1857,7 @@ def nm_counter(v1, t0, t1, x, y, caption):
         t = t0 + lt; im = odo_roll(s, 128, t, t0, d0=.9, dd=.25, spin0=2, lag=.1)
         if lt > land: im = shine(im, (lt - land - .1) / .8)
         img.alpha_composite(alpha_mul(im, clamp(lt / .25)), (x, y + round(24 * (1 - eio(clamp(lt / .5))))))
-        streak_on(img, cap, x - 30, y + 118, (lt - .7) / .6)
+        streak_on(img, cap, x - 30, y + 118, (lt - .7) / .6, NM_SLIDE)
     return Fn(fn, t0, t1)
 
 
@@ -1945,7 +1975,9 @@ for k, (title, items) in enumerate(facts.CHAPTERS):
     for i, it in enumerate(items):          # one fact per photo, each cut on a bar line
         a = CB(cuts[i]) - .425; b = (CB(cuts[i + 1]) - .425 + .9) if i + 1 < len(items) else t_end + .9
         S(DF.Page(a, b, it, title, k + 1, it.get("tr") or CH_TR[(3 * k + i) % len(CH_TR)], xf=.85))   # a page may name its own transition
-        if it["mode"] == "dark": L(Sweep(CB(cuts[i]) + .2, 1.0)); L(Dust(a, b, n=26, seed=k * 7 + i, k=.35))
+        if it["mode"] == "dark":       # the light sweep: after a page turn, once it has turned; none over the cable car's sky
+            if it.get("seq") != "cablecar": L(Sweep(CB(cuts[i]) + .2 + (.75 if it.get("tr") == "door" else 0), 1.0))
+            L(Dust(a, b, n=26, seed=k * 7 + i, k=.35))
 
 CL = BT.SECTIONS["closing"][0] - SH      # main time where the closing starts (350 with 128 chapter bars)
 # 8:19-8:36 (film time)  closing montage, one photo per second
@@ -1973,7 +2005,23 @@ O(Text([("ನಿಮ್ಮ ಸೇವೆಯಲ್ಲಿ — ಬಿ. ವೈ. ರಾ
 
 
 # 1:18-1:38 (film time)  Rashtriya Swayamsevak Sangh: Sankalp and Nishtha  [website: RSS section]
-L(Dust(0, BT.END - SH, n=28, seed=21, k=.28))
+PHOTO_LEFT = [s for s in shots if isinstance(s, DF.Page) and s.bright and s.it.get("side") == "right" and "pic" in s.it]
+PHOTO_LEFT_MASK = np.repeat(np.clip((1140 - np.arange(W, dtype=np.float32)) / 160, 0, 1)[None, :], H, 0)
+
+
+def photo_left_behind(t, pages=None):
+    """On a light page with its photo on the left (the AMRUT page), the dust stays on the text side, off his photo."""
+    for s in (PHOTO_LEFT if pages is None else pages):
+        if s.t0 <= t < s.t1: return PHOTO_LEFT_MASK * (clamp((t - s.t0) / .3) * clamp((s.t1 - t) / .3))
+    return None
+
+
+def dust_behind(t):
+    m = nm_behind(t)
+    return m if m is not None else photo_left_behind(t)
+
+
+L(Dust(0, BT.END - SH, n=28, seed=21, k=.28, behind=dust_behind))
 main = (shots, overlays, lights)
 shots, overlays, lights = [], [], []
 S, O, L = shots.append, overlays.append, lights.append

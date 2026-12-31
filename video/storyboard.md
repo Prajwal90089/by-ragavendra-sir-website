@@ -153,6 +153,12 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
   - **Symbols on light pages:** the symbol of the line whose 3D model is on screen now turns a deeper gold; before, it faded on light pages. This also shows on the Gangolli coastal berth page.
 - **Round 12 (client's request):** the speech photo is also taken out of the closing montage (8:26); the photo of B. Y. Raghavendra looking over plans at Byndoor takes its place. A fine-tune of the camera moves and transitions (with a 3D lotus from Blender) was tried and set aside at the client's request, so the film keeps the camera moves and transitions above.
 - **Round 13 (client's request):** the Kadadakatte railway overbridge page (3:15) and the closing montage (8:28) show the client's new photo of the flyover in place of the photo of its opening. The road's patches are covered (tar streaks, joint lines, repair patches, worn paint), and the photo is enlarged 2x with Real-ESRGAN.
+- **Round 14 (client's requests):**
+  - **Infrastructure chapter:** the ₹887.82 crore page shows the Sigandur bridge. The railway overbridge and underpass pages show the finished ring-road flyover in place of photos taken while it was being built. The roads page shows the client's highway photo, enlarged with Real-ESRGAN for large screens.
+  - **Order:** in every chapter the pages run from the largest investment to the smallest.
+  - **Votes (1:58–2:11):** B. Y. Raghavendra is on the left, and the timeline and the constituency map are on the right. The map draws itself in from the right, each year rolls in with its line, and the lotus blooms as the count reaches 7,78,721.
+  - **AMRUT (7:05):** the client's photo of B. Y. Raghavendra greeting from the podium, on the left, with the text on the right. The next page (the Tunga river wall) comes in with the 3D page turn, so no light crosses his face. Here and on the votes frame, the drifting dust passes behind him.
+  - **Cable car (Kodachadri–Kollur, 5:10):** a 3D illustration made for the film in Blender, in place of the temple photo: a ropeway with saffron cabins over the green hills of the Western Ghats, in morning light and mist. As the ropeway is only proposed, the page carries a small "ಕಲ್ಪನಾ ಚಿತ್ರ" / "Artist's impression" tag.
 
 ## The film as built (8:44)
 
@@ -187,6 +193,6 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
 | Smart City: 73 projects, about ₹990 crore | Shivamogga report |
 | 500+ tanks, 7 lift irrigation projects, ₹1,403.71 crore | Development report |
 | 2,04,578 people treated free under Ayushman Bharat · 787-acre agricultural and horticultural university · 100-bed ESI hospital · Khelo India indoor stadiums, ₹3.5 crore | Constituency report, Pragati Patra |
-| Jog Falls development ₹81 crore · Tyavarekoppa gaur safari · Kodachadri–Kollur 3.8 km cable car (proposed) | Sagar, Rural and Byndoor reports |
+| Jog Falls development ₹81 crore · Tyavarekoppa gaur safari · Kodachadri–Kollur 3.8 km cable car (proposed), ₹320–350 crore in the Byndoor report (the page gives the lower figure, ₹320 crore) | Sagar, Rural and Byndoor reports |
 | ₹501 crore harbour projects on the Byndoor coast · Gangolli coastal berth (Sagarmala) · NH-766C Byndoor–Nagodi | Byndoor report |
 | RAF 97th Battalion, Bhadravati · Akashvani Bhadravati 10 kW FM · 118 community halls across the constituency (63 completed) · 4 ambulances from the MP fund · 50,000+ passports issued locally | Bhadravati and Shivamogga reports, Pragati Patra |
