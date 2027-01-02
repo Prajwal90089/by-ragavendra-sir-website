@@ -367,12 +367,15 @@ def add_light(a, cx, cy, r, color, k):
 
 
 class Leak:
-    """Warm light drifting across the frame."""
-    def __init__(self, t0, t1, k=.22, y=.3): self.t0, self.t1, self.k, self.y = t0, t1, k, y
+    """Warm light drifting across the frame. behind(t), if given, is a mask (1 on a figure the light passes behind) or None."""
+    def __init__(self, t0, t1, k=.22, y=.3, behind=None): self.t0, self.t1, self.k, self.y, self.behind = t0, t1, k, y, behind
     def light(self, a, t):
         if not (self.t0 <= t < self.t1): return
         u = (t - self.t0) / (self.t1 - self.t0); f = clamp((t - self.t0) / 1.0) * clamp((self.t1 - t) / 1.0)
-        add_light(a, lerp(-200, W + 200, u), H * self.y + 80 * math.sin(u * 6), 900, (255, 150, 60), self.k * f)
+        m = self.behind(t) if self.behind else None
+        if m is None: add_light(a, lerp(-200, W + 200, u), H * self.y + 80 * math.sin(u * 6), 900, (255, 150, 60), self.k * f); return
+        b = np.zeros_like(a); add_light(b, lerp(-200, W + 200, u), H * self.y + 80 * math.sin(u * 6), 900, (255, 150, 60), self.k * f)
+        a += b * (1 - m)[..., None]
 
 
 class Dust:
@@ -1997,33 +2000,87 @@ for i, n in enumerate(MONT):
     else:
         m_ = Fill(n, a, a + 1.2, (1.02, 1.05), (.47, .5), (.53, .5), focus=MONT_FOCUS.get(n, .35), xf=.3, tr=MONT_TR[i % 4])
     m_.roll = (0, 0); S(m_)
-L(Leak(CL, (CL + 15), .2, .5))
+L(Leak(CL, (CL + 15), .2, .5, behind=lambda t: final_behind(t)))     # it ends as the thank-you card comes in: never on him
 
 # 8:36-8:49 (film time)  final portrait and thanks
-# the client's photo at the podium (the AMRUT page's, img/n-podium.jpg), cropped tall round him for the card
+# the client's photo of him, arms folded, on its own white studio backdrop (img/n-armsfolded.jpg; the same photo stands
+# cut out on the development title at 2:40): a light page, the thanks on the white at the left and him at the right
 FINAL_T = CL + 14.575
-FINAL_ITEM = Item("n-podium-tall", FINAL_T, 600, 540, 640, 900, 0, (0, -20), (1.0, 1.05), (-80, 0))
-FINAL_SHOT = Collage("n-podium", FINAL_T, (CL + 25), [FINAL_ITEM], xf=.85, bgdim=.68, tr="wipe_soft"); S(FINAL_SHOT)   # the wipe it had, without the glowing edge across his face
-_fw, _fh = (d - 100 for d in framed(FINAL_ITEM.n, *FINAL_ITEM.m, FINAL_ITEM.rot).size)     # the card inside framed()'s 50 px pad
-_fx, _fy = np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)
+FINAL_PIC, FINAL_AX = "n-armsfolded", 1420           # the photo, and the column of his face in it, where the camera pushes in
+FINAL_LOTUS_AT = (322, 250)                           # the gold lotus over the words
+FINAL_TR_AT = (420, 620)                              # where the lotus transition opens: the middle of the words' side
+
+
+def final_box(u):
+    """The part of the photo the frame shows: it fills the frame (all its width, its top 1125 rows, so his head keeps
+    the photo's own headroom), then a slow 4% push towards his face that keeps the top edge: nothing is cut off him."""
+    im = photo(FINAL_PIC); s0 = max(W / im.width, H / im.height); z = lerp(1.0, 1.04, eio(u))
+    x0 = FINAL_AX * (1 - 1 / z)
+    return (x0, 0.0, x0 + W / (s0 * z), H / (s0 * z))
+
+
+@functools.lru_cache(1)
+def final_soft():
+    """His cut-out (img/mattes/n-armsfolded.png, made from this same photo), grown by about 10 px and softened."""
+    a = Image.open(V + "img/mattes/" + FINAL_PIC + ".png").getchannel("A")
+    return a.filter(ImageFilter.GaussianBlur(12)).point(lambda v: min(255, v * 3))
+
+
+def final_matte(u):
+    return np.asarray(final_soft().transform((W, H), Image.EXTENT, final_box(u), Image.BILINEAR), np.float32) / 255
+
+
+@functools.lru_cache(1)
+def final_matte_q():
+    """His figure as the card comes in, at a quarter of the frame size (for the lotus transition's rim)."""
+    return np.asarray(Image.fromarray((final_matte(0) * 255).astype(np.uint8)).resize((W // 4, H // 4), Image.BILINEAR), np.float32) / 255
+
+
+class FinalThanks(Shot):
+    """The thank-you card: his photo fills the frame, white, and the camera pushes slowly in towards him."""
+    bright = True                                       # a light page: no vignette
+    def __init__(self, t0, t1): super().__init__(t0, t1, xf=.85, tr="lotus_soft")
+    def render(self, t):
+        return photo(FINAL_PIC).transform((W, H), Image.EXTENT, final_box(self.u(t)), Image.BICUBIC)
+
+
+FINAL_SHOT = FinalThanks(FINAL_T, CL + 25); S(FINAL_SHOT)
+
+
 def final_behind(t, whole=False):
-    """The thank-you card as a mask, following the card as Collage.render moves it (place, size, fade-in), soft for 24 px
-    outside its edge: the dust passes behind the card as it fades in, and (whole=True) the light sweep behind all of it
-    from the start, so no light falls on him."""
-    it = FINAL_ITEM
-    if t < it.t_in: return None
-    u = FINAL_SHOT.u(t); e = 1 - (1 - clamp((t - it.t_in) / 1.2)) ** 3
-    sc = lerp(it.s[0], it.s[1], u) * lerp(.97, 1.0, e)
-    hw, hh = _fw * sc / 2 + 6, _fh * sc / 2 + 6                     # 6 px more for its slight turn as it comes in
-    cx = it.c[0] + it.drift[0] * u + it.enter[0] * (1 - e); cy = it.c[1] + it.drift[1] * u + it.enter[1] * (1 - e)
-    mx = np.clip((hw - np.abs(_fx - cx)) / 24 + 1, 0, 1); my = np.clip((hh - np.abs(_fy - cy)) / 24 + 1, 0, 1)
-    return (my[:, None] * mx[None, :] * (1.0 if whole else e)).astype(np.float32)
-L(Sweep((CL + 15.1), 1.0, behind=lambda t: final_behind(t, whole=True))); L(Dust((CL + 15), (CL + 25), n=50, seed=11, k=.55, behind=final_behind))
-O(Grad("right", (CL + 15.4), (CL + 25)))
-O(Lotus3D((CL + 15.6), (CL + 25), 1180, 205, 240))
-O(Text([("ಶಿವಮೊಗ್ಗದ ಜನತೆಗೆ", "serif2", 66, GOLD), ("ಹೃತ್ಪೂರ್ವಕ", "serif", 100, WHITE), ("ಧನ್ಯವಾದಗಳು", "serif", 100, WHITE)], (CL + 15.8), (CL + 25), 1040, 300, anim="wipe", gap=0))
-O(gold_line(1044, 720, 420, (CL + 17.6), (CL + 25)))
-O(Text([("ನಿಮ್ಮ ಸೇವೆಯಲ್ಲಿ — ಬಿ. ವೈ. ರಾಘವೇಂದ್ರ", "sansb", 42, CREAM)], (CL + 18.2), (CL + 25), 1040, 750))
+    """His figure on the thank-you card as a mask (1 on him, soft at his edge) as the card comes in: the dust and the
+    light leak pass behind him, never over him."""
+    if t < FINAL_T: return None
+    return final_matte(FINAL_SHOT.u(t)) * (1.0 if whole else clamp((t - FINAL_T) / FINAL_SHOT.xf))
+
+
+def wipe_text(img, s, kind, size, col, x, y, u, dist=14):
+    """s is revealed from left to right as u goes from 0 to 1 (a soft 70 px edge), rising dist px into place."""
+    if u <= 0: return
+    tm = DF.timg(s, kind, size, tuple(col))
+    if u < 1:
+        w = tm.width; ramp = np.clip((u * (w + 70) - np.arange(w, dtype=np.float32)) / 70, 0, 1)
+        tm = tm.copy(); tm.putalpha(Image.fromarray((np.asarray(tm.getchannel("A"), np.float32) * ramp[None, :]).astype(np.uint8)))
+    img.alpha_composite(tm, (int(round(x)) - 40, int(round(y + dist * (1 - eio(u)))) - 40))
+
+
+FINAL_INK, FINAL_SAFF, FINAL_LINE = DF.NAVY, (212, 98, 20), DF.SAFF       # navy words, a deep saffron greeting, the orange line
+def final_words(img, lt, D):
+    """On the white, left of him: the greeting, the thanks (revealed left to right), an orange line, his name. lt is in
+    seconds of main time from the card's start, so the words come in on the beats the old card's did."""
+    x = 150
+    g = DF.L(("ಶಿವಮೊಗ್ಗದ ಜನತೆಗೆ", "To the people of Shivamogga")); gs = DF.fit(g, "serif2", 66, 720)
+    DF.rise(img, g, "serif2", gs, FINAL_SAFF, x, 384, lt, 1.2, .55)
+    for i, w in enumerate((DF.L(("ಹೃತ್ಪೂರ್ವಕ", "Heartfelt")), DF.L(("ಧನ್ಯವಾದಗಳು", "thanks")))):
+        wipe_text(img, w, "serif", 114, FINAL_INK, x - 4, 466 + 140 * i, clamp((lt - 1.35 - .25 * i) / .8))
+    ln = int(460 * eio(clamp((lt - 3.0) / 1.0)))
+    if ln > 2: ImageDraw.Draw(img).rectangle((x, 768, x + ln, 772), fill=FINAL_LINE)
+    n = DF.L(("ನಿಮ್ಮ ಸೇವೆಯಲ್ಲಿ — ಬಿ. ವೈ. ರಾಘವೇಂದ್ರ", "At your service — B. Y. Raghavendra")); ns = DF.fit(n, "sansb", 44, 720)
+    DF.rise(img, n, "sansb", ns, DF.NAVY2, x, 798, lt, 3.6, .55)
+
+
+O(Lotus3D((CL + 15.6), (CL + 25), FINAL_LOTUS_AT[0], FINAL_LOTUS_AT[1], 220))
+O(Fn(final_words, FINAL_T, (CL + 25)))
 
 
 # 1:18-1:38 (film time)  Rashtriya Swayamsevak Sangh: Sankalp and Nishtha  [website: RSS section]
@@ -2176,6 +2233,17 @@ def transition(prev, new, a, kind):
         out = Image.composite(new, prev, m)
         rim = np.clip(np.asarray(m.resize((W // 4, H // 4), Image.BILINEAR).filter(ImageFilter.GaussianBlur(3)), np.float32) / 255 * 2 -
                       np.asarray(m.resize((W // 4, H // 4), Image.BILINEAR), np.float32) / 255 * 1.6, 0, 1)
+        o = np.asarray(out, np.float32) + np.asarray(Image.fromarray((rim * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR), np.float32)[..., None] / 255 * np.array((255, 196, 90), np.float32) * (1 - e * .5)
+        return Image.fromarray(np.clip(o, 0, 255).astype(np.uint8))
+    if kind == "lotus_soft":     # the thank-you card: the lotus opens on the left, where the words come (away from him in
+        e = eio(a); sz = round(lerp(30, 6200, e ** 1.6))      # both photos); its gold rim glows only while it is small there,
+        if sz >= 6000: return new                             # and its soft edge never splits his face
+        ox, oy = FINAL_TR_AT
+        m = Image.new("L", (W, H), 0); lm = lotus_mask(sz); comp_l(m, lm, ox - lm.width / 2, oy - lm.height * .62)
+        q = m.resize((W // 4, H // 4), Image.BILINEAR)
+        out = Image.composite(new, prev, q.filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BILINEAR))    # a soft edge: it never splits his face
+        rim = np.clip(np.asarray(q.filter(ImageFilter.GaussianBlur(3)), np.float32) / 255 * 2 - np.asarray(q, np.float32) / 255 * 1.6, 0, 1)
+        rim *= (1 - final_matte_q()) * clamp(1 - sz / 650)
         o = np.asarray(out, np.float32) + np.asarray(Image.fromarray((rim * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR), np.float32)[..., None] / 255 * np.array((255, 196, 90), np.float32) * (1 - e * .5)
         return Image.fromarray(np.clip(o, 0, 255).astype(np.uint8))
     if kind == "streak":     # a line of light opens into a slit that grows over the frame
