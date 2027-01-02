@@ -407,7 +407,9 @@ def chapter_parts(k):
         O.append(C.Fn(C.centre_lines(640, 520), T + .6, CB(2) - .2))
     cuts = BT.CUTS[k]
     for i, it in enumerate(items):
-        a = CB(cuts[i]) - .425; b = (CB(cuts[i + 1]) - .425 + .9) if i + 1 < len(items) else t_end + .9
+        if it.get("skip"): continue    # as in the film: a page taken out gives its bars to the page before it
+        nx = next((j for j in range(i + 1, len(items)) if not items[j].get("skip")), None)
+        a = CB(cuts[i]) - .425; b = (CB(cuts[nx]) - .425 + .9) if nx is not None else t_end + .9
         S.append(RichPage(a, b, it, title, k + 1, it.get("tr") or TR_SHORT[(3 * k + i) % len(TR_SHORT)],
                           CAMS[(2 * k + i) % len(CAMS)], xf=.85))
         if it["mode"] == "dark":       # as in the film: the sweep waits for a page turn, and none over the cable car's sky
@@ -430,7 +432,7 @@ def outro_lists():
     S = [Shift(s, dtf) for s in C.shots if s.t0 >= CL_FILM - .2]
     O = [Shift(o, dtf) for o in C.overlays if getattr(o, "t0", -1e9) >= CL_FILM + 14.0]
     L = [Shift(l, dtf) for l in C.lights if getattr(l, "t0", -1e9) >= CL_FILM - .6]
-    L.append(C.Dust(OUT_REF - 1.2, OUT_REF + 26.0, n=28, seed=21, k=.28))
+    L.append(C.Dust(OUT_REF - 1.2, OUT_REF + 26.0, n=28, seed=21, k=.28, behind=lambda t: C.final_behind(t + dtf)))   # behind the final card
     S.sort(key=lambda x: x.t0); S[0].tr = "glow"
     return S, O, L
 

@@ -159,6 +159,9 @@ Eight chapters of 22.5 seconds each. The 180 seconds you allowed can't fit 8 × 
   - **Votes (1:58–2:11):** B. Y. Raghavendra is on the left, and the timeline and the constituency map are on the right. The map draws itself in from the right, each year rolls in with its line, and the lotus blooms as the count reaches 7,78,721.
   - **AMRUT (7:05):** the client's photo of B. Y. Raghavendra greeting from the podium, on the left, with the text on the right. The next page (the Tunga river wall) comes in with the 3D page turn, so no light crosses his face. Here and on the votes frame, the drifting dust passes behind him.
   - **Cable car (Kodachadri–Kollur, 5:10):** a 3D illustration made for the film in Blender, in place of the temple photo: a ropeway with saffron cabins over the green hills of the Western Ghats, in morning light and mist. As the ropeway is only proposed, the page carries a small "ಕಲ್ಪನಾ ಚಿತ್ರ" / "Artist's impression" tag.
+- **Round 15 (client's requests):**
+  - **Thank-you card (8:31):** the client's photo of B. Y. Raghavendra greeting from the podium (the AMRUT page's photo, cropped tall round him) in place of the portrait, in both films and all 18 shorts. The card comes in with the same diagonal reveal but without its glowing edge, and the light sweep and the drifting dust pass behind the card, so no light falls on him.
+  - **Education chapter:** the "Colleges and universities" page (the Rashtriya Raksha University campus, the Ayush University, the Science Centre, the first grade colleges) is taken out of both films and the Education shorts. Its two bars go to the indoor stadiums page before it, and the score has no crash where it was, so the films and the shorts keep their length.
 
 ## The film as built (8:44)
 

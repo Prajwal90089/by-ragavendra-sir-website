@@ -80,7 +80,7 @@ class Tempo:
                          "devintro": (DEV0, CH0, 128.0), "chapters": (CH0, self.E, 128.0),
                          "closing": (self.E, self.E + 15.0, 120.0), "final": (self.E + 15.0, self.E + 25.0, 120.0)}
         self.CH_HEAD, self.CH_ITEMS = (BTF.CH_HEAD[c],), (BTF.CH_ITEMS[c],)
-        self.CH_BARS, self.CUTS = (BTF.CH_BARS[c],), (BTF.CUTS[c],)
+        self.CH_BARS, self.CUTS = (BTF.CH_BARS[c],), (facts.page_cuts(c, BTF.CUTS[c]),)     # as the film: no cut where a page was taken out
         self.END = self.ENDF = self.E + 25.0
 
     def warp(self, t): return t

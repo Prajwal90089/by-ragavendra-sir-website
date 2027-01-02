@@ -393,14 +393,17 @@ class Dust:
 
 
 class Sweep:
-    """A bright diagonal band that sweeps across at a scene change."""
-    def __init__(self, tc, dur=1.0): self.t0, self.t1 = tc - dur / 2, tc + dur / 2
+    """A bright diagonal band that sweeps across at a scene change. behind(t), if given, is a mask (1 where the band
+    passes behind something, such as a photo of him) or None."""
+    def __init__(self, tc, dur=1.0, behind=None): self.t0, self.t1, self.behind = tc - dur / 2, tc + dur / 2, behind
     def light(self, a, t):
         if not (self.t0 <= t < self.t1): return
         u = (t - self.t0) / (self.t1 - self.t0)
         x = np.arange(W, dtype=np.float32)[None, :] + np.arange(H, dtype=np.float32)[:, None] * .45
         c = lerp(-500, W + 900, eio(u))
         band = np.exp(-((x - c) / 140) ** 2) * math.sin(math.pi * u)
+        m = self.behind(t) if self.behind else None
+        if m is not None: band = band * (1 - m)
         a += band[..., None] * np.array((255, 214, 150), np.float32) * .55
 
 
@@ -1973,7 +1976,9 @@ for k, (title, items) in enumerate(facts.CHAPTERS):
         O(Fn(centre_lines(640, 520), T + .6, CB(2) - .2))
     cuts = BT.CUTS[k]
     for i, it in enumerate(items):          # one fact per photo, each cut on a bar line
-        a = CB(cuts[i]) - .425; b = (CB(cuts[i + 1]) - .425 + .9) if i + 1 < len(items) else t_end + .9
+        if it.get("skip"): continue         # a page taken out (facts.py): its bars go to the page before it
+        nx = next((j for j in range(i + 1, len(items)) if not items[j].get("skip")), None)
+        a = CB(cuts[i]) - .425; b = (CB(cuts[nx]) - .425 + .9) if nx is not None else t_end + .9
         S(DF.Page(a, b, it, title, k + 1, it.get("tr") or CH_TR[(3 * k + i) % len(CH_TR)], xf=.85))   # a page may name its own transition
         if it["mode"] == "dark":       # the light sweep: after a page turn, once it has turned; none over the cable car's sky
             if it.get("seq") != "cablecar": L(Sweep(CB(cuts[i]) + .2 + (.75 if it.get("tr") == "door" else 0), 1.0))
@@ -1995,8 +2000,25 @@ for i, n in enumerate(MONT):
 L(Leak(CL, (CL + 15), .2, .5))
 
 # 8:36-8:49 (film time)  final portrait and thanks
-S(Collage("portrait2", (CL + 14.575), (CL + 25), [Item("portrait2", (CL + 14.575), 600, 540, 640, 900, 0, (0, -20), (1.0, 1.05), (-80, 0))], xf=.6, bgdim=.68))
-L(Sweep((CL + 15.1), 1.0)); L(Dust((CL + 15), (CL + 25), n=50, seed=11, k=.55))
+# the client's photo at the podium (the AMRUT page's, img/n-podium.jpg), cropped tall round him for the card
+FINAL_T = CL + 14.575
+FINAL_ITEM = Item("n-podium-tall", FINAL_T, 600, 540, 640, 900, 0, (0, -20), (1.0, 1.05), (-80, 0))
+FINAL_SHOT = Collage("n-podium", FINAL_T, (CL + 25), [FINAL_ITEM], xf=.85, bgdim=.68, tr="wipe_soft"); S(FINAL_SHOT)   # the wipe it had, without the glowing edge across his face
+_fw, _fh = (d - 100 for d in framed(FINAL_ITEM.n, *FINAL_ITEM.m, FINAL_ITEM.rot).size)     # the card inside framed()'s 50 px pad
+_fx, _fy = np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)
+def final_behind(t, whole=False):
+    """The thank-you card as a mask, following the card as Collage.render moves it (place, size, fade-in), soft for 24 px
+    outside its edge: the dust passes behind the card as it fades in, and (whole=True) the light sweep behind all of it
+    from the start, so no light falls on him."""
+    it = FINAL_ITEM
+    if t < it.t_in: return None
+    u = FINAL_SHOT.u(t); e = 1 - (1 - clamp((t - it.t_in) / 1.2)) ** 3
+    sc = lerp(it.s[0], it.s[1], u) * lerp(.97, 1.0, e)
+    hw, hh = _fw * sc / 2 + 6, _fh * sc / 2 + 6                     # 6 px more for its slight turn as it comes in
+    cx = it.c[0] + it.drift[0] * u + it.enter[0] * (1 - e); cy = it.c[1] + it.drift[1] * u + it.enter[1] * (1 - e)
+    mx = np.clip((hw - np.abs(_fx - cx)) / 24 + 1, 0, 1); my = np.clip((hh - np.abs(_fy - cy)) / 24 + 1, 0, 1)
+    return (my[:, None] * mx[None, :] * (1.0 if whole else e)).astype(np.float32)
+L(Sweep((CL + 15.1), 1.0, behind=lambda t: final_behind(t, whole=True))); L(Dust((CL + 15), (CL + 25), n=50, seed=11, k=.55, behind=final_behind))
 O(Grad("right", (CL + 15.4), (CL + 25)))
 O(Lotus3D((CL + 15.6), (CL + 25), 1180, 205, 240))
 O(Text([("ಶಿವಮೊಗ್ಗದ ಜನತೆಗೆ", "serif2", 66, GOLD), ("ಹೃತ್ಪೂರ್ವಕ", "serif", 100, WHITE), ("ಧನ್ಯವಾದಗಳು", "serif", 100, WHITE)], (CL + 15.8), (CL + 25), 1040, 300, anim="wipe", gap=0))
@@ -2018,7 +2040,8 @@ def photo_left_behind(t, pages=None):
 
 def dust_behind(t):
     m = nm_behind(t)
-    return m if m is not None else photo_left_behind(t)
+    if m is None: m = photo_left_behind(t)
+    return m if m is not None else final_behind(t)
 
 
 L(Dust(0, BT.END - SH, n=28, seed=21, k=.28, behind=dust_behind))
@@ -2132,11 +2155,11 @@ def transition(prev, new, a, kind):
         e = eio(a); out = Image.new("RGB", (W, H)); xn = round(W * (1 - e))
         out.paste(prev, (round(-W * .35 * e), 0)); out.paste(new, (xn, 0))
         ImageDraw.Draw(out).rectangle((xn - 3, 0, xn + 3, H), fill=GOLD); return out
-    if kind == "wipe":       # diagonal reveal with a glowing edge
+    if kind in ("wipe", "wipe_soft"):    # diagonal reveal with a glowing edge; wipe_soft has no glow (it reveals his photo)
         e = eio(a); d = diag(); edge = -.08 + 1.16 * e
         m = np.clip((edge - d) / .05, 0, 1)[..., None]
         out = np.asarray(prev, np.float32) * (1 - m) + np.asarray(new, np.float32) * m
-        out += np.exp(-((d - edge) / .012) ** 2)[..., None] * np.array((255, 190, 90), np.float32) * .8
+        if kind == "wipe": out += np.exp(-((d - edge) / .012) ** 2)[..., None] * np.array((255, 190, 90), np.float32) * .8
         return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
     if kind == "door":       # 3D page turn: the old shot swings away on a hinge at its left edge, the new one is behind it
         return door_turn(prev, new, eio(a))

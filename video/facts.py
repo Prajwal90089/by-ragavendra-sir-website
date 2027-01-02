@@ -98,7 +98,9 @@ CHAPTERS = [
                     ("ಪಿಎಂ ಕೌಶಲ ವಿಕಾಸ ತರಬೇತಿ: 2,660 ನೋಂದಣಿ", "PM Kaushal Vikas skill training: 2,660 registrations")]),
         # PM-USP scholarships: from the Ministry of Education's answer to his Lok Sabha question (the user's video;
         # Lok Sabha unstarred question No. 1034, answered on 28.12.2026). Shown as the answer to his question, not as his scheme.
-        dict(mode="light", glyph="edu", kick=("ಕಾಲೇಜು ಮತ್ತು ವಿಶ್ವವಿದ್ಯಾಲಯಗಳು", "Colleges and universities"),
+        # taken out at the client's request (2 January 2027). It stays in the list so that the chapter keeps its beat map
+        # and its music: its two bars go to the page before it, and the music has no cut there (page_cuts below).
+        dict(mode="light", glyph="edu", skip=True, kick=("ಕಾಲೇಜು ಮತ್ತು ವಿಶ್ವವಿದ್ಯಾಲಯಗಳು", "Colleges and universities"),
              title=("ರಾಷ್ಟ್ರೀಯ ರಕ್ಷಾ ವಿಶ್ವವಿದ್ಯಾಲಯ", "Rashtriya Raksha University"), cap=("ಕ್ಯಾಂಪಸ್, ನವುಲೆ ರಾಗಿಗುಡ್ಡ", "campus, Navule Ragigudda"),
              lines=[("ಆಯುಷ್ ವಿಶ್ವವಿದ್ಯಾಲಯ, ಸೋಗಾನೆ  ·  100 ಎಕರೆ", "Ayush University, Sogane  ·  100 acres"),
                     ("ವಿಜ್ಞಾನ ಕೇಂದ್ರ ಮತ್ತು ಇನ್ನೋವೇಶನ್ ಹಬ್, ಶಿವಮೊಗ್ಗ", "Science Centre and Innovation Hub, Shivamogga"),
@@ -194,3 +196,9 @@ CHAPTERS = [
              lines=[("ಮುಂದೆ ಸುಮಾರು 28 ಲಕ್ಷ ಟನ್‌ವರೆಗೆ", "rising to about 2.8 million tonnes")]),
     ]),
 ]
+
+
+def page_cuts(k, cuts):
+    """The bars of chapter k (0-based) at which a page starts, from beats.CUTS[k] (one per item): a page taken out
+    (skip=True) starts none, as its bars go to the page before it. The scores put their crash on these bars only."""
+    return tuple(b for b, it in zip(cuts, CHAPTERS[k][1]) if not it.get("skip"))

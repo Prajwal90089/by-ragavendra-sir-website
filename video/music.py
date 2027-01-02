@@ -15,6 +15,7 @@ import os, math, functools, wave
 import numpy as np
 from scipy.signal import fftconvolve, butter, sosfilt
 import beats as BT
+import facts                               # which cuts start a page (facts.page_cuts)
 
 V = os.path.dirname(os.path.abspath(__file__)) + "/"
 SLOW = BT.SLOW
@@ -628,7 +629,7 @@ roll(128.0, 4, csp); add(TB, riser(128.0 - TB), 0, .38); swell_to(128.0, 1.4, .3
 # 2:40-8:00  the development intro and nine chapters at 128 bpm: bars 0-1 build under the title card, then the drop
 # the development intro (8 bars) and the nine chapters all use this same pattern; c picks each one's variations
 BLOCKS = [(lambda n, b=0: BT.bar("devintro", n) + b * csp, 8, (3, 5), 0)]
-BLOCKS += [(lambda n, b=0, k=k: BT.chapter(k, n, b), BT.CH_BARS[k], BT.CUTS[k], k % 8) for k in range(9)]
+BLOCKS += [(lambda n, b=0, k=k: BT.chapter(k, n, b), BT.CH_BARS[k], facts.page_cuts(k, BT.CUTS[k]), k % 8) for k in range(9)]   # no crash where a page was taken out
 for cb, NB, cuts, c in BLOCKS:
     T = cb(0); prog = P1 if c % 2 == 0 else P2; sp = csp
     # bars 0-1: the title card
