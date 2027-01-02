@@ -202,3 +202,21 @@ def page_cuts(k, cuts):
     """The bars of chapter k (0-based) at which a page starts, from beats.CUTS[k] (one per item): a page taken out
     (skip=True) starts none, as its bars go to the page before it. The scores put their crash on these bars only."""
     return tuple(b for b, it in zip(cuts, CHAPTERS[k][1]) if not it.get("skip"))
+
+
+# ---------------------------------------------------------------- the closing slideshow
+# The photos of the closing slideshow, in order: the film's 8:19-8:31 and, in every short, between the chapter and the
+# thank-you card. The client's thanksgiving photos replace the work photos here. However many there are, the slideshow
+# fills the closing march's 30 beats (15 s of the timeline, 18.75 s of film): each photo gets a whole number of beats,
+# shared as evenly as the count allows (15 photos: 2 beats each), and music.py puts a taiko hit on each cut.
+THANKS = ["n-sigandurbridge", "n-robring", "n-trainhills", "air1", "pmvisit", "loksabha", "n-kollur-court", "portrait3",
+          "n-iruvakki", "n-jog", "n-udutadi", "b-plans", "n-kadadakatte", "rally", "greet1"]
+THANKS_FRAMED = ("loksabha", "portrait3")       # shown whole, framed on their own blurred copy (too narrow to fill)
+THANKS_FOCUS = {"n-kadadakatte": .85}           # where a tall photo is cropped to fill the frame (the rest at .35)
+
+
+def thanks_beats(n=None):
+    """Beats of the closing march (30 in all) for each of n photos, spread as evenly as possible."""
+    n = len(THANKS) if n is None else n
+    assert 1 <= n <= 30, n
+    return [(30 * (i + 1)) // n - (30 * i) // n for i in range(n)]

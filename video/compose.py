@@ -1990,16 +1990,19 @@ for k, (title, items) in enumerate(facts.CHAPTERS):
 CL = BT.SECTIONS["closing"][0] - SH      # main time where the closing starts (350 with 128 chapter bars)
 # 8:19-8:36 (film time)  closing montage, one photo per second
 L(Sweep(CL, 1.0))
-MONT = ["n-sigandurbridge", "n-robring", "n-trainhills", "air1", "pmvisit", "loksabha", "n-kollur-court", "portrait3", "n-iruvakki", "n-jog", "n-udutadi", "b-plans", "n-kadadakatte", "rally", "greet1"]
+MONT = facts.THANKS                       # the closing slideshow's photos (facts.py): the client's thanksgiving photos
 MONT_TR = ("dissolve", "slide", "dissolve", "wipe")
-MONT_FOCUS = {"n-kadadakatte": .85}       # where a tall photo is cropped (the rest .35)
-for i, n in enumerate(MONT):
-    a = CL - .15 + i
-    if n in ("loksabha", "portrait3"):
-        m_ = Collage(n, a, a + 1.2, [Item(n, a - .6, 960, 540, 1300, 900, 0, (0, -8), (1.0, 1.02), (0, 0))], xf=.3, tr=MONT_TR[i % 4])
+MONT_FOCUS = facts.THANKS_FOCUS
+_mont_i, _b = _tr_i[0], 0
+for i, (n, nb) in enumerate(zip(MONT, facts.thanks_beats())):     # each photo on its own beats of the closing march
+    a = CL - .15 + .5 * _b; d = .5 * nb + .2; _b += nb
+    if n in facts.THANKS_FRAMED:
+        m_ = Collage(n, a, a + d, [Item(n, a - .6, 960, 540, 1300, 900, 0, (0, -8), (1.0, 1.02), (0, 0))], xf=.3, tr=MONT_TR[i % 4])
     else:
-        m_ = Fill(n, a, a + 1.2, (1.02, 1.05), (.47, .5), (.53, .5), focus=MONT_FOCUS.get(n, .35), xf=.3, tr=MONT_TR[i % 4])
+        m_ = Fill(n, a, a + d, (1.02, 1.05), (.47, .5), (.53, .5), focus=MONT_FOCUS.get(n, .35), xf=.3, tr=MONT_TR[i % 4])
     m_.roll = (0, 0); S(m_)
+_tr_i[0] = _mont_i + 15     # the shots built after the slideshow (the card, the shorts' pages) keep their transitions and
+                            # camera rolls, however many photos it has
 L(Leak(CL, (CL + 15), .2, .5, behind=lambda t: final_behind(t)))     # it ends as the thank-you card comes in: never on him
 
 # 8:36-8:49 (film time)  final portrait and thanks

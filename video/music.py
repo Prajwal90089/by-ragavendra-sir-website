@@ -683,7 +683,9 @@ for b in range(8):
     add(tb, drum("taiko"), -.1, .34, rev=.3); add(tb, brass(CH[ch], .45), 0, .3, rev=.4)
     add(tb, choir(CH[ch], round(nq * sp + .5, 3)), 0, .34, rev=.8)
     if b >= 2: dhol_bar(tb, sp, .7)
-for i in range(15): add(BT.SECTIONS['closing'][0] + i, drum("taiko_hi"), (-.25, .25)[i % 2], .18, rev=.3)   # each cut of the montage
+_b = 0
+for i, nb in enumerate(facts.thanks_beats()):       # each cut of the closing slideshow (facts.THANKS): a taiko hit
+    add(BT.SECTIONS['closing'][0] + .5 * _b, drum("taiko_hi"), (-.25, .25)[i % 2], .18, rev=.3); _b += nb
 for t_ in (4.0, 8.0, 12.0): crash(BT.SECTIONS['closing'][0] + t_, .26)
 play(HERO, Cb(4), sp, "piano", .26); play(HERO, Cb(4), sp, "brass", .12, -12)
 flute(MARCH1[:4], Cb(20), sp, gain=.12)
